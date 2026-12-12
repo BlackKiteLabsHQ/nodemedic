@@ -2,7 +2,7 @@
 
 A local-first, read-only diagnostic tool for saved ComfyUI UI workflow JSON files.
 
-> **Project status:** Initial implementation in progress; recursive graph validation is being added.
+> **Project status:** Initial implementation in progress; recursive graph validation is implemented but awaits execution of the regression suite.
 
 NodeMedic statically inspects workflow files without launching ComfyUI, loading models, importing custom-node code, or requiring a GPU. It identifies detectable graph-structure problems and produces actionable diagnostics before a workflow is used or shared.
 
@@ -26,32 +26,32 @@ API prompt JSON is a different format and is not supported.
 
 ## Install from a checkout
 
-\`\`\`bash
+```bash
 python -m venv .venv
 # Linux/macOS
 . .venv/bin/activate
 # Windows PowerShell
-.venv\\Scripts\\Activate.ps1
+.venv\Scripts\Activate.ps1
 
 python -m pip install -e .
-\`\`\`
+```
 
 ## Usage
 
-\`\`\`bash
+```bash
 nodemedic --version
 nodemedic check ./workflow.json
 nodemedic check ./workflow.json --format json
 nodemedic check ./workflow.json --format json --output report.json
-\`\`\`
+```
 
 Reports are written to a separate file. NodeMedic refuses an output path that resolves to the input workflow, including symlink aliases and existing hard links.
 
 You can also run it without installing the console command:
 
-\`\`\`bash
+```bash
 python -m nodemedic check ./workflow.json
-\`\`\`
+```
 
 ## Exit codes
 
@@ -66,9 +66,9 @@ python -m nodemedic check ./workflow.json
 
 Run the test suite with the standard library:
 
-\`\`\`bash
+```bash
 python -m unittest discover -s tests -v
-\`\`\`
+```
 
 ## Limitations
 
