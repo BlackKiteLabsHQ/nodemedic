@@ -1,0 +1,540 @@
+# NodeMedic — Technical Design and Implementation Plan
+
+**Repository:** BlackKiteLabsHQ/nodemedic  
+**Target release:** v0.1.0  
+**Status:** Approved plan — implementation not started  
+**Language:** Python 3.10+  
+**Primary input:** ComfyUI saved UI workflow JSON  
+**Operating model:** Local, offline, read-only static analysis
+
+---
+
+## 1. Product definition
+
+NodeMedic is a static diagnostic tool for ComfyUI workflow files. It analyses saved workflow JSON without launching ComfyUI, loading models, importing custom-node code, or executing workflows.
+
+Its purpose is to identify structural problems, broken graph references, incomplete subgraph definitions, and other detectable workflow issues before a user attempts to execute or share a workflow.
+
+### Design principles
+
+- Local-first and offline.
+- Read-only: never modify source workflow files.
+- No GPU or running ComfyUI requirement.
+- No network access in the analysis path.
+- No automatic installation, repair, or model downloads.
+- Tolerant of schema evolution and unknown fields.
+- Stable, actionable diagnostics.
+- Minimal dependencies and straightforward installation.
+
+### Non-goals for v0.1
+
+- Workflow execution or runtime validation.
+- Automatic workflow repair.
+- Installing or updating custom nodes.
+- Downloading or verifying model assets.
+- Guaranteeing compatibility with a particular ComfyUI installation.
+- API prompt JSON analysis.
+- Remote workflow uploads or hosted analysis.
+- HTML reports.
+- Environment discovery or installed-node inventory.
+
+A successful static check does not guarantee that a workflow will execute. Runtime compatibility, custom-node behavior, model availability, and environment-specific issues may require validation inside ComfyUI.
+
+---
+
+## 2. Technical decisions
+
+| Area | Decision |
+|---|---|
+| Language | Python |
+| Minimum Python version | 3.10 |
+| Dependencies | Python standard library initially |
+| Packaging | pyproject.toml |
+| CLI | argparse |
+| JSON parsing | json |
+| Input format | Saved ComfyUI UI workflow JSON |
+| Subgraphs | Recursive support in v0.1 |
+| Reports | Terminal and JSON |
+| Platforms | Linux and Windows |
+| Network access | None |
+| Source files | Read-only |
+
+The implementation should remain portable and avoid dependencies that make installation or maintenance difficult.
+
+### Input format boundary
+
+NodeMedic v0.1 analyses the saved UI workflow format, not the execution-oriented API prompt format.
+
+These formats are not interchangeable:
+
+- UI workflow JSON represents the editable graph, node positions, connections, widgets, and workflow definitions.
+- API prompt JSON represents an execution-oriented collection of nodes and inputs.
+
+The parser must not silently interpret API prompt JSON as a UI workflow. Unsupported or recognisably different input should produce a clear diagnostic or input error.
+
+---
+
+## 3. Architecture
+
+Use a layered architecture:
+
+1. **CLI:** commands, arguments, output selection, and exit codes.
+2. **Parser:** JSON loading and extraction of workflow structures.
+3. **Models:** normalized internal representations while retaining source context.
+4. **Diagnostic engine:** independent validation rules.
+5. **Reporters:** terminal and JSON serialization.
+
+### Proposed project structure
+
+```text
+nodemedic/
+├── README.md
+├── PLAN.md
+├── LICENSE
+├── pyproject.toml
+├── src/
+│   └── nodemedic/
+│       ├── __init__.py
+│       ├── cli.py
+│       ├── parser.py
+│       ├── models.py
+│       ├── diagnostics.py
+│       ├── engine.py
+│       ├── rules/
+│       │   ├── __init__.py
+│       │   ├── structure.py
+│       │   ├── nodes.py
+│       │   ├── links.py
+│       │   └── subgraphs.py
+│       └── reporters/
+│           ├── __init__.py
+│           ├── terminal.py
+│           └── json.py
+├── tests/
+│   ├── fixtures/
+│   ├── test_parser.py
+│   ├── test_structure.py
+│   ├── test_nodes.py
+│   ├── test_links.py
+│   ├── test_subgraphs.py
+│   ├── test_engine.py
+│   └── test_reports.py
+└── docs/
+    ├── architecture.md
+    └── diagnostics.md
+```
+
+The exact module boundaries may be adjusted during implementation, but parsing, validation, and reporting must remain separate responsibilities.
+
+---
+
+## 4. Parsing and internal data model
+
+The parser should preserve the original JSON data while exposing normalized structures to the diagnostic engine.
+
+It must not attempt to reproduce the entire ComfyUI frontend schema as a strict validation schema. Workflows can contain fields introduced by different frontend versions and extensions.
+
+### Root workflow
+
+Identify and extract:
+
+- Nodes.
+- Links.
+- Workflow metadata.
+- Subgraph definitions.
+- Other structures required to resolve graph relationships.
+
+Unknown fields should be retained or ignored safely rather than causing parsing failures.
+
+### Nodes
+
+A normalized node representation should expose:
+
+- Node ID.
+- Node type.
+- Input definitions.
+- Output definitions.
+- Widget values.
+- Mode and relevant metadata.
+- Original source data or a reliable reference to it.
+
+Node IDs should be normalized consistently for comparison while retaining original values for reporting.
+
+### Links
+
+ComfyUI workflow links use a six-element structure:
+
+```text
+[id, origin_id, origin_slot, target_id, target_slot, type]
+```
+
+Validate:
+
+- Entry length and field types.
+- Unique link IDs.
+- Existence of source and destination nodes.
+- Slot references when sufficient node information exists.
+- Consistency with node input/output link references when those fields are present.
+
+Do not assume all node types have identical connection rules. Dynamic and generic connection types must not be incorrectly classified as invalid.
+
+### Subgraphs
+
+Subgraphs are included in v0.1.
+
+The parser must recognise subgraph definitions and subgraph instance nodes, including the relationship between an instance node's type identifier and its corresponding definition.
+
+Support must include:
+
+- Detection and indexing of subgraph definitions.
+- Resolution of instance references.
+- Missing-definition detection.
+- Recursive traversal of nested subgraphs.
+- Validation of internal nodes and links.
+- Protection against recursive reference loops.
+- Context-aware diagnostics identifying the relevant subgraph.
+
+A malformed subgraph must not crash analysis of the entire workflow.
+
+---
+
+## 5. Diagnostic engine
+
+Diagnostics must be independent of the parser and reporters.
+
+Each diagnostic should contain:
+
+- Stable diagnostic code.
+- Severity.
+- Short title.
+- Human-readable explanation.
+- File path.
+- JSON path where possible.
+- Relevant node or link identifier where applicable.
+- Suggested remediation.
+- Optional structured details.
+
+### Severity levels
+
+| Severity | Meaning |
+|---|---|
+| Error | A detectable structural problem or invalid reference |
+| Warning | A suspicious or incomplete condition that may affect interpretation |
+| Info | Useful information that is not necessarily a problem |
+
+### Initial diagnostic catalogue
+
+These are proposed NodeMedic identifiers, not official ComfyUI error codes.
+
+| Code | Description | Severity |
+|---|---|---|
+| NM001 | Invalid JSON | Error |
+| NM101 | Missing or invalid workflow node collection | Error |
+| NM201 | Duplicate node ID | Error |
+| NM202 | Missing or invalid node type | Warning |
+| NM301 | Malformed workflow link | Error |
+| NM302 | Link references a missing node | Error |
+| NM303 | Invalid connection slot reference | Warning or Error, depending on evidence |
+| NM304 | Duplicate link ID | Error |
+| NM305 | Inconsistent node/link references | Warning |
+| NM401 | Missing subgraph definition | Error |
+| NM402 | Invalid subgraph definition | Error |
+| NM403 | Invalid nested subgraph reference | Error |
+| NM404 | Recursive subgraph reference loop | Error |
+| NM501 | Missing or incomplete workflow metadata | Warning |
+
+Rules should be independently testable and must not rely on console output.
+
+### Validation boundary
+
+Distinguish proven structural defects from conditions NodeMedic cannot determine from a workflow file alone.
+
+For example, a missing model file cannot always be established from workflow JSON alone. A missing custom-node implementation cannot be confirmed without information about the target ComfyUI environment.
+
+Those checks are deferred rather than guessed.
+
+---
+
+## 6. CLI design
+
+Keep the initial interface simple and predictable.
+
+### Check one workflow
+
+```bash
+nodemedic check ./workflow.json
+```
+
+### JSON output
+
+```bash
+nodemedic check ./workflow.json --format json
+```
+
+### Scan a directory
+
+```bash
+nodemedic scan ./workflows/
+```
+
+### Recursive scan
+
+```bash
+nodemedic scan ./workflows/ --recursive
+```
+
+### Initial options
+
+| Option | Purpose |
+|---|---|
+| `--format` | `terminal` or `json` |
+| `--output` | Write a report to a specified file |
+| `--recursive` | Include nested directories during scanning |
+| `--severity` | Filter displayed diagnostic severities |
+| `--version` | Display installed version |
+
+Directory scanning follows single-file analysis and must not compromise its reliability.
+
+### Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Analysis completed with no errors; warnings are permitted |
+| 1 | Analysis completed and workflow errors were found |
+| 2 | Invalid CLI arguments or usage |
+| 3 | File access, input reading, or JSON parsing failure |
+
+Warnings alone do not cause exit code 1. The implementation must document how parse failures are represented in JSON output while retaining the documented process exit code.
+
+---
+
+## 7. Implementation milestones
+
+### Milestone 1 — Project foundation
+
+**Goal:** Establish a working Python package and CLI.
+
+Tasks:
+
+1. Create the package structure.
+2. Add `pyproject.toml`.
+3. Define package metadata and versioning.
+4. Implement CLI argument parsing.
+5. Implement file loading and JSON parsing.
+6. Define normalized data models.
+7. Define the diagnostic data structure.
+8. Add unit-test infrastructure.
+
+Acceptance criteria:
+
+- Installs in a clean Python environment.
+- `nodemedic --version` works.
+- Invalid JSON produces a controlled error.
+- File access failures are handled cleanly.
+- Source workflow files are never modified.
+
+### Milestone 2 — Workflow structure validation
+
+**Goal:** Validate the basic saved workflow graph.
+
+Tasks:
+
+1. Validate root workflow structure.
+2. Extract nodes.
+3. Validate node IDs.
+4. Detect duplicate node IDs.
+5. Extract links.
+6. Validate link entry structure.
+7. Detect duplicate link IDs.
+8. Validate source and destination node references.
+9. Validate slot references where possible.
+10. Check consistency between node and link references.
+
+Acceptance criteria:
+
+- Valid workflows pass structural validation.
+- Each supported structural defect produces the expected diagnostic.
+- Invalid references are identified accurately.
+- Unknown fields do not cause unnecessary failures.
+- Every rule has automated tests.
+
+### Milestone 3 — Recursive subgraph validation
+
+**Goal:** Make subgraph-based workflows first-class inputs.
+
+Tasks:
+
+1. Identify subgraph definitions.
+2. Identify subgraph instance nodes.
+3. Resolve instance identifiers to definitions.
+4. Validate missing definitions.
+5. Traverse nested subgraphs recursively.
+6. Validate internal nodes and links.
+7. Detect invalid nested references.
+8. Prevent infinite recursion.
+9. Preserve subgraph context in diagnostics.
+10. Add fixtures for valid and malformed subgraphs.
+
+Acceptance criteria:
+
+- Valid subgraphs are recognised.
+- Nested subgraphs are traversed.
+- Missing definitions are reported.
+- Invalid internal references are reported.
+- Recursion loops are handled safely.
+- A defect in one subgraph does not terminate the entire analysis.
+
+### Milestone 4 — Reporting
+
+**Goal:** Produce useful output for humans and automation.
+
+Tasks:
+
+1. Implement terminal reporting.
+2. Implement JSON reporting.
+3. Include diagnostic codes and severity.
+4. Include relevant file and graph context.
+5. Include remediation guidance.
+6. Implement output-file support.
+7. Implement consistent exit-code handling.
+
+Acceptance criteria:
+
+- Terminal reports are readable and actionable.
+- JSON output is valid and stable.
+- Reports distinguish analysis failures from workflow findings.
+- Output can be consumed by scripts and CI pipelines.
+
+### Milestone 5 — Batch scanning
+
+**Goal:** Analyse collections of workflows.
+
+Tasks:
+
+1. Implement directory scanning.
+2. Add optional recursive traversal.
+3. Handle unreadable files independently.
+4. Aggregate diagnostic totals.
+5. Produce consolidated terminal and JSON reports.
+6. Ensure one bad workflow does not prevent other files from being analysed.
+
+Acceptance criteria:
+
+- Multiple workflows can be analysed in one command.
+- Recursive scanning works when requested.
+- Per-file results remain distinguishable.
+- Aggregate counts are accurate.
+
+### Milestone 6 — Release preparation
+
+**Goal:** Prepare a usable first public release.
+
+Tasks:
+
+1. Add representative workflow fixtures.
+2. Add regression tests.
+3. Test on Linux and Windows.
+4. Verify installation in a clean environment.
+5. Finalise README usage instructions.
+6. Document supported formats and limitations.
+7. Document diagnostic codes.
+8. Add architecture documentation.
+9. Finalise the licence.
+10. Tag and publish v0.1.0.
+
+Acceptance criteria:
+
+- Tests pass on supported platforms.
+- Installation and CLI instructions are verified.
+- The supported input format is clearly documented.
+- Known limitations are explicit.
+- Release does not require ComfyUI or a GPU.
+
+---
+
+## 8. Testing strategy
+
+Use synthetic fixtures and sanitised real-world saved workflow examples.
+
+Required test categories:
+
+- Valid minimal workflow.
+- Invalid JSON.
+- Missing root structures.
+- Empty workflow.
+- Duplicate node IDs.
+- Malformed links.
+- Missing source and destination nodes.
+- Invalid slot references.
+- Duplicate link IDs.
+- Inconsistent link references.
+- Valid subgraph.
+- Missing subgraph definition.
+- Nested subgraphs.
+- Invalid nested references.
+- Recursive subgraph loops.
+- Unknown fields.
+- Large workflow files.
+- Multiple workflow files.
+- Unreadable files.
+- Terminal and JSON output.
+
+Tests must verify both the diagnostic code and relevant context, not merely that an error was detected.
+
+---
+
+## 9. Deferred features
+
+These features must not delay v0.1.
+
+| Feature | Target |
+|---|---|
+| API prompt JSON analysis | Later release |
+| Custom-node inventory | Later release |
+| Model dependency extraction | Later release |
+| Model path and portability checks | Later release |
+| HTML reports | Later release |
+| Installed ComfyUI environment comparison | Later release |
+| CI integration examples | Later release |
+| Workflow compatibility profiles | Later release |
+
+Future custom-node and model checks must use reliable metadata or explicit environment information. NodeMedic must never execute arbitrary custom-node code to discover installed functionality.
+
+---
+
+## 10. Definition of done for v0.1
+
+- [ ] Installs as a Python package.
+- [ ] Accepts saved ComfyUI UI workflow JSON.
+- [ ] Clearly rejects unsupported input formats.
+- [ ] Validates workflow structure.
+- [ ] Validates nodes and links.
+- [ ] Resolves and recursively validates subgraphs.
+- [ ] Reports stable diagnostic codes.
+- [ ] Supports terminal and JSON reports.
+- [ ] Supports single-file and directory analysis.
+- [ ] Returns predictable exit codes.
+- [ ] Runs without ComfyUI, GPU, or network access.
+- [ ] Never modifies workflow files.
+- [ ] Tests pass on Linux and Windows.
+- [ ] Documentation accurately describes capabilities and limitations.
+
+---
+
+## 11. Implementation order and gate
+
+Implementation order:
+
+1. Project foundation and parser.
+2. Data models and diagnostics.
+3. Basic workflow structure validation.
+4. Node and link validation.
+5. Subgraph resolution and recursive validation.
+6. Terminal and JSON reporting.
+7. Batch scanning.
+8. Cross-platform testing.
+9. Documentation and release.
+
+Do not begin the next milestone until the current milestone's acceptance criteria and automated tests pass.
+
+**Scope protection:** Keep v0.1 focused on static analysis of saved UI workflow JSON. Do not introduce runtime execution, automatic repairs, API prompt support, or environment discovery into the first release.
