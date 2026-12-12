@@ -29,7 +29,7 @@ def _index_definitions(raw_definitions):
     return {
         item.get("id"): item
         for item in raw_definitions
-        if isinstance(item, dict) and isinstance(item.get("id"), str)
+        if isinstance(item, dict) and _looks_like_guid(item.get("id"))
     }
 
 
@@ -225,7 +225,7 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
     child_index = _index_definitions(child_definitions)
     seen_definition_ids = set()
     for index, definition in enumerate(child_definitions):
-        if not isinstance(definition, dict) or not isinstance(definition.get("id"), str):
+        if not isinstance(definition, dict) or not _looks_like_guid(definition.get("id")):
             findings.append(error(
                 "NM402", "Invalid subgraph definition",
                 "Each subgraph definition must be an object with a UUID ID.",
@@ -388,7 +388,7 @@ def _validate_link_endpoints_against_node_slots(nodes_by_id, links_by_id, file_p
             inputs = target.get("inputs")
             if isinstance(inputs, list) and 0 <= target_slot < len(inputs):
                 slot = inputs[target_slot]
-                if isinstance(slot, dict) and "link" in slot and slot.get("link") != link_id:
+                if isinstance(slot, dict) and "link" in slot and slot.get("link") is None:
                     findings.append(warning(
                         "NM305", "Inconsistent node input link reference",
                         f"Graph link {link_id!r} targets node {target_id!r} input slot "
