@@ -63,10 +63,10 @@ class EngineTests(unittest.TestCase):
 
     def test_subgraph_instance_resolves_and_boundary_pseudo_nodes_are_valid(self):
         findings = self.analyze({
-            "nodes": [{"id": 1, "type": "graph-guid"}],
+            "nodes": [{"id": 1, "type": "11111111-1111-4111-8111-111111111111"}],
             "links": [],
             "definitions": {"subgraphs": [{
-                "id": "graph-guid",
+                "id": "11111111-1111-4111-8111-111111111111",
                 "nodes": [{"id": 2, "type": "Inside"}],
                 "links": [[10, 2, 0, -20, 0, "IMAGE"]],
                 "inputNode": {},
@@ -78,31 +78,31 @@ class EngineTests(unittest.TestCase):
 
     def test_missing_root_subgraph_definition_is_reported(self):
         self.assertIn("NM401", self.codes({
-            "nodes": [{"id": 1, "type": "missing-guid"}],
+            "nodes": [{"id": 1, "type": "22222222-2222-4222-8222-222222222222"}],
             "links": [],
         }))
 
     def test_missing_nested_subgraph_definition_is_reported(self):
         self.assertIn("NM403", self.codes({
-            "nodes": [{"id": 1, "type": "outer"}],
+            "nodes": [{"id": 1, "type": "33333333-3333-4333-8333-333333333333"}],
             "links": [],
             "definitions": {"subgraphs": [{
-                "id": "outer",
-                "nodes": [{"id": 2, "type": "absent-inner"}],
+                "id": "33333333-3333-4333-8333-333333333333",
+                "nodes": [{"id": 2, "type": "44444444-4444-4444-8444-444444444444"}],
                 "links": [],
             }]},
         }))
 
     def test_nested_subgraphs_are_recursively_validated(self):
         findings = self.analyze({
-            "nodes": [{"id": 1, "type": "outer"}],
+            "nodes": [{"id": 1, "type": "33333333-3333-4333-8333-333333333333"}],
             "links": [],
             "definitions": {"subgraphs": [{
-                "id": "outer",
-                "nodes": [{"id": 2, "type": "inner"}],
+                "id": "33333333-3333-4333-8333-333333333333",
+                "nodes": [{"id": 2, "type": "55555555-5555-4555-8555-555555555555"}],
                 "links": [],
                 "definitions": {"subgraphs": [{
-                    "id": "inner",
+                    "id": "55555555-5555-4555-8555-555555555555",
                     "nodes": [{"id": 3, "type": "Inside"}],
                     "links": [],
                 }]},
@@ -112,11 +112,11 @@ class EngineTests(unittest.TestCase):
 
     def test_recursive_subgraph_reference_is_reported_without_recursing_forever(self):
         self.assertIn("NM404", self.codes({
-            "nodes": [{"id": 1, "type": "loop"}],
+            "nodes": [{"id": 1, "type": "66666666-6666-4666-8666-666666666666"}],
             "links": [],
             "definitions": {"subgraphs": [{
-                "id": "loop",
-                "nodes": [{"id": 2, "type": "loop"}],
+                "id": "66666666-6666-4666-8666-666666666666",
+                "nodes": [{"id": 2, "type": "66666666-6666-4666-8666-666666666666"}],
                 "links": [],
             }]},
         }))
