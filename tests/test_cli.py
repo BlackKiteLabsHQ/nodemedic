@@ -21,6 +21,28 @@ class CliTests(unittest.TestCase):
             )
             self.assertEqual(main(["check", str(path)]), 1)
 
+    def test_output_cannot_overwrite_input_workflow(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "workflow.json"
+            original = '{"nodes":[],"links":[]}'
+            path.write_text(original, encoding="utf-8")
+            with self.assertRaises(SystemExit) as raised:
+                main(["check", str(path), "--output", str(path)])
+            self.assertEqual(raised.exception.code, 3)
+            self.assertEqual(path.read_text(encoding="utf-8"), original)
+
+    def test_output_cannot_alias_input_through_symlink(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "workflow.json"
+            alias = Path(directory) / "alias.json"
+            original = '{"nodes":[],"links":[]}'
+            source.write_text(original, encoding="utf-8")
+            alias.symlink_to(source)
+            with self.assertRaises(SystemExit) as raised:
+                main(["check", str(source), "--output", str(alias)])
+            self.assertEqual(raised.exception.code, 3)
+            self.assertEqual(source.read_text(encoding="utf-8"), original)
+
 
 if __name__ == "__main__":
     unittest.main()
