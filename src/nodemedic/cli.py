@@ -1,6 +1,7 @@
 """Command-line interface for NodeMedic."""
 
 import argparse
+import os
 from pathlib import Path
 
 from nodemedic import __version__
@@ -23,6 +24,15 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _same_file(input_path: Path, output_path: Path) -> bool:
+    try:
+        if input_path.resolve() == output_path.resolve():
+            return True
+        return output_path.exists() and os.path.samefile(input_path, output_path)
+    except OSError:
+        return True
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -31,6 +41,8 @@ def main(argv: list[str] | None = None) -> int:
             workflow = load_workflow(args.workflow)
         except WorkflowInputError as exc:
             parser.exit(3, f"nodemedic: input error: {exc}\n")
+        if args.output and _same_file(args.workflow, args.output):
+            parser.exit(3, "nodemedic: report output must not refer to the input workflow file\n")
         diagnostics = analyze_workflow(workflow)
         report = json_report.render(diagnostics) if args.format == "json" else terminal.render(diagnostics)
         if args.output:
