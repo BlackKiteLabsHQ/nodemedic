@@ -41,12 +41,15 @@ def analyze_workflow(workflow: ParsedWorkflow) -> list[Diagnostic]:
         is_definition=False, definition_stack=(),
         definition_index=_index_definitions(workflow.definitions.get("subgraphs", [])),
         visited_definitions=set(),
+        seen_node_ids=set(),
+        seen_link_ids=set(),
     )
     return findings
 
 
 def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
-                    definition_stack, definition_index, visited_definitions):
+                    definition_stack, definition_index, visited_definitions,
+                    seen_node_ids, seen_link_ids):
     raw_nodes = graph.get("nodes", [])
     raw_links = graph.get("links", [])
     if not isinstance(raw_nodes, list):
@@ -92,6 +95,14 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                 remediation="Assign each node in this graph a unique ID.",
             ))
             continue
+        if node_id in seen_node_ids:
+            findings.append(error(
+                "NM201", "Duplicate node ID across graph scopes",
+                f"Node ID {node_id!r} is reused in another graph definition.",
+                file_path, json_path=f"{node_path}.id", node_id=node_id,
+                remediation="Assign node IDs that are unique throughout the workflow and its subgraphs.",
+            ))
+        seen_node_ids.add(node_id)
         nodes_by_id[node_id] = (node, node_path)
         node_type = node.get("type")
         if not isinstance(node_type, str) or not node_type:
@@ -152,6 +163,14 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                 remediation="Ensure each workflow link has a unique ID.",
             ))
             continue
+        if link_id in seen_link_ids:
+            findings.append(error(
+                "NM304", "Duplicate link ID across graph scopes",
+                f"Link ID {link_id!r} is reused in another graph definition.",
+                file_path, json_path=f"{link_path}[0]", link_id=link_id,
+                remediation="Assign link IDs that are unique throughout the workflow and its subgraphs.",
+            ))
+        seen_link_ids.add(link_id)
         links_by_id[link_id] = link
 
         for node_id, slot, slot_field, label, tuple_index in (
@@ -286,6 +305,8 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
             definition_stack=definition_stack + (node_type,),
             definition_index=child_index,
             visited_definitions=visited_definitions,
+            seen_node_ids=seen_node_ids,
+            seen_link_ids=seen_link_ids,
         )
 
     # Validate definitions even when no instance node currently uses them.
@@ -314,6 +335,8 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                 if isinstance(definition.get("definitions", {}), dict) else []
             ),
             visited_definitions=visited_definitions,
+            seen_node_ids=seen_node_ids,
+            seen_link_ids=seen_link_ids,
         )
 
 
