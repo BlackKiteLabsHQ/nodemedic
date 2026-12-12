@@ -116,6 +116,30 @@ class EngineTests(unittest.TestCase):
         })
         self.assertNotIn("NM403", {item.code for item in findings})
 
+    def test_subgraph_definition_requires_boundary_metadata(self):
+        self.assertIn("NM402", self.codes({
+            "nodes": [{"id": 1, "type": "77777777-7777-4777-8777-777777777777"}],
+            "links": [],
+            "definitions": {"subgraphs": [{
+                "id": "77777777-7777-4777-8777-777777777777",
+                "nodes": [],
+                "links": [],
+            }]},
+        }))
+
+    def test_unreferenced_subgraph_definitions_are_still_validated(self):
+        self.assertIn("NM302", self.codes({
+            "nodes": [],
+            "links": [],
+            "definitions": {"subgraphs": [{
+                "id": "88888888-8888-4888-8888-888888888888",
+                "nodes": [{"id": 9, "type": "Inside"}],
+                "links": [[3, 9, 0, 10, 0, "IMAGE"]],
+                "inputNode": {},
+                "outputNode": {},
+            }]},
+        }))
+
     def test_recursive_subgraph_reference_is_reported_without_recursing_forever(self):
         self.assertIn("NM404", self.codes({
             "nodes": [{"id": 1, "type": "66666666-6666-4666-8666-666666666666"}],
