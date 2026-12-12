@@ -30,8 +30,8 @@ class Diagnostic:
 class WorkflowNode:
     node_id: str | int
     node_type: str | None
-    inputs: tuple[dict[str, Any], ...] = ()
-    outputs: tuple[dict[str, Any], ...] = ()
+    inputs: tuple[Any, ...] = ()
+    outputs: tuple[Any, ...] = ()
     source: dict[str, Any] = field(default_factory=dict)
 
 
