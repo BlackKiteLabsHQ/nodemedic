@@ -1,0 +1,34 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from nodemedic.parser import WorkflowInputError, load_workflow
+
+
+class ParserTests(unittest.TestCase):
+    def test_loads_minimal_ui_workflow(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "workflow.json"
+            path.write_text(json.dumps({"nodes": [], "links": []}), encoding="utf-8")
+            workflow = load_workflow(path)
+        self.assertEqual(workflow.nodes, ())
+        self.assertEqual(workflow.links, ())
+
+    def test_rejects_api_prompt_shape(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "prompt.json"
+            path.write_text(json.dumps({"1": {"class_type": "KSampler", "inputs": {}}}), encoding="utf-8")
+            with self.assertRaises(WorkflowInputError):
+                load_workflow(path)
+
+    def test_invalid_json_has_controlled_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "broken.json"
+            path.write_text("{", encoding="utf-8")
+            with self.assertRaises(WorkflowInputError):
+                load_workflow(path)
+
+
+if __name__ == "__main__":
+    unittest.main()
