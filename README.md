@@ -2,21 +2,23 @@
 
 A local-first, read-only diagnostic tool for saved ComfyUI UI workflow JSON files.
 
-> **Project status:** Initial implementation in progress (Milestone 1).
+> **Project status:** Initial implementation in progress; recursive graph validation is being added.
 
-NodeMedic statically inspects workflow files without launching ComfyUI, loading models, importing custom-node code, or requiring a GPU. It is designed to identify structural problems and produce actionable diagnostics before a workflow is used or shared.
+NodeMedic statically inspects workflow files without launching ComfyUI, loading models, importing custom-node code, or requiring a GPU. It identifies detectable graph-structure problems and produces actionable diagnostics before a workflow is used or shared.
 
 ## Current scope
 
-- Read saved ComfyUI **UI workflow JSON** files.
-- Validate basic node and link structure.
-- Detect duplicate node IDs and link IDs.
-- Detect links that reference missing nodes.
+- Read saved ComfyUI UI workflow JSON files.
+- Validate root graph node and link structure.
+- Resolve subgraph instances against definitions.subgraphs.
+- Recursively validate nested subgraphs and their internal links.
+- Recognise subgraph boundary pseudo-nodes (-10 and -20) inside definitions.
+- Detect duplicate node/link IDs, missing endpoints and definitions, recursive subgraph references, malformed slot metadata, and inconsistent node/link references.
 - Produce terminal or JSON diagnostics.
 - Run locally without network access or third-party runtime dependencies.
-- Leave inspected workflow files unchanged.
+- Leave inspected workflow files unchanged; report output paths that alias the input are rejected.
 
-API prompt JSON is a different format and is not supported by this release.
+API prompt JSON is a different format and is not supported.
 
 ## Requirements
 
@@ -24,30 +26,32 @@ API prompt JSON is a different format and is not supported by this release.
 
 ## Install from a checkout
 
-```bash
+\`\`\`bash
 python -m venv .venv
 # Linux/macOS
 . .venv/bin/activate
 # Windows PowerShell
-.venv\Scripts\Activate.ps1
+.venv\\Scripts\\Activate.ps1
 
 python -m pip install -e .
-```
+\`\`\`
 
 ## Usage
 
-```bash
+\`\`\`bash
 nodemedic --version
 nodemedic check ./workflow.json
 nodemedic check ./workflow.json --format json
 nodemedic check ./workflow.json --format json --output report.json
-```
+\`\`\`
+
+Reports are written to a separate file. NodeMedic refuses an output path that resolves to the input workflow, including symlink aliases and existing hard links.
 
 You can also run it without installing the console command:
 
-```bash
+\`\`\`bash
 python -m nodemedic check ./workflow.json
-```
+\`\`\`
 
 ## Exit codes
 
@@ -60,18 +64,37 @@ python -m nodemedic check ./workflow.json
 
 ## Development
 
-Run the current test suite with the standard library:
+Run the test suite with the standard library:
 
-```bash
+\`\`\`bash
 python -m unittest discover -s tests -v
-```
+\`\`\`
 
 ## Limitations
 
-Static analysis cannot guarantee runtime execution. Custom-node behavior, installed node availability, model assets, and environment-specific compatibility are not yet checked. Recursive subgraph validation and directory scanning are planned work.
+Static analysis cannot guarantee runtime execution. Dynamic node behavior, custom-node availability, model assets, and environment-specific compatibility are not checked. Slot bounds are only checked when the saved workflow contains the corresponding node slot metadata. Unknown fields are tolerated.
 
-See [PLAN.md](PLAN.md) for the approved technical design and milestone breakdown.
+## Diagnostic codes
+
+| Code | Meaning |
+|---|---|
+| NM101 | Invalid graph node collection or node entry |
+| NM103 | Invalid node slot metadata or output link references |
+| NM201 | Duplicate node ID within a graph |
+| NM202 | Missing or invalid node type |
+| NM203 | Missing or invalid node ID |
+| NM301 | Malformed link or invalid link endpoint identifier |
+| NM302 | Link references a missing node |
+| NM303 | Invalid or out-of-range connection slot |
+| NM304 | Duplicate link ID within a graph |
+| NM305 | Node input/output link references disagree with graph links |
+| NM401 | Root graph references a missing subgraph definition |
+| NM402 | Malformed subgraph definition |
+| NM403 | Nested subgraph references a missing definition |
+| NM404 | Recursive subgraph reference |
+
+See PLAN.md for the approved technical design and remaining milestones.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See LICENSE.
