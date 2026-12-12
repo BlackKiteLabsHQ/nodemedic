@@ -80,13 +80,13 @@ Static analysis cannot guarantee runtime execution. Dynamic node behavior, custo
 |---|---|
 | NM101 | Invalid graph node collection or node entry |
 | NM103 | Invalid node slot metadata or output link references |
-| NM201 | Duplicate node ID within a graph |
+| NM201 | Duplicate node ID across the workflow and subgraphs |
 | NM202 | Missing or invalid node type |
 | NM203 | Missing or invalid node ID |
 | NM301 | Malformed link or invalid link endpoint identifier |
 | NM302 | Link references a missing node |
 | NM303 | Invalid or out-of-range connection slot |
-| NM304 | Duplicate link ID within a graph |
+| NM304 | Duplicate link ID across the workflow and subgraphs |
 | NM305 | Node input/output link references disagree with graph links |
 | NM401 | Root graph references a missing subgraph definition |
 | NM402 | Malformed subgraph definition |
