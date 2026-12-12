@@ -294,7 +294,7 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
         ):
             findings.append(error(
                 "NM402", "Invalid subgraph definition",
-                f"Subgraph definition {node_type!r} must contain nodes and links arrays.",
+                f"Subgraph definition {node_type!r} must contain nodes and links arrays plus inputNode and outputNode objects.",
                 file_path, json_path=f"{graph_path}.definitions.subgraphs",
                 node_id=node_id,
             ))
@@ -322,7 +322,7 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
         ):
             findings.append(error(
                 "NM402", "Invalid subgraph definition",
-                f"Subgraph definition {definition_id!r} must contain nodes and links arrays.",
+                f"Subgraph definition {definition_id!r} must contain nodes and links arrays plus inputNode and outputNode objects.",
                 file_path, json_path=f"{graph_path}.definitions.subgraphs",
             ))
             continue
