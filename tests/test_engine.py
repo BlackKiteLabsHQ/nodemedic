@@ -23,6 +23,19 @@ class EngineTests(unittest.TestCase):
             "links": [],
         }))
 
+    def test_duplicate_node_ids_across_graph_scopes_are_reported(self):
+        self.assertIn("NM201", self.codes({
+            "nodes": [{"id": 12, "type": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"}],
+            "links": [],
+            "definitions": {"subgraphs": [{
+                "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                "nodes": [{"id": 12, "type": "Inside"}],
+                "links": [],
+                "inputNode": {},
+                "outputNode": {},
+            }]},
+        }))
+
     def test_invalid_node_id_has_distinct_code(self):
         self.assertIn("NM203", self.codes({"nodes": [{"id": True}], "links": []}))
 
