@@ -1,112 +1,311 @@
-"""Initial structural validation rules."""
+"""Static validation for ComfyUI workflow graphs and nested subgraphs."""
+
+from uuid import UUID
 
 from nodemedic.diagnostics import error, warning
 from nodemedic.models import Diagnostic, ParsedWorkflow
 
 
-def analyze_workflow(workflow: ParsedWorkflow) -> list[Diagnostic]:
-    """Run the initial node and link checks against a parsed workflow."""
-    findings: list[Diagnostic] = []
-    file_path = str(workflow.file_path)
-    raw_nodes = workflow.source.get("nodes", [])
+_BOUNDARY_NODE_IDS = {-10, -20}
 
-    seen_node_ids: set[str | int] = set()
-    valid_node_ids: set[str | int] = set()
-    for index, raw_node in enumerate(raw_nodes):
-        if not isinstance(raw_node, dict):
+
+def _is_identifier(value):
+    return isinstance(value, (str, int)) and not isinstance(value, bool)
+
+
+def _looks_like_guid(value):
+    if not isinstance(value, str):
+        return False
+    try:
+        UUID(value)
+        return True
+    except ValueError:
+        return False
+
+
+def _index_definitions(raw_definitions):
+    if not isinstance(raw_definitions, list):
+        return {}
+    return {
+        item.get("id"): item
+        for item in raw_definitions
+        if isinstance(item, dict) and isinstance(item.get("id"), str)
+    }
+
+
+def analyze_workflow(workflow: ParsedWorkflow) -> list[Diagnostic]:
+    """Validate the root graph and all reachable nested subgraph definitions."""
+    findings: list[Diagnostic] = []
+    _validate_graph(
+        workflow.source, "$", str(workflow.file_path), findings,
+        is_definition=False, definition_stack=(),
+        definition_index=_index_definitions(workflow.definitions.get("subgraphs", [])),
+    )
+    return findings
+
+
+def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
+                    definition_stack, definition_index):
+    raw_nodes = graph.get("nodes", [])
+    raw_links = graph.get("links", [])
+    if not isinstance(raw_nodes, list):
+        findings.append(error(
+            "NM402" if is_definition else "NM101", "Invalid graph nodes",
+            "Graph nodes must be an array.", file_path,
+            json_path=f"{graph_path}.nodes",
+        ))
+        return
+    if not isinstance(raw_links, list):
+        findings.append(error(
+            "NM402" if is_definition else "NM101", "Invalid graph links",
+            "Graph links must be an array.", file_path,
+            json_path=f"{graph_path}.links",
+        ))
+        return
+
+    nodes_by_id = {}
+    for index, node in enumerate(raw_nodes):
+        node_path = f"{graph_path}.nodes[{index}]"
+        if not isinstance(node, dict):
             findings.append(error(
                 "NM101", "Invalid node entry",
                 f"Node entry at index {index} is not an object.", file_path,
-                json_path=f"$.nodes[{index}]",
+                json_path=node_path,
                 remediation="Replace the entry with a valid ComfyUI node object or remove it.",
             ))
             continue
-        node_id = raw_node.get("id")
-        if not isinstance(node_id, (str, int)) or isinstance(node_id, bool):
+        node_id = node.get("id")
+        if not _is_identifier(node_id):
             findings.append(error(
-                "NM201", "Invalid node ID",
+                "NM203", "Invalid node ID",
                 f"Node at index {index} has a missing or invalid ID.", file_path,
-                json_path=f"$.nodes[{index}].id",
+                json_path=f"{node_path}.id",
                 remediation="Ensure every node has a string or integer ID.",
             ))
             continue
-        if node_id in seen_node_ids:
+        if node_id in nodes_by_id:
             findings.append(error(
                 "NM201", "Duplicate node ID",
-                f"Node ID {node_id!r} appears more than once.", file_path,
-                json_path=f"$.nodes[{index}].id", node_id=node_id,
-                remediation="Assign each workflow node a unique ID.",
+                f"Node ID {node_id!r} appears more than once in this graph.",
+                file_path, json_path=f"{node_path}.id", node_id=node_id,
+                remediation="Assign each node in this graph a unique ID.",
             ))
-        seen_node_ids.add(node_id)
-        valid_node_ids.add(node_id)
-        if not isinstance(raw_node.get("type"), str) or not raw_node.get("type"):
+            continue
+        nodes_by_id[node_id] = (node, node_path)
+        node_type = node.get("type")
+        if not isinstance(node_type, str) or not node_type:
             findings.append(warning(
                 "NM202", "Missing node type",
                 f"Node {node_id!r} has no non-empty string type.", file_path,
-                json_path=f"$.nodes[{index}].type", node_id=node_id,
+                json_path=f"{node_path}.type", node_id=node_id,
                 remediation="Check whether the workflow was saved with complete node metadata.",
             ))
+        for field in ("inputs", "outputs"):
+            slots = node.get(field, [])
+            if slots is None:
+                continue
+            if not isinstance(slots, list):
+                findings.append(error(
+                    "NM103", "Invalid node slot metadata",
+                    f"Node {node_id!r} has a non-array {field} collection.",
+                    file_path, json_path=f"{node_path}.{field}", node_id=node_id,
+                ))
+            else:
+                for slot_index, slot in enumerate(slots):
+                    if not isinstance(slot, dict):
+                        findings.append(error(
+                            "NM103", "Invalid node slot entry",
+                            f"Node {node_id!r} has a non-object {field} entry.",
+                            file_path, json_path=f"{node_path}.{field}[{slot_index}]",
+                            node_id=node_id,
+                        ))
 
-    raw_links = workflow.source.get("links", [])
-    seen_link_ids: set[str | int] = set()
-    for index, raw_link in enumerate(raw_links):
-        path = f"$.links[{index}]"
-        if not isinstance(raw_link, list) or len(raw_link) != 6:
+    valid_ids = set(nodes_by_id)
+    if is_definition:
+        # ComfyUI graph-boundary pseudo-nodes are not serialized in nodes[].
+        valid_ids.update(_BOUNDARY_NODE_IDS)
+
+    links_by_id = {}
+    for index, link in enumerate(raw_links):
+        link_path = f"{graph_path}.links[{index}]"
+        if not isinstance(link, list) or len(link) != 6:
             findings.append(error(
                 "NM301", "Malformed workflow link",
                 f"Link entry at index {index} must be an array of six values.",
-                file_path, json_path=path,
+                file_path, json_path=link_path,
                 remediation="Re-save the workflow in ComfyUI or inspect the malformed link.",
             ))
             continue
-        link_id, origin_id, origin_slot, target_id, target_slot, _link_type = raw_link
-        if not isinstance(link_id, (str, int)) or isinstance(link_id, bool):
-            findings.append(error("NM301", "Invalid link ID",
-                f"Link at index {index} has an invalid ID.", file_path,
-                json_path=f"{path}[0]"))
+        link_id, origin_id, origin_slot, target_id, target_slot, _link_type = link
+        if not _is_identifier(link_id):
+            findings.append(error(
+                "NM301", "Invalid link ID", "Link has an invalid ID.",
+                file_path, json_path=f"{link_path}[0]",
+            ))
             continue
-        if link_id in seen_link_ids:
+        if link_id in links_by_id:
             findings.append(error(
                 "NM304", "Duplicate link ID",
-                f"Link ID {link_id!r} appears more than once.", file_path,
-                json_path=f"{path}[0]", link_id=link_id,
+                f"Link ID {link_id!r} appears more than once in this graph.",
+                file_path, json_path=f"{link_path}[0]", link_id=link_id,
                 remediation="Ensure each workflow link has a unique ID.",
             ))
-        seen_link_ids.add(link_id)
+            continue
+        links_by_id[link_id] = link
 
-        if not isinstance(origin_id, (str, int)) or isinstance(origin_id, bool):
-            findings.append(error("NM301", "Invalid link source",
-                f"Link {link_id!r} has an invalid source node ID.", file_path,
-                json_path=f"{path}[1]", link_id=link_id))
-        elif origin_id not in valid_node_ids:
-            findings.append(error(
-                "NM302", "Missing source node",
-                f"Link {link_id!r} references missing source node {origin_id!r}.",
-                file_path, json_path=f"{path}[1]", link_id=link_id,
-                remediation="Restore the source node or remove the broken connection.",
-            ))
-
-        if not isinstance(target_id, (str, int)) or isinstance(target_id, bool):
-            findings.append(error("NM301", "Invalid link target",
-                f"Link {link_id!r} has an invalid target node ID.", file_path,
-                json_path=f"{path}[3]", link_id=link_id))
-        elif target_id not in valid_node_ids:
-            findings.append(error(
-                "NM302", "Missing target node",
-                f"Link {link_id!r} references missing target node {target_id!r}.",
-                file_path, json_path=f"{path}[3]", link_id=link_id,
-                remediation="Restore the target node or remove the broken connection.",
-            ))
-
-        for slot_index, slot_value, label in (
-            (2, origin_slot, "source"), (4, target_slot, "target")
+        for node_id, slot, slot_field, label, tuple_index in (
+            (origin_id, origin_slot, "outputs", "source", 2),
+            (target_id, target_slot, "inputs", "target", 4),
         ):
-            if not isinstance(slot_value, int) or isinstance(slot_value, bool) or slot_value < 0:
+            node_field_index = 1 if label == "source" else 3
+            if not _is_identifier(node_id):
+                findings.append(error(
+                    "NM301", f"Invalid link {label}",
+                    f"Link {link_id!r} has an invalid {label} node ID.",
+                    file_path, json_path=f"{link_path}[{node_field_index}]",
+                    link_id=link_id,
+                ))
+                continue
+            if node_id not in valid_ids:
+                findings.append(error(
+                    "NM302", f"Missing {label} node",
+                    f"Link {link_id!r} references missing {label} node {node_id!r}.",
+                    file_path, json_path=f"{link_path}[{node_field_index}]",
+                    link_id=link_id,
+                    remediation="Restore the referenced node or remove the broken connection.",
+                ))
+                continue
+            if not isinstance(slot, int) or isinstance(slot, bool) or slot < 0:
                 findings.append(warning(
                     "NM303", "Invalid connection slot",
                     f"Link {link_id!r} has an invalid {label} slot index.",
-                    file_path, json_path=f"{path}[{slot_index}]", link_id=link_id,
-                    remediation="Inspect the connection and its node slot definitions.",
+                    file_path, json_path=f"{link_path}[{tuple_index}]",
+                    link_id=link_id,
                 ))
+                continue
+            node_record = nodes_by_id.get(node_id)
+            if node_record:
+                node, _node_path = node_record
+                slots = node.get(slot_field)
+                if isinstance(slots, list) and slot >= len(slots):
+                    findings.append(warning(
+                        "NM303", "Connection slot out of range",
+                        f"Link {link_id!r} references {label} slot {slot}, but node "
+                        f"{node_id!r} has {len(slots)} {slot_field}.",
+                        file_path, json_path=f"{link_path}[{tuple_index}]",
+                        node_id=node_id, link_id=link_id,
+                    ))
 
-    return findings
+    _validate_node_link_references(nodes_by_id, links_by_id, file_path, findings)
+
+    raw_definitions = graph.get("definitions", {})
+    if raw_definitions is None:
+        raw_definitions = {}
+    if not isinstance(raw_definitions, dict):
+        findings.append(error(
+            "NM402", "Invalid subgraph definitions",
+            "The graph definitions value must be an object.",
+            file_path, json_path=f"{graph_path}.definitions",
+        ))
+        return
+    child_definitions = raw_definitions.get("subgraphs", [])
+    if child_definitions is None:
+        child_definitions = []
+    if not isinstance(child_definitions, list):
+        findings.append(error(
+            "NM402", "Invalid subgraph definitions",
+            "definitions.subgraphs must be an array.",
+            file_path, json_path=f"{graph_path}.definitions.subgraphs",
+        ))
+        child_definitions = []
+    child_index = _index_definitions(child_definitions)
+    for index, definition in enumerate(child_definitions):
+        if not isinstance(definition, dict) or not isinstance(definition.get("id"), str):
+            findings.append(error(
+                "NM402", "Invalid subgraph definition",
+                "Each subgraph definition must be an object with a string ID.",
+                file_path, json_path=f"{graph_path}.definitions.subgraphs[{index}]",
+            ))
+
+    for node_id, (node, node_path) in nodes_by_id.items():
+        node_type = node.get("type")
+        if not _looks_like_guid(node_type):
+            continue
+        definition = definition_index.get(node_type)
+        if definition is None:
+            code = "NM403" if is_definition else "NM401"
+            findings.append(error(
+                code, "Missing subgraph definition",
+                f"Subgraph instance node {node_id!r} references definition {node_type!r}, "
+                "but that definition is not present in this graph scope.",
+                file_path, json_path=f"{node_path}.type", node_id=node_id,
+                remediation="Restore the matching subgraph definition or correct the instance type ID.",
+            ))
+            continue
+        if node_type in definition_stack:
+            findings.append(error(
+                "NM404", "Recursive subgraph reference",
+                f"Subgraph definition {node_type!r} recursively references itself.",
+                file_path, json_path=f"{node_path}.type", node_id=node_id,
+                remediation="Break the recursive subgraph reference.",
+            ))
+            continue
+        if not isinstance(definition.get("nodes"), list) or not isinstance(definition.get("links"), list):
+            findings.append(error(
+                "NM402", "Invalid subgraph definition",
+                f"Subgraph definition {node_type!r} must contain nodes and links arrays.",
+                file_path, json_path=f"{graph_path}.definitions.subgraphs",
+                node_id=node_id,
+            ))
+            continue
+        _validate_graph(
+            definition, f"{graph_path}.definitions.subgraphs[{node_type}]",
+            file_path, findings, is_definition=True,
+            definition_stack=definition_stack + (node_type,),
+            definition_index=child_index,
+        )
+
+
+def _validate_node_link_references(nodes_by_id, links_by_id, file_path, findings):
+    for node_id, (node, node_path) in nodes_by_id.items():
+        inputs = node.get("inputs")
+        if isinstance(inputs, list):
+            for slot_index, slot in enumerate(inputs):
+                if not isinstance(slot, dict) or slot.get("link") is None:
+                    continue
+                link_id = slot.get("link")
+                link = links_by_id.get(link_id)
+                if link is None or link[3] != node_id or link[4] != slot_index:
+                    findings.append(warning(
+                        "NM305", "Inconsistent input link reference",
+                        f"Node {node_id!r} input slot {slot_index} references link "
+                        f"{link_id!r}, but the graph link collection does not agree.",
+                        file_path, json_path=f"{node_path}.inputs[{slot_index}].link",
+                        node_id=node_id, link_id=link_id if _is_identifier(link_id) else None,
+                    ))
+        outputs = node.get("outputs")
+        if isinstance(outputs, list):
+            for slot_index, slot in enumerate(outputs):
+                if not isinstance(slot, dict):
+                    continue
+                refs = slot.get("links")
+                if refs is None:
+                    continue
+                if not isinstance(refs, list):
+                    findings.append(error(
+                        "NM103", "Invalid output link references",
+                        f"Node {node_id!r} output slot {slot_index} links must be an array.",
+                        file_path, json_path=f"{node_path}.outputs[{slot_index}].links",
+                        node_id=node_id,
+                    ))
+                    continue
+                for link_id in refs:
+                    link = links_by_id.get(link_id)
+                    if link is None or link[1] != node_id or link[2] != slot_index:
+                        findings.append(warning(
+                            "NM305", "Inconsistent output link reference",
+                            f"Node {node_id!r} output slot {slot_index} references link "
+                            f"{link_id!r}, but the graph link collection does not agree.",
+                            file_path, json_path=f"{node_path}.outputs[{slot_index}].links",
+                            node_id=node_id, link_id=link_id if _is_identifier(link_id) else None,
+                        ))
