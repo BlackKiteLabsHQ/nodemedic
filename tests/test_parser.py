@@ -15,6 +15,16 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(workflow.nodes, ())
         self.assertEqual(workflow.links, ())
 
+    def test_preserves_malformed_node_slot_entries_for_diagnostics(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "workflow.json"
+            path.write_text(json.dumps({
+                "nodes": [{"id": 1, "type": "A", "inputs": ["invalid"]}],
+                "links": [],
+            }), encoding="utf-8")
+            workflow = load_workflow(path)
+        self.assertEqual(workflow.nodes[0].inputs, ("invalid",))
+
     def test_rejects_api_prompt_shape(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "prompt.json"
