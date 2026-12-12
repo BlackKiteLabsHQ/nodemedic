@@ -90,6 +90,8 @@ class EngineTests(unittest.TestCase):
                 "id": "33333333-3333-4333-8333-333333333333",
                 "nodes": [{"id": 2, "type": "44444444-4444-4444-8444-444444444444"}],
                 "links": [],
+                "inputNode": {},
+                "outputNode": {},
             }]},
         }))
 
@@ -105,7 +107,11 @@ class EngineTests(unittest.TestCase):
                     "id": "55555555-5555-4555-8555-555555555555",
                     "nodes": [{"id": 3, "type": "Inside"}],
                     "links": [],
+                    "inputNode": {},
+                    "outputNode": {},
                 }]},
+                "inputNode": {},
+                "outputNode": {},
             }]},
         })
         self.assertNotIn("NM403", {item.code for item in findings})
@@ -118,6 +124,8 @@ class EngineTests(unittest.TestCase):
                 "id": "66666666-6666-4666-8666-666666666666",
                 "nodes": [{"id": 2, "type": "66666666-6666-4666-8666-666666666666"}],
                 "links": [],
+                "inputNode": {},
+                "outputNode": {},
             }]},
         }))
 
