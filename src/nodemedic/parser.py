@@ -56,10 +56,8 @@ def load_workflow(path: str | Path) -> ParsedWorkflow:
         nodes.append(WorkflowNode(
             node_id=node_id,
             node_type=raw_node.get("type") if isinstance(raw_node.get("type"), str) else None,
-            inputs=tuple(x for x in raw_inputs if isinstance(x, dict))
-            if isinstance(raw_inputs, list) else (),
-            outputs=tuple(x for x in raw_outputs if isinstance(x, dict))
-            if isinstance(raw_outputs, list) else (),
+            inputs=tuple(raw_inputs) if isinstance(raw_inputs, list) else (),
+            outputs=tuple(raw_outputs) if isinstance(raw_outputs, list) else (),
             source=raw_node,
         ))
 
