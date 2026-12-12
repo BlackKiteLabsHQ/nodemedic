@@ -197,6 +197,9 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                     ))
 
     _validate_node_link_references(nodes_by_id, links_by_id, file_path, findings)
+    _validate_link_endpoints_against_node_slots(
+        nodes_by_id, links_by_id, file_path, findings
+    )
 
     raw_definitions = graph.get("definitions", {})
     if raw_definitions is None:
@@ -231,6 +234,14 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
         node_type = node.get("type")
         if not _looks_like_guid(node_type):
             continue
+        if node_type in definition_stack:
+            findings.append(error(
+                "NM404", "Recursive subgraph reference",
+                f"Subgraph definition {node_type!r} recursively references itself.",
+                file_path, json_path=f"{node_path}.type", node_id=node_id,
+                remediation="Break the recursive subgraph reference.",
+            ))
+            continue
         definition = definition_index.get(node_type)
         if definition is None:
             code = "NM403" if is_definition else "NM401"
@@ -240,14 +251,6 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                 "but that definition is not present in this graph scope.",
                 file_path, json_path=f"{node_path}.type", node_id=node_id,
                 remediation="Restore the matching subgraph definition or correct the instance type ID.",
-            ))
-            continue
-        if node_type in definition_stack:
-            findings.append(error(
-                "NM404", "Recursive subgraph reference",
-                f"Subgraph definition {node_type!r} recursively references itself.",
-                file_path, json_path=f"{node_path}.type", node_id=node_id,
-                remediation="Break the recursive subgraph reference.",
             ))
             continue
         if not isinstance(definition.get("nodes"), list) or not isinstance(definition.get("links"), list):
@@ -309,3 +312,40 @@ def _validate_node_link_references(nodes_by_id, links_by_id, file_path, findings
                             file_path, json_path=f"{node_path}.outputs[{slot_index}].links",
                             node_id=node_id, link_id=link_id if _is_identifier(link_id) else None,
                         ))
+
+
+def _validate_link_endpoints_against_node_slots(nodes_by_id, links_by_id, file_path, findings):
+    """Check graph links against explicit per-node input/output link references."""
+    for link_id, link in links_by_id.items():
+        _link_id, origin_id, origin_slot, target_id, target_slot, _link_type = link
+        source_record = nodes_by_id.get(origin_id)
+        if source_record and isinstance(origin_slot, int) and not isinstance(origin_slot, bool):
+            source, source_path = source_record
+            outputs = source.get("outputs")
+            if isinstance(outputs, list) and 0 <= origin_slot < len(outputs):
+                slot = outputs[origin_slot]
+                if isinstance(slot, dict) and isinstance(slot.get("links"), list):
+                    if link_id not in slot["links"]:
+                        findings.append(warning(
+                            "NM305", "Missing node output link reference",
+                            f"Graph link {link_id!r} is absent from node {origin_id!r} "
+                            f"output slot {origin_slot}.",
+                            file_path,
+                            json_path=f"{source_path}.outputs[{origin_slot}].links",
+                            node_id=origin_id, link_id=link_id,
+                        ))
+        target_record = nodes_by_id.get(target_id)
+        if target_record and isinstance(target_slot, int) and not isinstance(target_slot, bool):
+            target, target_path = target_record
+            inputs = target.get("inputs")
+            if isinstance(inputs, list) and 0 <= target_slot < len(inputs):
+                slot = inputs[target_slot]
+                if isinstance(slot, dict) and "link" in slot and slot.get("link") != link_id:
+                    findings.append(warning(
+                        "NM305", "Inconsistent node input link reference",
+                        f"Graph link {link_id!r} targets node {target_id!r} input slot "
+                        f"{target_slot}, but that slot references {slot.get('link')!r}.",
+                        file_path,
+                        json_path=f"{target_path}.inputs[{target_slot}].link",
+                        node_id=target_id, link_id=link_id,
+                    ))
