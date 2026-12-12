@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,24 +11,115 @@ class EngineTests(unittest.TestCase):
     def analyze(self, payload):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "workflow.json"
-            path.write_text(payload, encoding="utf-8")
+            path.write_text(json.dumps(payload), encoding="utf-8")
             return analyze_workflow(load_workflow(path))
 
+    def codes(self, payload):
+        return {item.code for item in self.analyze(payload)}
+
     def test_duplicate_node_ids_are_reported(self):
-        findings = self.analyze(
-            '{"nodes":[{"id":1,"type":"A"},{"id":1,"type":"B"}],"links":[]}'
-        )
-        self.assertIn("NM201", {item.code for item in findings})
+        self.assertIn("NM201", self.codes({
+            "nodes": [{"id": 1, "type": "A"}, {"id": 1, "type": "B"}],
+            "links": [],
+        }))
+
+    def test_invalid_node_id_has_distinct_code(self):
+        self.assertIn("NM203", self.codes({"nodes": [{"id": True}], "links": []}))
 
     def test_missing_link_endpoint_is_reported(self):
-        findings = self.analyze(
-            '{"nodes":[{"id":1,"type":"A"}],"links":[[7,1,0,2,0,"IMAGE"]]}'
-        )
-        self.assertIn("NM302", {item.code for item in findings})
+        self.assertIn("NM302", self.codes({
+            "nodes": [{"id": 1, "type": "A"}],
+            "links": [[7, 1, 0, 2, 0, "IMAGE"]],
+        }))
 
     def test_malformed_link_is_reported(self):
-        findings = self.analyze('{"nodes":[],"links":[[1,2]]}')
-        self.assertIn("NM301", {item.code for item in findings})
+        self.assertIn("NM301", self.codes({"nodes": [], "links": [[1, 2]]}))
+
+    def test_out_of_range_slots_are_reported_when_slot_metadata_exists(self):
+        findings = self.analyze({
+            "nodes": [
+                {"id": 1, "type": "A", "outputs": []},
+                {"id": 2, "type": "B", "inputs": []},
+            ],
+            "links": [[7, 1, 0, 2, 0, "IMAGE"]],
+        })
+        self.assertIn("NM303", {item.code for item in findings})
+
+    def test_inconsistent_node_link_references_are_reported(self):
+        findings = self.analyze({
+            "nodes": [
+                {"id": 1, "type": "A", "outputs": [{"links": []}]},
+                {"id": 2, "type": "B", "inputs": [{"link": None}]},
+            ],
+            "links": [[7, 1, 0, 2, 0, "IMAGE"]],
+        })
+        self.assertIn("NM305", {item.code for item in findings})
+
+    def test_malformed_node_slot_metadata_is_reported(self):
+        self.assertIn("NM103", self.codes({
+            "nodes": [{"id": 1, "type": "A", "inputs": ["bad"]}],
+            "links": [],
+        }))
+
+    def test_subgraph_instance_resolves_and_boundary_pseudo_nodes_are_valid(self):
+        findings = self.analyze({
+            "nodes": [{"id": 1, "type": "graph-guid"}],
+            "links": [],
+            "definitions": {"subgraphs": [{
+                "id": "graph-guid",
+                "nodes": [{"id": 2, "type": "Inside"}],
+                "links": [[10, 2, 0, -20, 0, "IMAGE"]],
+                "inputNode": {},
+                "outputNode": {},
+            }]},
+        })
+        self.assertNotIn("NM401", {item.code for item in findings})
+        self.assertNotIn("NM302", {item.code for item in findings})
+
+    def test_missing_root_subgraph_definition_is_reported(self):
+        self.assertIn("NM401", self.codes({
+            "nodes": [{"id": 1, "type": "missing-guid"}],
+            "links": [],
+        }))
+
+    def test_missing_nested_subgraph_definition_is_reported(self):
+        self.assertIn("NM403", self.codes({
+            "nodes": [{"id": 1, "type": "outer"}],
+            "links": [],
+            "definitions": {"subgraphs": [{
+                "id": "outer",
+                "nodes": [{"id": 2, "type": "absent-inner"}],
+                "links": [],
+            }]},
+        }))
+
+    def test_nested_subgraphs_are_recursively_validated(self):
+        findings = self.analyze({
+            "nodes": [{"id": 1, "type": "outer"}],
+            "links": [],
+            "definitions": {"subgraphs": [{
+                "id": "outer",
+                "nodes": [{"id": 2, "type": "inner"}],
+                "links": [],
+                "definitions": {"subgraphs": [{
+                    "id": "inner",
+                    "nodes": [{"id": 3, "type": "Inside"}],
+                    "links": [],
+                }]},
+            }]},
+        })
+        self.assertNotIn("NM403", {item.code for item in findings})
+
+    def test_recursive_subgraph_reference_is_reported_without_recursing_forever(self):
+        self.assertIn("NM404", self.codes({
+            "nodes": [{"id": 1, "type": "loop"}],
+            "links": [],
+            "definitions": {"subgraphs": [{
+                "id": "loop",
+                "nodes": [{"id": 2, "type": "loop"}],
+                "links": [],
+            }]},
+        }))
 
 
 if __name__ == "__main__":
