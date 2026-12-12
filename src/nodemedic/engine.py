@@ -228,7 +228,7 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
         if not isinstance(definition, dict) or not isinstance(definition.get("id"), str):
             findings.append(error(
                 "NM402", "Invalid subgraph definition",
-                "Each subgraph definition must be an object with a string ID.",
+                "Each subgraph definition must be an object with a UUID ID.",
                 file_path, json_path=f"{graph_path}.definitions.subgraphs[{index}]",
             ))
             continue
@@ -267,7 +267,12 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
         if node_type in visited_definitions:
             continue
         visited_definitions.add(node_type)
-        if not isinstance(definition.get("nodes"), list) or not isinstance(definition.get("links"), list):
+        if (
+            not isinstance(definition.get("nodes"), list)
+            or not isinstance(definition.get("links"), list)
+            or not isinstance(definition.get("inputNode"), dict)
+            or not isinstance(definition.get("outputNode"), dict)
+        ):
             findings.append(error(
                 "NM402", "Invalid subgraph definition",
                 f"Subgraph definition {node_type!r} must contain nodes and links arrays.",
@@ -288,7 +293,12 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
         if definition_id in visited_definitions or definition_id in definition_stack:
             continue
         visited_definitions.add(definition_id)
-        if not isinstance(definition.get("nodes"), list) or not isinstance(definition.get("links"), list):
+        if (
+            not isinstance(definition.get("nodes"), list)
+            or not isinstance(definition.get("links"), list)
+            or not isinstance(definition.get("inputNode"), dict)
+            or not isinstance(definition.get("outputNode"), dict)
+        ):
             findings.append(error(
                 "NM402", "Invalid subgraph definition",
                 f"Subgraph definition {definition_id!r} must contain nodes and links arrays.",
