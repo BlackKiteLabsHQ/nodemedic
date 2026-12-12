@@ -40,12 +40,13 @@ def analyze_workflow(workflow: ParsedWorkflow) -> list[Diagnostic]:
         workflow.source, "$", str(workflow.file_path), findings,
         is_definition=False, definition_stack=(),
         definition_index=_index_definitions(workflow.definitions.get("subgraphs", [])),
+        visited_definitions=set(),
     )
     return findings
 
 
 def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
-                    definition_stack, definition_index):
+                    definition_stack, definition_index, visited_definitions):
     raw_nodes = graph.get("nodes", [])
     raw_links = graph.get("links", [])
     if not isinstance(raw_nodes, list):
@@ -222,6 +223,7 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
         ))
         child_definitions = []
     child_index = _index_definitions(child_definitions)
+    seen_definition_ids = set()
     for index, definition in enumerate(child_definitions):
         if not isinstance(definition, dict) or not isinstance(definition.get("id"), str):
             findings.append(error(
@@ -229,6 +231,15 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                 "Each subgraph definition must be an object with a string ID.",
                 file_path, json_path=f"{graph_path}.definitions.subgraphs[{index}]",
             ))
+            continue
+        definition_id = definition["id"]
+        if definition_id in seen_definition_ids:
+            findings.append(error(
+                "NM402", "Duplicate subgraph definition ID",
+                f"Subgraph definition ID {definition_id!r} appears more than once.",
+                file_path, json_path=f"{graph_path}.definitions.subgraphs[{index}].id",
+            ))
+        seen_definition_ids.add(definition_id)
 
     for node_id, (node, node_path) in nodes_by_id.items():
         node_type = node.get("type")
@@ -253,6 +264,9 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                 remediation="Restore the matching subgraph definition or correct the instance type ID.",
             ))
             continue
+        if node_type in visited_definitions:
+            continue
+        visited_definitions.add(node_type)
         if not isinstance(definition.get("nodes"), list) or not isinstance(definition.get("links"), list):
             findings.append(error(
                 "NM402", "Invalid subgraph definition",
@@ -266,6 +280,30 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
             file_path, findings, is_definition=True,
             definition_stack=definition_stack + (node_type,),
             definition_index=child_index,
+            visited_definitions=visited_definitions,
+        )
+
+    # Validate definitions even when no instance node currently uses them.
+    for definition_id, definition in child_index.items():
+        if definition_id in visited_definitions or definition_id in definition_stack:
+            continue
+        visited_definitions.add(definition_id)
+        if not isinstance(definition.get("nodes"), list) or not isinstance(definition.get("links"), list):
+            findings.append(error(
+                "NM402", "Invalid subgraph definition",
+                f"Subgraph definition {definition_id!r} must contain nodes and links arrays.",
+                file_path, json_path=f"{graph_path}.definitions.subgraphs",
+            ))
+            continue
+        _validate_graph(
+            definition, f"{graph_path}.definitions.subgraphs[{definition_id}]",
+            file_path, findings, is_definition=True,
+            definition_stack=definition_stack + (definition_id,),
+            definition_index=_index_definitions(
+                definition.get("definitions", {}).get("subgraphs", [])
+                if isinstance(definition.get("definitions", {}), dict) else []
+            ),
+            visited_definitions=visited_definitions,
         )
 
 
