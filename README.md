@@ -1,67 +1,103 @@
 # NodeMedic
 
-A local-first diagnostic tool for ComfyUI workflow files.
+A local-first, read-only diagnostic tool for saved ComfyUI UI workflow JSON files.
 
-> **Project status:** Planning — initial implementation has not started.
+> **Project status:** M1-M4 implemented; M5-M6 pending.
 
-NodeMedic inspects ComfyUI workflow JSON files without launching ComfyUI, loading models, or requiring a GPU. Its purpose is to identify likely workflow problems and produce clear, actionable diagnostic reports before a workflow is opened or shared.
+NodeMedic statically inspects workflow files without launching ComfyUI, loading models, importing custom-node code, or requiring a GPU. It identifies detectable graph-structure problems and produces actionable diagnostics before a workflow is used or shared.
 
-## Planned features
+## Current scope
 
-- **Workflow validation:** Detect malformed JSON, missing fields, invalid node references, and broken or inconsistent links where the workflow format makes this possible.
-- **Node availability:** Compare workflow node types with a supplied or locally discovered inventory of available custom nodes.
-- **Model dependencies:** Identify referenced checkpoints, LoRAs, VAEs, embeddings, and other assets where those references are represented in the workflow.
-- **Portability checks:** Flag machine-specific paths and dependencies that may not exist on another installation.
-- **Batch scanning:** Inspect a directory of workflow files in one run.
-- **Reports:** Provide readable terminal output and machine-readable JSON, with an HTML report planned.
+- Read saved ComfyUI UI workflow JSON files.
+- Validate root graph node and link structure.
+- Resolve subgraph instances against definitions.subgraphs.
+- Recursively validate nested subgraphs and their internal links.
+- Recognise subgraph boundary pseudo-nodes (-10 and -20) inside definitions.
+- Detect duplicate node/link IDs, missing endpoints and definitions, recursive subgraph references, malformed slot metadata, and inconsistent node/link references.
+- Produce terminal or JSON diagnostics.
+- Run locally without network access or third-party runtime dependencies.
+- Leave inspected workflow files unchanged; report output paths that alias the input are rejected.
 
-Example command-line interface (planned):
+API prompt JSON is a different format and is not supported.
+
+## Requirements
+
+- Python 3.10 or newer.
+
+## Install from a checkout
 
 ```bash
-nodemedic check ./workflow.json
-nodemedic scan ./workflows/ --format html --output ./report.html
+python -m venv .venv
+# Linux/macOS
+. .venv/bin/activate
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+
+python -m pip install -e .
 ```
 
-The command syntax may change during implementation.
+## Usage
 
-## Design principles
+```bash
+nodemedic --version
+nodemedic check ./workflow.json
+nodemedic check ./workflow.json --format json
+nodemedic check ./workflow.json --format json --output report.json
+```
 
-- **Read-only:** Never modify workflow files.
-- **Local-first:** Workflow contents remain on the user's machine.
-- **Offline core:** No hosted service or paid API is required.
-- **No telemetry:** No usage tracking or automatic uploads.
-- **Minimal dependencies:** Keep installation and maintenance straightforward.
-- **Honest diagnostics:** Distinguish confirmed structural errors from warnings and conditions that cannot be verified without a running ComfyUI installation.
+Reports are written to a separate file. NodeMedic refuses an output path that resolves to the input workflow, including symlink aliases and existing hard links.
 
-A successful static check does not guarantee that a workflow will execute. Runtime compatibility, custom-node behavior, model availability, and environment-specific issues may require validation inside ComfyUI.
+You can also run it without installing the console command:
 
-## Initial roadmap
+```bash
+python -m nodemedic check ./workflow.json
+```
 
-1. Implement JSON loading and clear parse errors.
-2. Validate basic workflow structure, nodes, and links.
-3. Add dependency and custom-node analysis.
-4. Add directory scanning and JSON/HTML reporting.
-5. Add tests, documentation, packaging, and a first release.
+## Exit codes
 
-## Acceptance criteria
-
-The initial release should:
-
-- Inspect workflows without starting ComfyUI or using a GPU.
-- Report malformed files and identifiable structural problems clearly.
-- Use stable diagnostic identifiers suitable for scripts and issue reports.
-- Label uncertain findings as warnings rather than confirmed failures.
-- Leave all inspected files unchanged.
-- Work locally without accounts, telemetry, or paid services.
-
-## Non-goals
-
-NodeMedic is not intended to execute workflows, install or repair custom nodes, download models, guarantee compatibility, or upload workflows to a remote analysis service.
+| Code | Meaning |
+|---|---|
+| 0 | Analysis completed without errors (warnings are allowed) |
+| 1 | Analysis completed and workflow errors were found |
+| 2 | CLI usage error |
+| 3 | Input or report file I/O / JSON parsing error |
 
 ## Development
 
-The implementation language and packaging approach will be selected during the initial development phase. Contributions and bug reports will be considered, but this project does not promise personal support or response times.
+Run the test suite with the standard library:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Limitations
+
+Static analysis cannot guarantee runtime execution. Dynamic node behavior, custom-node availability, model assets, and environment-specific compatibility are not checked. Slot bounds are only checked when the saved workflow contains the corresponding node slot metadata. Unknown fields are tolerated.
+
+## Diagnostic codes
+
+| Code | Meaning |
+|---|---|
+| NM101 | Invalid graph node collection or node entry |
+| NM103 | Invalid node slot metadata or output link references |
+| NM201 | Duplicate node ID across the workflow and subgraphs |
+| NM202 | Missing or invalid node type |
+| NM203 | Missing or invalid node ID |
+| NM301 | Malformed link or invalid link endpoint identifier |
+| NM302 | Link references a missing node |
+| NM303 | Invalid or out-of-range connection slot |
+| NM304 | Duplicate link ID across the workflow and subgraphs |
+| NM305 | Node input/output link references disagree with graph links |
+| NM401 | Root graph references a missing subgraph definition |
+| NM402 | Malformed subgraph definition |
+| NM403 | Nested subgraph references a missing definition |
+| NM404 | Recursive subgraph reference |
+
+NM001 (Invalid JSON) and NM501 (Missing or incomplete workflow metadata) are not
+implemented in v0.1; invalid JSON is reported as an input error (exit code 3).
+
+See PLAN.md for the approved technical design and remaining milestones.
 
 ## License
 
-A license will be selected before the first public release.
+MIT. See LICENSE.

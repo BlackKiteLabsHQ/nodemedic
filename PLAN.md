@@ -2,7 +2,7 @@
 
 **Repository:** BlackKiteLabsHQ/nodemedic  
 **Target release:** v0.1.0  
-**Status:** Approved plan — implementation not started  
+**Status:** Approved plan — implementation in progress (M1-M4 complete and tested; M5-M6 pending)  
 **Language:** Python 3.10+  
 **Primary input:** ComfyUI saved UI workflow JSON  
 **Operating model:** Local, offline, read-only static analysis
@@ -228,20 +228,25 @@ These are proposed NodeMedic identifiers, not official ComfyUI error codes.
 
 | Code | Description | Severity |
 |---|---|---|
-| NM001 | Invalid JSON | Error |
-| NM101 | Missing or invalid workflow node collection | Error |
+| NM101 | Missing or invalid workflow node collection or node entry | Error |
+| NM103 | Invalid node slot metadata or output link references | Error |
 | NM201 | Duplicate node ID | Error |
 | NM202 | Missing or invalid node type | Warning |
-| NM301 | Malformed workflow link | Error |
+| NM203 | Missing or invalid node ID | Error |
+| NM301 | Malformed workflow link or invalid link endpoint identifier | Error |
 | NM302 | Link references a missing node | Error |
-| NM303 | Invalid connection slot reference | Warning or Error, depending on evidence |
+| NM303 | Invalid or out-of-range connection slot | Warning |
 | NM304 | Duplicate link ID | Error |
 | NM305 | Inconsistent node/link references | Warning |
-| NM401 | Missing subgraph definition | Error |
-| NM402 | Invalid subgraph definition | Error |
-| NM403 | Invalid nested subgraph reference | Error |
+| NM401 | Missing subgraph definition (root graph) | Error |
+| NM402 | Malformed subgraph definition | Error |
+| NM403 | Nested subgraph references a missing definition | Error |
 | NM404 | Recursive subgraph reference loop | Error |
-| NM501 | Missing or incomplete workflow metadata | Warning |
+
+NM001 (Invalid JSON) and NM501 (Missing or incomplete workflow metadata) from the
+original proposal are **not implemented** in v0.1: invalid JSON is reported as an
+input error (process exit code 3) rather than a diagnostic, and metadata-completeness
+checks are deferred. The implemented catalogue is mirrored in README.md.
 
 Rules should be independently testable and must not rely on console output.
 
