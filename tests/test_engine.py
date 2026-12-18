@@ -191,6 +191,80 @@ class EngineTests(unittest.TestCase):
         })
         self.assertEqual(findings, [])
 
+    def test_duplicate_link_ids_are_reported(self):
+        self.assertIn("NM304", self.codes({
+            "nodes": [{"id": 1, "type": "A"}, {"id": 2, "type": "B"}],
+            "links": [[7, 1, 0, 2, 0, "IMAGE"], [7, 2, 0, 1, 0, "IMAGE"]],
+        }))
+
+    def test_duplicate_link_ids_across_graph_scopes_are_reported(self):
+        self.assertIn("NM304", self.codes({
+            "nodes": [{"id": 1, "type": "A"}, {"id": 2, "type": "B"}],
+            "links": [[7, 1, 0, 2, 0, "IMAGE"]],
+            "definitions": {"subgraphs": [{
+                "id": "11111111-1111-4111-8111-111111111111",
+                "nodes": [{"id": 3, "type": "C"}, {"id": 4, "type": "D"}],
+                "links": [[7, 3, 0, 4, 0, "IMAGE"]],
+                "inputNode": {},
+                "outputNode": {},
+            }]},
+        }))
+
+    def test_missing_node_type_is_reported(self):
+        self.assertIn("NM202", self.codes({"nodes": [{"id": 1}], "links": []}))
+
+    def test_empty_or_invalid_node_type_is_reported(self):
+        self.assertIn("NM202", self.codes({
+            "nodes": [{"id": 1, "type": ""}, {"id": 2, "type": 123}],
+            "links": [],
+        }))
+
+    def test_non_object_node_entry_is_reported(self):
+        self.assertIn("NM101", self.codes({"nodes": [1, 2], "links": []}))
+
+    def test_invalid_link_id_is_reported(self):
+        self.assertIn("NM301", self.codes({
+            "nodes": [{"id": 1, "type": "A"}, {"id": 2, "type": "B"}],
+            "links": [[True, 1, 0, 2, 0, "IMAGE"]],
+        }))
+
+    def test_invalid_link_endpoint_is_reported(self):
+        self.assertIn("NM301", self.codes({
+            "nodes": [{"id": 1, "type": "A"}, {"id": 2, "type": "B"}],
+            "links": [[5, True, 0, 2, 0, "IMAGE"]],
+        }))
+
+    def test_invalid_slot_type_is_reported(self):
+        self.assertIn("NM303", self.codes({
+            "nodes": [{"id": 1, "type": "A"}, {"id": 2, "type": "B"}],
+            "links": [[5, 1, "0", 2, 0, "IMAGE"]],
+        }))
+
+    def test_invalid_output_link_references_is_reported(self):
+        self.assertIn("NM103", self.codes({
+            "nodes": [
+                {"id": 1, "type": "A", "outputs": [{"links": "not-a-list"}]},
+                {"id": 2, "type": "B"},
+            ],
+            "links": [],
+        }))
+
+    def test_unknown_fields_do_not_cause_failures(self):
+        findings = self.analyze({
+            "nodes": [
+                {"id": 1, "type": "ClipLoader", "inputs": [], "outputs": [],
+                 "widgets_values": ["a", 1],
+                 "properties": {"Node name for SRGAN": ""},
+                 "bogus_node_key": {"nested": True}},
+                {"id": 2, "type": "VAELoader", "inputs": [], "outputs": []},
+            ],
+            "links": [],
+            "extra_root_field": {"anything": [1, 2, 3]},
+            "last_node_id": 2,
+            "version": 0.4,
+        })
+        self.assertEqual(findings, [])
+
 
 if __name__ == "__main__":
     unittest.main()
