@@ -303,7 +303,10 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
             definition, f"{graph_path}.definitions.subgraphs[{node_type}]",
             file_path, findings, is_definition=True,
             definition_stack=definition_stack + (node_type,),
-            definition_index=child_index,
+            definition_index=_index_definitions(
+                definition.get("definitions", {}).get("subgraphs", [])
+                if isinstance(definition.get("definitions", {}), dict) else []
+            ),
             visited_definitions=visited_definitions,
             seen_node_ids=seen_node_ids,
             seen_link_ids=seen_link_ids,

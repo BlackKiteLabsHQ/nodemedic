@@ -166,6 +166,31 @@ class EngineTests(unittest.TestCase):
             }]},
         }))
 
+    def test_nested_subgraph_definition_resolves_cleanly(self):
+        # A subgraph instance referencing a definition nested inside its parent
+        # definition must resolve with no diagnostics (regression: NM403 false positive).
+        sub_a = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+        sub_b = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+        findings = self.analyze({
+            "nodes": [{"id": 1, "type": sub_a}],
+            "links": [],
+            "definitions": {"subgraphs": [{
+                "id": sub_a,
+                "nodes": [{"id": 2, "type": sub_b}],
+                "links": [],
+                "definitions": {"subgraphs": [{
+                    "id": sub_b,
+                    "nodes": [{"id": 3, "type": "Inside"}],
+                    "links": [],
+                    "inputNode": {},
+                    "outputNode": {},
+                }]},
+                "inputNode": {},
+                "outputNode": {},
+            }]},
+        })
+        self.assertEqual(findings, [])
+
 
 if __name__ == "__main__":
     unittest.main()
