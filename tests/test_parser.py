@@ -39,6 +39,24 @@ class ParserTests(unittest.TestCase):
             with self.assertRaises(WorkflowInputError):
                 load_workflow(path)
 
+    def test_missing_file_raises_controlled_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaises(WorkflowInputError):
+                load_workflow(Path(directory) / "does_not_exist.json")
+
+    def test_rejects_missing_root_structure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            # No "nodes" key at all.
+            no_nodes = Path(directory) / "nonodes.json"
+            no_nodes.write_text(json.dumps({"links": []}), encoding="utf-8")
+            with self.assertRaises(WorkflowInputError):
+                load_workflow(no_nodes)
+            # "nodes" present but not a list.
+            bad_nodes = Path(directory) / "badnodes.json"
+            bad_nodes.write_text(json.dumps({"nodes": {}, "links": []}), encoding="utf-8")
+            with self.assertRaises(WorkflowInputError):
+                load_workflow(bad_nodes)
+
 
 if __name__ == "__main__":
     unittest.main()

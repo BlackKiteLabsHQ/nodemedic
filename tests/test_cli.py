@@ -43,6 +43,11 @@ class CliTests(unittest.TestCase):
             self.assertEqual(raised.exception.code, 3)
             self.assertEqual(source.read_text(encoding="utf-8"), original)
 
+    def test_version_flag_exits_zero(self):
+        with self.assertRaises(SystemExit) as raised:
+            main(["--version"])
+        self.assertEqual(raised.exception.code, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

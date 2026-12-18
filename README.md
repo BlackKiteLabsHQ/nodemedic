@@ -2,7 +2,7 @@
 
 A local-first, read-only diagnostic tool for saved ComfyUI UI workflow JSON files.
 
-> **Project status:** Initial implementation in progress; recursive graph validation is implemented but awaits execution of the regression suite.
+> **Project status:** M1-M4 implemented; M5-M6 pending.
 
 NodeMedic statically inspects workflow files without launching ComfyUI, loading models, importing custom-node code, or requiring a GPU. It identifies detectable graph-structure problems and produces actionable diagnostics before a workflow is used or shared.
 
@@ -92,6 +92,9 @@ Static analysis cannot guarantee runtime execution. Dynamic node behavior, custo
 | NM402 | Malformed subgraph definition |
 | NM403 | Nested subgraph references a missing definition |
 | NM404 | Recursive subgraph reference |
+
+NM001 (Invalid JSON) and NM501 (Missing or incomplete workflow metadata) are not
+implemented in v0.1; invalid JSON is reported as an input error (exit code 3).
 
 See PLAN.md for the approved technical design and remaining milestones.
 
