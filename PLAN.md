@@ -398,7 +398,7 @@ Acceptance criteria:
 
 **Goal:** Produce useful output for humans and automation.
 
-**Status:** Complete. All acceptance criteria met. Verified: 87/87 unit tests OK (71 existing + 16 reporter tests), CLI 36/36 PASS, source immutability confirmed. Dedicated reporter tests under tests/test_reporters.py cover terminal output, JSON fields/totals, output files, and large reports. JSON report includes schema_version "1.0", analysis_status ("completed"/"failed"), workflow_status ("clean"/"issues_found"/"not_analyzed"), and analysis_error for structured failure reporting with exit code 3 preserved. PR #4: https://github.com/BlackKiteLabsHQ/nodemedic/pull/4
+**Status:** Complete. All acceptance criteria met. Verified: 82/82 unit tests OK, CLI 36/36 PASS, source immutability confirmed. Dedicated reporter tests under tests/test_reporters.py cover terminal output, JSON fields/totals, output files, and large reports. JSON report includes schema_version "1.0", analysis_status ("completed"/"failed"), workflow_status ("clean"/"issues_found"/"not_analyzed"), and analysis_error for structured failure reporting with exit code 3 preserved. PR #4: https://github.com/BlackKiteLabsHQ/nodemedic/pull/4
 
 Tasks:
 
