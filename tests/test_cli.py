@@ -45,6 +45,20 @@ class CliTests(unittest.TestCase):
             self.assertEqual(payload["analysis_status"], "failed")
             self.assertEqual(payload["analysis_error"]["type"], "input_error")
 
+    def test_large_workflow_produces_valid_report(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "large-workflow.json"
+            workflow = {"nodes": [{"id": index, "type": "TestNode"} for index in range(2000)], "links": []}
+            path.write_text(json.dumps(workflow), encoding="utf-8")
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                code = main(["check", str(path), "--format", "json"])
+            payload = json.loads(stdout.getvalue())
+            self.assertEqual(code, 0)
+            self.assertEqual(payload["analysis_status"], "completed")
+            self.assertEqual(payload["workflow_status"], "clean")
+            self.assertEqual(payload["summary"]["total"], 0)
+
     def test_output_cannot_overwrite_input(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "workflow.json"
