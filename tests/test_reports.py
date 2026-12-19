@@ -25,6 +25,13 @@ class JsonReportTests(unittest.TestCase):
         self.assertEqual(payload["diagnostics"][0]["json_path"], "$.nodes")
         self.assertEqual(payload["diagnostics"][0]["remediation"], "Inspect the workflow.")
 
+    def test_warning_only_report_is_not_mislabeled_clean(self):
+        payload = json.loads(json_report.render([diagnostic("NM202", Severity.WARNING)]))
+        self.assertEqual(payload["analysis_status"], "completed")
+        self.assertEqual(payload["workflow_status"], "issues_found")
+        self.assertEqual(payload["summary"]["errors"], 0)
+        self.assertEqual(payload["summary"]["warnings"], 1)
+
     def test_analysis_failure_is_separate(self):
         error = {"type": "input_error", "message": "Invalid JSON.", "file": "broken.json"}
         payload = json.loads(json_report.render([], analysis_error=error))
