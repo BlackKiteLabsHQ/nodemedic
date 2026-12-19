@@ -45,6 +45,22 @@ class CliTests(unittest.TestCase):
             self.assertEqual(payload["analysis_status"], "failed")
             self.assertEqual(payload["analysis_error"]["type"], "input_error")
 
+    def test_successful_workflow_writes_report_to_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "workflow.json"
+            output = Path(directory) / "report.json"
+            workflow = {"nodes": [{"id": 1, "type": "TestNode"}], "links": []}
+            original = json.dumps(workflow)
+            path.write_text(original, encoding="utf-8")
+            code = main(["check", str(path), "--format", "json", "--output", str(output)])
+            self.assertEqual(code, 0)
+            self.assertTrue(output.exists(), "report.json was not created")
+            payload = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(payload["analysis_status"], "completed")
+            self.assertEqual(payload["workflow_status"], "clean")
+            self.assertEqual(payload["summary"]["total"], 0)
+            self.assertEqual(path.read_text(encoding="utf-8"), original, "workflow file was modified")
+
     def test_large_workflow_produces_valid_report(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "large-workflow.json"
