@@ -443,9 +443,10 @@ class EngineTests(unittest.TestCase):
                 ]
             },
         })
-        codes = {item.code for item in findings}
-        self.assertIn("NM402", codes)
-        self.assertIsInstance(findings, list)
+        nm402 = [item for item in findings if item.code == "NM402"]
+        self.assertEqual(len(nm402), 1, f"expected exactly one NM402, got {[item.code for item in findings]}")
+        self.assertEqual(nm402[0].node_id, 2, "NM402 should reference the malformed definition's instance node")
+        self.assertIn("definitions.subgraphs", nm402[0].json_path, "NM402 should carry subgraph scope context")
 
     def test_deeply_nested_subgraphs_three_levels(self):
         level_a = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
@@ -509,8 +510,10 @@ class EngineTests(unittest.TestCase):
                 }]
             },
         })
-        codes = {item.code for item in findings}
-        self.assertIn("NM404", codes)
+        nm404 = [item for item in findings if item.code == "NM404"]
+        self.assertEqual(len(nm404), 1, f"expected exactly one NM404, got {[item.code for item in findings]}")
+        self.assertEqual(nm404[0].node_id, 3, "NM404 should reference the instance node inside the nested subgraph")
+        self.assertIn("definitions.subgraphs", nm404[0].json_path, "NM404 should carry subgraph scope context")
 
     def test_malformed_link_inside_subgraph_reported(self):
         sub_id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
@@ -527,8 +530,14 @@ class EngineTests(unittest.TestCase):
                 }]
             },
         })
-        codes = {item.code for item in findings}
-        self.assertIn("NM301", codes)
+        nm301 = [item for item in findings if item.code == "NM301"]
+        self.assertEqual(len(nm301), 1, f"expected exactly one NM301, got {[item.code for item in findings]}")
+        self.assertIn("links[0]", nm301[0].json_path, "NM301 should point at the malformed link entry")
+
+    def test_valid_subgraph_resolves_without_findings(self):
+        wf = load_workflow(Path("tests/fixtures/valid_subgraph.json"))
+        findings = analyze_workflow(wf)
+        self.assertEqual(findings, [], f"expected clean subgraph, got {[item.code for item in findings]}")
 
 
 if __name__ == "__main__":
