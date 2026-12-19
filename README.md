@@ -22,7 +22,7 @@ API prompt JSON is a different format and is not supported.
 
 ## Requirements
 
-- Python 3.10 or newer.
+- Python 3.10 or newer (verified on 3.10 and 3.14).
 
 ## Install from a checkout
 
@@ -83,7 +83,7 @@ Static analysis cannot guarantee runtime execution. Dynamic node behavior, custo
 | NM201 | Duplicate node ID across the workflow and subgraphs |
 | NM202 | Missing or invalid node type |
 | NM203 | Missing or invalid node ID |
-| NM301 | Malformed link or invalid link endpoint identifier |
+| NM301 | Malformed link, invalid link endpoint identifier, or malformed node-slot link reference | Error |
 | NM302 | Link references a missing node |
 | NM303 | Invalid or out-of-range connection slot |
 | NM304 | Duplicate link ID across the workflow and subgraphs |
