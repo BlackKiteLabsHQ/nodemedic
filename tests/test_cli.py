@@ -136,7 +136,7 @@ class CliTests(unittest.TestCase):
             from pathlib import Path
             import shutil
             fixtures = Path("tests/fixtures/workflows")
-            for sub in ("valid", "invalid", "unsupported"):
+            for sub in ("valid", "warnings", "unsupported"):
                 for f in (fixtures / sub).glob("*.json"):
                     shutil.copy(f, Path(directory) / f.name)
             stdout = io.StringIO()
@@ -233,7 +233,7 @@ class CliTests(unittest.TestCase):
             directory_path = Path(directory)
             fixtures = Path("tests/fixtures/workflows")
             shutil.copy(fixtures / "valid" / "known_working.json", directory_path / "known_working.json")
-            shutil.copy(fixtures / "invalid" / "broken_connections.json", directory_path / "broken_connections.json")
+            shutil.copy(fixtures / "warnings" / "broken_connections.json", directory_path / "broken_connections.json")
             shutil.copy(fixtures / "unsupported" / "api_format.json", directory_path / "api_format.json")
             (directory_path / "structural_error.json").write_text('{"nodes":[],"links":[[1,"bad"]]}')
             stdout = io.StringIO()
