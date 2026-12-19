@@ -1,6 +1,6 @@
 """Human-readable terminal reporting."""
 from typing import Any
-from nodemedic.models import Diagnostic
+from nodemedic.models import Diagnostic, Severity
 
 def render(diagnostics: list[Diagnostic], *, analysis_error: dict[str, Any] | None = None) -> str:
     """Render findings or a failure that prevented analysis."""

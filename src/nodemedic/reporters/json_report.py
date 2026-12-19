@@ -39,7 +39,7 @@ def render_batch(results: list[ScanResult]) -> str:
     total_info = 0
 
     for result in results:
-        file_payload: dict[str, Any] = {"file": result.file_path}
+        file_payload: dict[str, Any] = {"file": result.file_path, "exit_code": result.exit_code}
         if result.analysis_error is not None:
             error_files += 1
             file_payload["analysis_error"] = result.analysis_error
