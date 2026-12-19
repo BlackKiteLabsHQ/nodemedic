@@ -1,20 +1,17 @@
 """Command-line interface for NodeMedic."""
-
 import argparse
 import os
+import sys
 from pathlib import Path
+from typing import Any
 
 from nodemedic import __version__
 from nodemedic.engine import analyze_workflow
 from nodemedic.parser import WorkflowInputError, load_workflow
 from nodemedic.reporters import json_report, terminal
 
-
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        prog="nodemedic",
-        description="Static diagnostics for saved ComfyUI UI workflow files.",
-    )
+    parser = argparse.ArgumentParser(prog="nodemedic", description="Static diagnostics for saved ComfyUI UI workflow files.")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
     check = commands.add_parser("check", help="Analyse one workflow file.")
@@ -22,7 +19,6 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument("--format", choices=("terminal", "json"), default="terminal")
     check.add_argument("--output", type=Path, help="Write the report to this file.")
     return parser
-
 
 def _same_file(input_path: Path, output_path: Path) -> bool:
     try:
@@ -32,26 +28,47 @@ def _same_file(input_path: Path, output_path: Path) -> bool:
     except OSError:
         return True
 
+def _render_report(output_format: str, diagnostics: list, analysis_error: dict[str, Any] | None = None) -> str:
+    if output_format == "json":
+        return json_report.render(diagnostics, analysis_error=analysis_error)
+    return terminal.render(diagnostics, analysis_error=analysis_error)
+
+def _write_or_print_report(report: str, output_path: Path | None) -> bool:
+    if output_path is None:
+        print(report)
+        return True
+    try:
+        output_path.write_text(report + "\n", encoding="utf-8")
+    except OSError as exc:
+        print(f"nodemedic: could not write report '{output_path}': {exc}", file=sys.stderr)
+        return False
+    return True
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.command == "check":
+        if args.output and _same_file(args.workflow, args.output):
+            message = "report output must not refer to the input workflow file"
+            if args.format == "json":
+                error = {"type": "output_path_error", "message": message, "file": str(args.workflow)}
+                print(_render_report("json", [], error))
+            else:
+                print(f"nodemedic: {message}", file=sys.stderr)
+            return 3
         try:
             workflow = load_workflow(args.workflow)
         except WorkflowInputError as exc:
-            parser.exit(3, f"nodemedic: input error: {exc}\n")
-        if args.output and _same_file(args.workflow, args.output):
-            parser.exit(3, "nodemedic: report output must not refer to the input workflow file\n")
+            error = {"type": "input_error", "message": str(exc), "file": str(args.workflow)}
+            report = _render_report(args.format, [], error)
+            return 3 if _write_or_print_report(report, args.output) else 3
         diagnostics = analyze_workflow(workflow)
-        report = json_report.render(diagnostics) if args.format == "json" else terminal.render(diagnostics)
-        if args.output:
-            try:
-                args.output.write_text(report + "\n", encoding="utf-8")
-            except OSError as exc:
-                parser.exit(3, f"nodemedic: could not write report: {exc}\n")
-        else:
-            print(report)
-        return 1 if any(x.severity.value == "error" for x in diagnostics) else 0
+        report = _render_report(args.format, diagnostics)
+        if not _write_or_print_report(report, args.output):
+            return 3
+        return 1 if any(item.severity.value == "error" for item in diagnostics) else 0
     parser.error("Unsupported command.")
     return 2
+
+if __name__ == "__main__":
+    raise SystemExit(main())
