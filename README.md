@@ -2,7 +2,7 @@
 
 A local-first, read-only diagnostic tool for saved ComfyUI UI workflow JSON files.
 
-> **Project status:** M1-M4 implemented (M2 structure validation complete); M5-M6 pending.
+> **Project status:** M1-M3 complete; M4 reporting corrections in progress; M5-M6 pending.
 
 NodeMedic statically inspects workflow files without launching ComfyUI, loading models, importing custom-node code, or requiring a GPU. It identifies detectable graph-structure problems and produces actionable diagnostics before a workflow is used or shared.
 
@@ -14,7 +14,7 @@ NodeMedic statically inspects workflow files without launching ComfyUI, loading 
 - Recursively validate nested subgraphs and their internal links.
 - Recognise subgraph boundary pseudo-nodes (-10 and -20) inside definitions.
 - Detect duplicate node/link IDs, missing endpoints and definitions, recursive subgraph references, malformed slot metadata, and inconsistent node/link references.
-- Produce terminal or JSON diagnostics.
+- Produce terminal or versioned JSON diagnostics, including structured input-failure reports.
 - Run locally without network access or third-party runtime dependencies.
 - Leave inspected workflow files unchanged; report output paths that alias the input are rejected.
 
@@ -45,7 +45,7 @@ nodemedic check ./workflow.json --format json
 nodemedic check ./workflow.json --format json --output report.json
 ```
 
-Reports are written to a separate file. NodeMedic refuses an output path that resolves to the input workflow, including symlink aliases and existing hard links.
+Reports are written to a separate file. NodeMedic refuses an output path that resolves to the input workflow, including symlink aliases and existing hard links. In JSON mode, input/read/parse failures are emitted as structured JSON reports and still return exit code 3.
 
 You can also run it without installing the console command:
 
@@ -60,7 +60,11 @@ python -m nodemedic check ./workflow.json
 | 0 | Analysis completed without errors (warnings are allowed) |
 | 1 | Analysis completed and workflow errors were found |
 | 2 | CLI usage error |
-| 3 | Input or report file I/O / JSON parsing error |
+| 3 | Input or report file I/O / JSON parsing error (JSON mode emits a structured analysis-failure report when possible) |
+
+## JSON report contract
+
+JSON reports use schema version 1.0. The top-level fields are schema_version, analysis_status, workflow_status, analysis_error, diagnostics, and summary. analysis_status is completed or failed; workflow_status is clean, issues_found, or not_analyzed. Input failures populate analysis_error with type, message, and file, leave diagnostics empty, and preserve process exit code 3. Workflow findings are reported separately and retain exit codes 0 (no errors) or 1 (one or more errors).
 
 ## Development
 
