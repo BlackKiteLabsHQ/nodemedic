@@ -265,6 +265,144 @@ class EngineTests(unittest.TestCase):
         })
         self.assertEqual(findings, [])
 
+    # ---- node-side link-reference safety (malformed / unhashable values) ----
+
+    def test_node_input_link_reference_unhashable_is_safe(self):
+        # A list as a node-slot link id is unhashable: must not crash, must report.
+        findings = self.analyze({
+            "nodes": [
+                {"id": 1, "type": "A", "inputs": [{"link": [9, 9]}]},
+                {"id": 2, "type": "B", "inputs": []},
+            ],
+            "links": [[7, 1, 0, 2, 0, "IMAGE"]],
+        })
+        self.assertIn("NM301", {item.code for item in findings})
+        nm301 = [i for i in findings if i.code == "NM301"][0]
+        self.assertEqual(nm301.severity.value, "error")
+        self.assertEqual(nm301.json_path, "$.nodes[0].inputs[0].link")
+        self.assertEqual(nm301.node_id, 1)
+
+    def test_node_input_link_reference_malformed_is_safe(self):
+        # Non-identifier but hashable (dict/float/bool) link ids are malformed.
+        # None is the "no link" sentinel and is correctly skipped upstream.
+        for bad_link in ({"x": 1}, 3.14, True):
+            findings = self.analyze({
+                "nodes": [
+                    {"id": 1, "type": "A", "inputs": [{"link": bad_link}]},
+                    {"id": 2, "type": "B", "inputs": []},
+                ],
+                "links": [[7, 1, 0, 2, 0, "IMAGE"]],
+            })
+            self.assertIn("NM301", {item.code for item in findings},
+                          f"link {bad_link!r} should be NM301")
+
+    def test_node_output_link_reference_unhashable_is_safe(self):
+        # Unhashable entry inside an output slot's links array must not crash.
+        findings = self.analyze({
+            "nodes": [
+                {"id": 1, "type": "A", "outputs": [{"links": [[1, 2]]}]},
+                {"id": 2, "type": "B", "inputs": []},
+            ],
+            "links": [[7, 1, 0, 2, 0, "IMAGE"]],
+        })
+        self.assertIn("NM301", {item.code for item in findings})
+        nm301 = [i for i in findings if i.code == "NM301"][0]
+        self.assertEqual(nm301.json_path, "$.nodes[0].outputs[0].links")
+        self.assertEqual(nm301.node_id, 1)
+
+    def test_node_output_link_reference_malformed_is_safe(self):
+        findings = self.analyze({
+            "nodes": [
+                {"id": 1, "type": "A", "outputs": [{"links": [{"x": 1}]}]},
+                {"id": 2, "type": "B", "inputs": []},
+            ],
+            "links": [[7, 1, 0, 2, 0, "IMAGE"]],
+        })
+        self.assertIn("NM301", {item.code for item in findings})
+
+    # ---- sixth link field (link_type) validation ----
+
+    def test_link_type_sixth_field_non_string_reported(self):
+        findings = self.analyze({
+            "nodes": [{"id": 1, "type": "A"}, {"id": 2, "type": "B"}],
+            "links": [[7, 1, 0, 2, 0, 42]],
+        })
+        self.assertIn("NM301", {item.code for item in findings})
+        nm301 = [i for i in findings if i.code == "NM301" and "type" in i.title.lower()][0]
+        self.assertEqual(nm301.severity.value, "error")
+        self.assertEqual(nm301.json_path, "$.links[0][5]")
+        self.assertEqual(nm301.link_id, 7)
+
+    def test_link_type_sixth_field_null_allowed(self):
+        findings = self.analyze({
+            "nodes": [{"id": 1, "type": "A"}, {"id": 2, "type": "B"}],
+            "links": [[7, 1, 0, 2, 0, None]],
+        })
+        self.assertNotIn("NM301", {item.code for item in findings})
+
+    def test_link_type_sixth_field_string_allowed(self):
+        findings = self.analyze({
+            "nodes": [{"id": 1, "type": "A"}, {"id": 2, "type": "B"}],
+            "links": [[7, 1, 0, 2, 0, "IMAGE"]],
+        })
+        self.assertNotIn("NM301", {item.code for item in findings})
+
+    # ---- diagnostic context checks ----
+
+    def test_invalid_link_reference_carries_full_context(self):
+        findings = self.analyze({
+            "nodes": [
+                {"id": 1, "type": "A", "inputs": [{"link": [1, 2]}]},
+                {"id": 2, "type": "B", "inputs": []},
+            ],
+            "links": [[7, 1, 0, 2, 0, "IMAGE"]],
+        })
+        nm301 = [i for i in findings if i.code == "NM301"][0]
+        self.assertEqual(nm301.code, "NM301")
+        self.assertEqual(nm301.severity.value, "error")
+        self.assertEqual(nm301.json_path, "$.nodes[0].inputs[0].link")
+        self.assertEqual(nm301.node_id, 1)
+        self.assertIn("malformed link id", nm301.message)
+
+    # ---- parser / engine root-structure boundary ----
+
+    def _write(self, payload):
+        import tempfile
+        from pathlib import Path
+        directory = tempfile.mkdtemp()
+        path = Path(directory) / "workflow.json"
+        path.write_text(json.dumps(payload), encoding="utf-8")
+        return path
+
+    def test_parser_rejects_non_dict_root(self):
+        path = self._write([1, 2, 3])
+        with self.assertRaisesRegex(Exception, "root must be an object"):
+            load_workflow(path)
+
+    def test_parser_rejects_non_list_nodes(self):
+        path = self._write({"nodes": "not-a-list", "links": []})
+        with self.assertRaisesRegex(Exception, "top-level 'nodes' array"):
+            load_workflow(path)
+
+    def test_parser_rejects_non_list_links(self):
+        path = self._write({"nodes": [], "links": "not-a-list"})
+        with self.assertRaisesRegex(Exception, "top-level 'links' value must be an array"):
+            load_workflow(path)
+
+    def test_boundary_valid_structure_gets_engine_diagnostic_not_parser_error(self):
+        # Structurally valid workflow (parser accepts) but with a malformed link
+        # reference: the engine must diagnose it (NM301), not the parser.
+        path = self._write({
+            "nodes": [
+                {"id": 1, "type": "A", "inputs": [{"link": [1, 2]}]},
+                {"id": 2, "type": "B", "inputs": []},
+            ],
+            "links": [[7, 1, 0, 2, 0, "IMAGE"]],
+        })
+        workflow = load_workflow(path)  # parser accepts: no exception
+        findings = analyze_workflow(workflow)
+        self.assertIn("NM301", {item.code for item in findings})
+
 
 if __name__ == "__main__":
     unittest.main()

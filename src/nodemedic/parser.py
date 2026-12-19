@@ -16,7 +16,14 @@ def _is_identifier(value: Any) -> bool:
 
 
 def load_workflow(path: str | Path) -> ParsedWorkflow:
-    """Load a saved UI workflow without modifying the source file."""
+    """Load a saved UI workflow without modifying the source file.
+
+    This is the hard acceptance gate of the parser/engine boundary (CLI exit 3).
+    It rejects documents that are not even a workflow: root must be a dict,
+    'nodes' must be a list, 'links' must be a list. Anything it returns has
+    passed this gate; per-problem diagnostics are the engine's job
+    (analyze_workflow, CLI exit 1).
+    """
     file_path = Path(path)
     try:
         text = file_path.read_text(encoding="utf-8")

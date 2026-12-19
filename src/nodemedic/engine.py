@@ -34,7 +34,19 @@ def _index_definitions(raw_definitions):
 
 
 def analyze_workflow(workflow: ParsedWorkflow) -> list[Diagnostic]:
-    """Validate the root graph and all reachable nested subgraph definitions."""
+    """Validate the root graph and all reachable nested subgraph definitions.
+
+    Parser/engine boundary contract:
+      * parser.load_workflow is the hard acceptance gate (CLI exit 3). It rejects
+        documents that are not even a workflow: root must be a dict, 'nodes' must
+        be a list, 'links' must be a list. Anything it returns has passed that gate.
+      * analyze_workflow is the diagnostic layer (CLI exit 1). It re-validates
+        structure on the raw source (defensive for direct calls) and reports
+        per-code diagnostics for problems within an accepted workflow.
+
+    The two layers never overlap: the parser decides *acceptance*, the engine
+    decides *diagnostics*.
+    """
     findings: list[Diagnostic] = []
     _validate_graph(
         workflow.source, "$", str(workflow.file_path), findings,
@@ -155,6 +167,14 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                 file_path, json_path=f"{link_path}[0]",
             ))
             continue
+        link_type = _link_type
+        if link_type is not None and not isinstance(link_type, str):
+            findings.append(error(
+                "NM301", "Invalid link type",
+                f"Link {link_id!r} has a non-string type field at index 5 "
+                f"(expected a string or null per the ComfyUI link format).",
+                file_path, json_path=f"{link_path}[5]", link_id=link_id,
+            ))
         if link_id in links_by_id:
             findings.append(error(
                 "NM304", "Duplicate link ID",
@@ -351,6 +371,15 @@ def _validate_node_link_references(nodes_by_id, links_by_id, file_path, findings
                 if not isinstance(slot, dict) or slot.get("link") is None:
                     continue
                 link_id = slot.get("link")
+                if not _is_identifier(link_id):
+                    findings.append(error(
+                        "NM301", "Invalid link reference",
+                        f"Node {node_id!r} input slot {slot_index} references a "
+                        f"malformed link id {link_id!r}.",
+                        file_path, json_path=f"{node_path}.inputs[{slot_index}].link",
+                        node_id=node_id,
+                    ))
+                    continue
                 link = links_by_id.get(link_id)
                 if link is None or link[3] != node_id or link[4] != slot_index:
                     findings.append(warning(
@@ -358,7 +387,7 @@ def _validate_node_link_references(nodes_by_id, links_by_id, file_path, findings
                         f"Node {node_id!r} input slot {slot_index} references link "
                         f"{link_id!r}, but the graph link collection does not agree.",
                         file_path, json_path=f"{node_path}.inputs[{slot_index}].link",
-                        node_id=node_id, link_id=link_id if _is_identifier(link_id) else None,
+                        node_id=node_id, link_id=link_id,
                     ))
         outputs = node.get("outputs")
         if isinstance(outputs, list):
@@ -377,6 +406,15 @@ def _validate_node_link_references(nodes_by_id, links_by_id, file_path, findings
                     ))
                     continue
                 for link_id in refs:
+                    if not _is_identifier(link_id):
+                        findings.append(error(
+                            "NM301", "Invalid link reference",
+                            f"Node {node_id!r} output slot {slot_index} references a "
+                            f"malformed link id {link_id!r}.",
+                            file_path, json_path=f"{node_path}.outputs[{slot_index}].links",
+                            node_id=node_id,
+                        ))
+                        continue
                     link = links_by_id.get(link_id)
                     if link is None or link[1] != node_id or link[2] != slot_index:
                         findings.append(warning(
@@ -384,7 +422,7 @@ def _validate_node_link_references(nodes_by_id, links_by_id, file_path, findings
                             f"Node {node_id!r} output slot {slot_index} references link "
                             f"{link_id!r}, but the graph link collection does not agree.",
                             file_path, json_path=f"{node_path}.outputs[{slot_index}].links",
-                            node_id=node_id, link_id=link_id if _is_identifier(link_id) else None,
+                            node_id=node_id, link_id=link_id,
                         ))
 
 
