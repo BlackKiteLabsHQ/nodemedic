@@ -61,7 +61,8 @@ def main(argv: list[str] | None = None) -> int:
         except WorkflowInputError as exc:
             error = {"type": "input_error", "message": str(exc), "file": str(args.workflow)}
             report = _render_report(args.format, [], error)
-            return 3 if _write_or_print_report(report, args.output) else 3
+            _write_or_print_report(report, args.output)
+            return 3
         diagnostics = analyze_workflow(workflow)
         report = _render_report(args.format, diagnostics)
         if not _write_or_print_report(report, args.output):
