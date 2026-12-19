@@ -1,3 +1,4 @@
+from contextlib import contextmanager
 import json
 import tempfile
 import unittest
@@ -372,26 +373,27 @@ class EngineTests(unittest.TestCase):
 
     # ---- parser / engine root-structure boundary ----
 
-    def _write(self, payload):
-        directory = tempfile.mkdtemp()
-        path = Path(directory) / "workflow.json"
-        path.write_text(json.dumps(payload), encoding="utf-8")
-        return path
+    @contextmanager
+    def _temp_workflow(self, payload):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "workflow.json"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            yield path
 
     def test_parser_rejects_non_dict_root(self):
-        path = self._write([1, 2, 3])
-        with self.assertRaisesRegex(WorkflowInputError, "root must be an object"):
-            load_workflow(path)
+        with self._temp_workflow([1, 2, 3]) as path:
+            with self.assertRaisesRegex(WorkflowInputError, "root must be an object"):
+                load_workflow(path)
 
     def test_parser_rejects_non_list_nodes(self):
-        path = self._write({"nodes": "not-a-list", "links": []})
-        with self.assertRaisesRegex(WorkflowInputError, "top-level 'nodes' array"):
-            load_workflow(path)
+        with self._temp_workflow({"nodes": "not-a-list", "links": []}) as path:
+            with self.assertRaisesRegex(WorkflowInputError, "top-level 'nodes' array"):
+                load_workflow(path)
 
     def test_parser_rejects_non_list_links(self):
-        path = self._write({"nodes": [], "links": "not-a-list"})
-        with self.assertRaisesRegex(WorkflowInputError, "top-level 'links' value must be an array"):
-            load_workflow(path)
+        with self._temp_workflow({"nodes": [], "links": "not-a-list"}) as path:
+            with self.assertRaisesRegex(WorkflowInputError, "top-level 'links' value must be an array"):
+                load_workflow(path)
 
     def test_missing_root_links_defaults_to_empty_is_accepted(self):
         # A workflow with no top-level 'links' key is accepted: the parser
@@ -404,16 +406,16 @@ class EngineTests(unittest.TestCase):
     def test_boundary_valid_structure_gets_engine_diagnostic_not_parser_error(self):
         # Structurally valid workflow (parser accepts) but with a malformed link
         # reference: the engine must diagnose it (NM301), not the parser.
-        path = self._write({
+        with self._temp_workflow({
             "nodes": [
                 {"id": 1, "type": "A", "inputs": [{"link": [1, 2]}]},
                 {"id": 2, "type": "B", "inputs": []},
             ],
             "links": [[7, 1, 0, 2, 0, "IMAGE"]],
-        })
-        workflow = load_workflow(path)  # parser accepts: no exception
-        findings = analyze_workflow(workflow)
-        self.assertIn("NM301", {item.code for item in findings})
+        }) as path:
+            workflow = load_workflow(path)  # parser accepts: no exception
+            findings = analyze_workflow(workflow)
+            self.assertIn("NM301", {item.code for item in findings})
 
 
 if __name__ == "__main__":

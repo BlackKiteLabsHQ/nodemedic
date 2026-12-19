@@ -20,7 +20,8 @@ def load_workflow(path: str | Path) -> ParsedWorkflow:
 
     This is the hard acceptance gate of the parser/engine boundary (CLI exit 3).
     It rejects documents that are not even a workflow: root must be a dict,
-    'nodes' must be a list, 'links' must be a list. Anything it returns has
+    'nodes' must be a list, 'links' must be a list or null. A missing or null
+    top-level 'links' value defaults to an empty list. Anything it returns has
     passed this gate; per-problem diagnostics are the engine's job
     (analyze_workflow, CLI exit 1).
     """

@@ -2,7 +2,7 @@
 
 **Repository:** BlackKiteLabsHQ/nodemedic
 **Target release:** v0.1.0
-**Status:** Approved plan — implementation in progress (M1-M4 complete and tested; M5-M6 pending)
+**Status:** Approved plan — M1-M4 complete and tested (M2 structure validation hardened); M5-M6 pending
 **Language:** Python 3.10+
 **Primary input:** ComfyUI saved UI workflow JSON
 **Operating model:** Local, offline, read-only static analysis

@@ -39,10 +39,12 @@ def analyze_workflow(workflow: ParsedWorkflow) -> list[Diagnostic]:
     Parser/engine boundary contract:
       * parser.load_workflow is the hard acceptance gate (CLI exit 3). It rejects
         documents that are not even a workflow: root must be a dict, 'nodes' must
-        be a list, 'links' must be a list. Anything it returns has passed that gate.
+        be a list, 'links' must be a list or null (null defaults to []). Anything
+        it returns has passed this gate.
       * analyze_workflow is the diagnostic layer (CLI exit 1). It re-validates
         structure on the raw source (defensive for direct calls) and reports
-        per-code diagnostics for problems within an accepted workflow.
+        per-code diagnostics for problems within an accepted workflow. A missing
+        or null 'links' value in any graph scope defaults to an empty list.
 
     The two layers never overlap: the parser decides *acceptance*, the engine
     decides *diagnostics*.
@@ -63,7 +65,9 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                     definition_stack, definition_index, visited_definitions,
                     seen_node_ids, seen_link_ids):
     raw_nodes = graph.get("nodes", [])
-    raw_links = graph.get("links", [])
+    raw_links = graph.get("links")
+    if raw_links is None:
+        raw_links = []
     if not isinstance(raw_nodes, list):
         findings.append(error(
             "NM402" if is_definition else "NM101", "Invalid graph nodes",
