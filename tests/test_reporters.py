@@ -85,6 +85,27 @@ class JSONReporterTests(unittest.TestCase):
         self.assertEqual(payload["summary"]["warnings"], 0)
         self.assertEqual(payload["summary"]["info"], 0)
 
+    def test_findings_totals_and_context(self):
+        items = [
+            _make_diagnostic(code="NM101", severity="error", json_path="$.nodes"),
+            _make_diagnostic(code="NM202", severity="warning"),
+            _make_diagnostic(code="NM501", severity="info"),
+        ]
+        payload = json.loads(json_report.render(items))
+        self.assertEqual(payload["workflow_status"], "issues_found")
+        self.assertEqual(payload["summary"], {"total": 3, "errors": 1, "warnings": 1, "info": 1})
+        self.assertEqual(payload["diagnostics"][0]["json_path"], "$.nodes")
+        self.assertEqual(payload["diagnostics"][0]["remediation"],
+                         "Replace the entry with a valid node object.")
+
+    def test_warning_only_report_is_not_mislabeled_clean(self):
+        result = json_report.render([_make_diagnostic(code="NM202", severity="warning")])
+        payload = json.loads(result)
+        self.assertEqual(payload["analysis_status"], "completed")
+        self.assertEqual(payload["workflow_status"], "issues_found")
+        self.assertEqual(payload["summary"]["errors"], 0)
+        self.assertEqual(payload["summary"]["warnings"], 1)
+
     def test_analysis_failure_json_schema(self):
         error = {"type": "input_error", "message": "Invalid JSON", "file": "bad.json"}
         result = json_report.render([], analysis_error=error)
@@ -95,6 +116,12 @@ class JSONReporterTests(unittest.TestCase):
         self.assertEqual(payload["analysis_error"], error)
         self.assertEqual(payload["diagnostics"], [])
         self.assertEqual(payload["summary"], {"total": 0, "errors": 0, "warnings": 0, "info": 0})
+
+    def test_large_report_serializes_all_findings(self):
+        items = [_make_diagnostic(code="NM301", json_path=f"$.links[{i}]") for i in range(1500)]
+        payload = json.loads(json_report.render(items))
+        self.assertEqual(len(payload["diagnostics"]), 1500)
+        self.assertEqual(payload["summary"]["errors"], 1500)
 
     def test_json_output_has_all_top_level_keys(self):
         result = json_report.render([_make_diagnostic()])
