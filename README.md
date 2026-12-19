@@ -43,7 +43,11 @@ nodemedic --version
 nodemedic check ./workflow.json
 nodemedic check ./workflow.json --format json
 nodemedic check ./workflow.json --format json --output report.json
+nodemedic scan ./workflows/
+nodemedic scan ./workflows/ --recursive --format json --output batch-report.json
 ```
+
+See **Batch scanning** below for directory-scan behavior and batch report details.
 
 Reports are written to a separate file. NodeMedic refuses an output path that resolves to the input workflow, including symlink aliases and existing hard links. In JSON mode, input/read/parse failures are emitted as structured JSON reports and still return exit code 3.
 
@@ -53,6 +57,19 @@ You can also run it without installing the console command:
 python -m nodemedic check ./workflow.json
 ```
 
+## Batch scanning
+
+Scan all `.json` workflow files in a directory, or include nested directories with `--recursive`:
+
+```bash
+nodemedic scan ./workflows/
+nodemedic scan ./workflows/ --recursive
+nodemedic scan ./workflows/ --recursive --format json
+nodemedic scan ./workflows/ --recursive --format json --output ../workflow-report.json
+```
+
+Each file is analysed independently and results are sorted by path. A malformed, unsupported, unreadable, excessively nested, or analyzer-depth-limited file is recorded as a per-file failure without stopping the remaining scan. Warning-only findings are reported but do not cause exit code 1. If any file has an input or safe-depth failure, the overall scan returns exit code 3; otherwise it returns 1 when one or more workflows contain errors, or 0 when no workflow errors are found. Batch JSON reports contain `batch_status`, per-file results in `files[]`, and aggregate counts in `summary`; each file entry includes its own `exit_code` and either diagnostics or an `analysis_error`. Keep a JSON report output outside the scanned directory so it is not treated as an input on a later scan.
+
 ## Exit codes
 
 | Code | Meaning |
@@ -60,7 +77,7 @@ python -m nodemedic check ./workflow.json
 | 0 | Analysis completed without errors (warnings are allowed) |
 | 1 | Analysis completed and workflow errors were found |
 | 2 | CLI usage error |
-| 3 | Input or report file I/O / JSON parsing error (JSON mode emits a structured analysis-failure report when possible) |
+| 3 | Input, parsing, safe-depth analysis, or report file I/O failure (JSON mode emits a structured analysis-failure report when possible) |
 
 ## JSON report contract
 
@@ -87,7 +104,7 @@ Static analysis cannot guarantee runtime execution. Dynamic node behavior, custo
 | NM201 | Duplicate node ID across the workflow and subgraphs |
 | NM202 | Missing or invalid node type |
 | NM203 | Missing or invalid node ID |
-| NM301 | Malformed link, invalid link endpoint identifier, or malformed node-slot link reference | Error |
+| NM301 | Malformed link, invalid link endpoint identifier, or malformed node-slot link reference |
 | NM302 | Link references a missing node |
 | NM303 | Invalid or out-of-range connection slot |
 | NM304 | Duplicate link ID across the workflow and subgraphs |

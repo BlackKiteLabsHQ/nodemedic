@@ -5,6 +5,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from nodemedic.cli import main
 from nodemedic.models import ScanResult
 
@@ -103,6 +104,34 @@ class CliTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as raised:
             main(["--version"])
         self.assertEqual(raised.exception.code, 0)
+
+    def test_check_analysis_recursion_error_is_structured(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "deep.json"
+            path.write_text('{"nodes":[],"links":[]}', encoding="utf-8")
+            stdout = io.StringIO()
+            with patch("nodemedic.cli.analyze_workflow", side_effect=RecursionError):
+                with contextlib.redirect_stdout(stdout):
+                    code = main(["check", str(path), "--format", "json"])
+            payload = json.loads(stdout.getvalue())
+            self.assertEqual(code, 3)
+            self.assertEqual(payload["analysis_status"], "failed")
+            self.assertEqual(payload["analysis_error"]["type"], "analysis_error")
+
+    def test_scan_analysis_recursion_error_does_not_stop_other_files(self):
+        from nodemedic.scanner import scan_directory
+        with tempfile.TemporaryDirectory() as directory:
+            first = Path(directory) / "01_deep.json"
+            second = Path(directory) / "02_valid.json"
+            first.write_text('{"nodes":[],"links":[]}', encoding="utf-8")
+            second.write_text('{"nodes":[],"links":[]}', encoding="utf-8")
+            with patch("nodemedic.scanner.analyze_workflow", side_effect=[RecursionError, []]):
+                results = scan_directory(directory)
+        self.assertEqual([Path(item.file_path).name for item in results], ["01_deep.json", "02_valid.json"])
+        self.assertEqual(results[0].exit_code, 3)
+        self.assertEqual(results[0].analysis_error["type"], "analysis_error")
+        self.assertEqual(results[1].exit_code, 0)
+        self.assertIsNone(results[1].analysis_error)
 
     def test_scan_result_defaults(self):
         result = ScanResult(file_path="workflow.json")
@@ -244,6 +273,9 @@ class CliTests(unittest.TestCase):
             files = {f["file"].split("/")[-1]: f for f in payload["files"]}
             self.assertEqual(files["known_working.json"]["exit_code"], 0)
             self.assertEqual(files["broken_connections.json"]["exit_code"], 0)
+            warning_diagnostics = files["broken_connections.json"]["diagnostics"]
+            self.assertEqual([item["code"] for item in warning_diagnostics], ["NM305"])
+            self.assertEqual({item["severity"] for item in warning_diagnostics}, {"warning"})
             self.assertEqual(files["structural_error.json"]["exit_code"], 1)
             self.assertGreaterEqual(len(files["structural_error.json"]["diagnostics"]), 1)
             self.assertEqual(files["api_format.json"]["exit_code"], 3)

@@ -307,7 +307,7 @@ Directory scanning follows single-file analysis and must not compromise its reli
 | 0 | Analysis completed with no errors; warnings are permitted |
 | 1 | Analysis completed and workflow errors were found |
 | 2 | Invalid CLI arguments or usage |
-| 3 | File access, input reading, or JSON parsing failure |
+| 3 | File access, input reading, JSON parsing, safe-depth, or report writing failure |
 
 Warnings alone do not cause exit code 1. The implementation must document how parse failures are represented in JSON output while retaining the documented process exit code.
 
@@ -439,7 +439,7 @@ Acceptance criteria:
 - Per-file results remain distinguishable.
 - Aggregate counts are accurate.
 
-**Status:** Complete. All acceptance criteria met. Verified: 97/97 unit tests OK (89 M1-M5 + 8 M5 fixes), CLI scan subcommand supports `--format`, `--output`, `--recursive`; per-file fault isolation (one bad file does not stop others); exit codes 0 clean / 1 any errors / 3 directory or per-file input error with exit-code precedence (input errors take priority); batch `--output` protected against aliasing input files (source immutability preserved); warning-only files classified as clean in aggregate summary; terminal and JSON batch reporters produce consistent output. Tests under tests/test_cli.py cover fixture batch scan, missing directory (exit 3), recursive flag, output file, output-path protection, exit-code precedence, warning-only classification, and ScanResult model.
+**Status:** Complete. All acceptance criteria met. Verified: 100/100 unit tests OK; CLI scan supports `--format`, `--output`, `--recursive`; per-file fault isolation includes unreadable/unsupported files and analyzer recursion-depth failures; JSON parser nesting failures are converted to controlled input errors; exit codes 0 clean / 1 workflow errors / 3 directory, input, safe-depth, or report-write failures with input failures taking precedence; batch `--output` is protected against aliasing input files (source immutability preserved); warning-only files are classified as clean in aggregate summary; terminal and JSON batch reporters produce consistent output. Tests cover fixture scanning, recursion, output protection, exit-code precedence, warning-only classification, and structured failure reporting.
 
 ### Milestone 6 — Release preparation
 

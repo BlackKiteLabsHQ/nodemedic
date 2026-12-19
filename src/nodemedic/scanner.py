@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from nodemedic.engine import analyze_workflow
-from nodemedic.models import Diagnostic, ScanResult, Severity
+from nodemedic.models import ScanResult, Severity
 from nodemedic.parser import WorkflowInputError, load_workflow
 
 
@@ -44,7 +44,22 @@ def scan_directory(directory_path: str, recursive: bool = False) -> list[ScanRes
             )
             continue
 
-        diagnostics = analyze_workflow(workflow)
+        try:
+            diagnostics = analyze_workflow(workflow)
+        except RecursionError:
+            results.append(
+                ScanResult(
+                    file_path=str(path),
+                    analysis_error={
+                        "type": "analysis_error",
+                        "message": "Workflow nesting exceeds the analyzer's safe depth.",
+                        "file": str(path),
+                    },
+                    exit_code=3,
+                )
+            )
+            continue
+
         exit_code = 1 if any(d.severity == Severity.ERROR for d in diagnostics) else 0
         results.append(
             ScanResult(

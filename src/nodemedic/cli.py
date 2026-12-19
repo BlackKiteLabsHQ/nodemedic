@@ -76,7 +76,18 @@ def main(argv: list[str] | None = None) -> int:
             report = _render_report(args.format, [], error)
             _write_or_print_report(report, args.output)
             return 3
-        diagnostics = analyze_workflow(workflow)
+        try:
+            diagnostics = analyze_workflow(workflow)
+        except RecursionError:
+            error = {
+                "type": "analysis_error",
+                "message": "Workflow nesting exceeds the analyzer's safe depth.",
+                "file": str(args.workflow),
+            }
+            report = _render_report(args.format, [], error)
+            if not _write_or_print_report(report, args.output):
+                return 3
+            return 3
         report = _render_report(args.format, diagnostics)
         if not _write_or_print_report(report, args.output):
             return 3
