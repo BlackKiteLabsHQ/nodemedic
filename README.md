@@ -2,7 +2,7 @@
 
 A local-first, read-only diagnostic tool for saved ComfyUI UI workflow JSON files.
 
-> **Project status:** M1-M4 implemented (M2 structure validation hardened); M5-M6 pending.
+> **Project status:** M1-M4 implemented (M2 structure validation complete); M5-M6 pending.
 
 NodeMedic statically inspects workflow files without launching ComfyUI, loading models, importing custom-node code, or requiring a GPU. It identifies detectable graph-structure problems and produces actionable diagnostics before a workflow is used or shared.
 

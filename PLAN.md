@@ -2,7 +2,7 @@
 
 **Repository:** BlackKiteLabsHQ/nodemedic
 **Target release:** v0.1.0
-**Status:** Approved plan — M1-M4 complete and tested (M2 structure validation hardened); M5-M6 pending
+**Status:** Approved plan — M1-M4 complete and tested (M1/M2 structure validation hardened); M5-M6 pending
 **Language:** Python 3.10+
 **Primary input:** ComfyUI saved UI workflow JSON
 **Operating model:** Local, offline, read-only static analysis
@@ -364,6 +364,8 @@ Acceptance criteria:
 - Every rule has automated tests.
 - Malformed or unhashable node-slot link references (lists, dicts, floats, bools) are handled safely and reported as NM301 instead of crashing.
 - The sixth link field (`link_type`) is validated: non-string, non-null values are reported as NM301; null and strings pass.
+
+**Status:** Complete. All acceptance criteria met. Verified: 51/51 unit tests OK, mutation testing all 14 codes CAUGHT-by-expected with no gaps, CLI 36/36 PASS, source immutability confirmed, tested on Python 3.10 and 3.14.
 
 ### Milestone 3 — Recursive subgraph validation
 
