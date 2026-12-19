@@ -539,6 +539,30 @@ class EngineTests(unittest.TestCase):
         findings = analyze_workflow(wf)
         self.assertEqual(findings, [], f"expected clean subgraph, got {[item.code for item in findings]}")
 
+    def test_missing_subgraph_definition_fixture_reports_nm401(self):
+        wf = load_workflow(Path("tests/fixtures/missing_subgraph_definition.json"))
+        findings = analyze_workflow(wf)
+        nm401 = [item for item in findings if item.code == "NM401"]
+        self.assertEqual(len(nm401), 1, f"expected exactly one NM401, got {[item.code for item in findings]}")
+        self.assertEqual(nm401[0].node_id, 1, "NM401 should reference the instance node")
+        self.assertIn("nodes[0].type", nm401[0].json_path, "NM401 should point at the instance node's type reference")
+
+    def test_malformed_subgraph_definition_fixture_reports_nm402(self):
+        wf = load_workflow(Path("tests/fixtures/malformed_subgraph_definition.json"))
+        findings = analyze_workflow(wf)
+        nm402 = [item for item in findings if item.code == "NM402"]
+        self.assertEqual(len(nm402), 1, f"expected exactly one NM402, got {[item.code for item in findings]}")
+        self.assertEqual(nm402[0].node_id, 1, "NM402 should reference the instance node")
+        self.assertIn("definitions.subgraphs", nm402[0].json_path, "NM402 should carry subgraph scope context")
+
+    def test_recursive_subgraph_fixture_reports_nm404(self):
+        wf = load_workflow(Path("tests/fixtures/recursive_subgraph.json"))
+        findings = analyze_workflow(wf)
+        nm404 = [item for item in findings if item.code == "NM404"]
+        self.assertEqual(len(nm404), 1, f"expected exactly one NM404, got {[item.code for item in findings]}")
+        self.assertEqual(nm404[0].node_id, 2, "NM404 should reference the instance node inside the recursive subgraph")
+        self.assertIn("definitions.subgraphs", nm404[0].json_path, "NM404 should carry subgraph scope context")
+
 
 if __name__ == "__main__":
     unittest.main()
