@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from nodemedic.cli import main
+from nodemedic.models import ScanResult
 
 class CliTests(unittest.TestCase):
     def test_valid_workflow_returns_zero(self):
@@ -101,6 +102,26 @@ class CliTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as raised:
             main(["--version"])
         self.assertEqual(raised.exception.code, 0)
+
+    def test_scan_result_defaults(self):
+        result = ScanResult(file_path="workflow.json")
+        self.assertEqual(result.file_path, "workflow.json")
+        self.assertEqual(result.diagnostics, ())
+        self.assertIsNone(result.analysis_error)
+        self.assertEqual(result.exit_code, 0)
+
+    def test_scan_result_with_error(self):
+        from nodemedic.models import Diagnostic, Severity
+        diag = Diagnostic("NM301", Severity.ERROR, "Malformed link", "bad link", "wf.json")
+        result = ScanResult(
+            file_path="workflow.json",
+            diagnostics=(diag,),
+            exit_code=1,
+        )
+        self.assertEqual(result.exit_code, 1)
+        self.assertEqual(len(result.diagnostics), 1)
+        self.assertEqual(result.diagnostics[0].code, "NM301")
+
 
 if __name__ == "__main__":
     unittest.main()
