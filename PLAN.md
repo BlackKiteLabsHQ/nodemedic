@@ -439,7 +439,7 @@ Acceptance criteria:
 - Per-file results remain distinguishable.
 - Aggregate counts are accurate.
 
-**Status:** Complete. All acceptance criteria met. Verified: 96/96 unit tests OK (89 M1-M5 + 7 M5 fixes), CLI scan subcommand supports `--format`, `--output`, `--recursive`; per-file fault isolation (one bad file does not stop others); exit codes 0 clean / 1 any errors / 3 directory or per-file input error with exit-code precedence (input errors take priority); batch `--output` protected against aliasing input files (source immutability preserved); warning-only files classified as clean in aggregate summary; terminal and JSON batch reporters produce consistent output. Tests under tests/test_cli.py cover fixture batch scan, missing directory (exit 3), recursive flag, output file, output-path protection, exit-code precedence, warning-only classification, and ScanResult model.
+**Status:** Complete. All acceptance criteria met. Verified: 97/97 unit tests OK (89 M1-M5 + 8 M5 fixes), CLI scan subcommand supports `--format`, `--output`, `--recursive`; per-file fault isolation (one bad file does not stop others); exit codes 0 clean / 1 any errors / 3 directory or per-file input error with exit-code precedence (input errors take priority); batch `--output` protected against aliasing input files (source immutability preserved); warning-only files classified as clean in aggregate summary; terminal and JSON batch reporters produce consistent output. Tests under tests/test_cli.py cover fixture batch scan, missing directory (exit 3), recursive flag, output file, output-path protection, exit-code precedence, warning-only classification, and ScanResult model.
 
 ### Milestone 6 — Release preparation
 
