@@ -1,34 +1,88 @@
+import contextlib
+import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
-
 from nodemedic.cli import main
-
 
 class CliTests(unittest.TestCase):
     def test_valid_workflow_returns_zero(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "workflow.json"
             path.write_text('{"nodes":[],"links":[]}', encoding="utf-8")
-            self.assertEqual(main(["check", str(path)]), 0)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(["check", str(path)]), 0)
 
     def test_workflow_errors_return_one(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "workflow.json"
-            path.write_text(
-                '{"nodes":[{"id":1,"type":"A"}],"links":[[1,1,0,2,0,"IMAGE"]]}',
-                encoding="utf-8",
-            )
-            self.assertEqual(main(["check", str(path)]), 1)
+            path.write_text('{"nodes":[{"id":1,"type":"A"}],"links":[[1,1,0,2,0,"IMAGE"]]}', encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(["check", str(path)]), 1)
 
-    def test_output_cannot_overwrite_input_workflow(self):
+    def test_invalid_json_returns_three_with_structured_json(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "broken.json"
+            path.write_text("{not-json", encoding="utf-8")
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                code = main(["check", str(path), "--format", "json"])
+            payload = json.loads(stdout.getvalue())
+            self.assertEqual(code, 3)
+            self.assertEqual(payload["analysis_status"], "failed")
+            self.assertEqual(payload["workflow_status"], "not_analyzed")
+            self.assertEqual(payload["analysis_error"]["type"], "input_error")
+            self.assertEqual(payload["analysis_error"]["file"], str(path))
+
+    def test_missing_file_writes_structured_json_report(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "missing.json"
+            output = Path(directory) / "report.json"
+            code = main(["check", str(path), "--format", "json", "--output", str(output)])
+            payload = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(code, 3)
+            self.assertEqual(payload["analysis_status"], "failed")
+            self.assertEqual(payload["analysis_error"]["type"], "input_error")
+
+    def test_successful_workflow_writes_report_to_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "workflow.json"
+            output = Path(directory) / "report.json"
+            workflow = {"nodes": [{"id": 1, "type": "TestNode"}], "links": []}
+            original = json.dumps(workflow)
+            path.write_text(original, encoding="utf-8")
+            code = main(["check", str(path), "--format", "json", "--output", str(output)])
+            self.assertEqual(code, 0)
+            self.assertTrue(output.exists(), "report.json was not created")
+            payload = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(payload["analysis_status"], "completed")
+            self.assertEqual(payload["workflow_status"], "clean")
+            self.assertEqual(payload["summary"]["total"], 0)
+            self.assertEqual(path.read_text(encoding="utf-8"), original, "workflow file was modified")
+
+    def test_large_workflow_produces_valid_report(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "large-workflow.json"
+            workflow = {"nodes": [{"id": index, "type": "TestNode"} for index in range(2000)], "links": []}
+            path.write_text(json.dumps(workflow), encoding="utf-8")
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                code = main(["check", str(path), "--format", "json"])
+            payload = json.loads(stdout.getvalue())
+            self.assertEqual(code, 0)
+            self.assertEqual(payload["analysis_status"], "completed")
+            self.assertEqual(payload["workflow_status"], "clean")
+            self.assertEqual(payload["summary"]["total"], 0)
+
+    def test_output_cannot_overwrite_input(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "workflow.json"
             original = '{"nodes":[],"links":[]}'
             path.write_text(original, encoding="utf-8")
-            with self.assertRaises(SystemExit) as raised:
-                main(["check", str(path), "--output", str(path)])
-            self.assertEqual(raised.exception.code, 3)
+            with contextlib.redirect_stderr(io.StringIO()):
+                code = main(["check", str(path), "--output", str(path)])
+            self.assertEqual(code, 3)
             self.assertEqual(path.read_text(encoding="utf-8"), original)
 
     def test_output_cannot_alias_input_through_symlink(self):
@@ -38,16 +92,15 @@ class CliTests(unittest.TestCase):
             original = '{"nodes":[],"links":[]}'
             source.write_text(original, encoding="utf-8")
             alias.symlink_to(source)
-            with self.assertRaises(SystemExit) as raised:
-                main(["check", str(source), "--output", str(alias)])
-            self.assertEqual(raised.exception.code, 3)
+            with contextlib.redirect_stderr(io.StringIO()):
+                code = main(["check", str(source), "--output", str(alias)])
+            self.assertEqual(code, 3)
             self.assertEqual(source.read_text(encoding="utf-8"), original)
 
     def test_version_flag_exits_zero(self):
         with self.assertRaises(SystemExit) as raised:
             main(["--version"])
         self.assertEqual(raised.exception.code, 0)
-
 
 if __name__ == "__main__":
     unittest.main()

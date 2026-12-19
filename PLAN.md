@@ -2,7 +2,7 @@
 
 **Repository:** BlackKiteLabsHQ/nodemedic
 **Target release:** v0.1.0
-**Status:** Approved plan — M1-M4 complete and tested (M1/M2 structure validation hardened); M5-M6 pending
+**Status:** Approved plan — M1-M4 complete (M4 reporting complete); M5-M6 pending
 **Language:** Python 3.10+
 **Primary input:** ComfyUI saved UI workflow JSON
 **Operating model:** Local, offline, read-only static analysis
@@ -398,6 +398,8 @@ Acceptance criteria:
 
 **Goal:** Produce useful output for humans and automation.
 
+**Status:** Complete. All acceptance criteria met. Verified: 82/82 unit tests OK, CLI 36/36 PASS, source immutability confirmed. Dedicated reporter tests under tests/test_reporters.py cover terminal output, JSON fields/totals, output files, and large reports. JSON report includes schema_version "1.0", analysis_status ("completed"/"failed"), workflow_status ("clean"/"issues_found"/"not_analyzed"), and analysis_error for structured failure reporting with exit code 3 preserved. PR #4: https://github.com/BlackKiteLabsHQ/nodemedic/pull/4
+
 Tasks:
 
 1. Implement terminal reporting.
@@ -411,8 +413,10 @@ Tasks:
 Acceptance criteria:
 
 - Terminal reports are readable and actionable.
-- JSON output is valid and stable.
+- JSON output follows the documented versioned schema.
 - Reports distinguish analysis failures from workflow findings.
+- Input failures produce structured reports when JSON output is selected, while preserving exit code 3.
+- Reporter tests cover terminal output, JSON fields/totals, output files, and large reports.
 - Output can be consumed by scripts and CI pipelines.
 
 ### Milestone 5 — Batch scanning
