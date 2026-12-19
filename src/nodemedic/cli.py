@@ -18,6 +18,13 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument("workflow", type=Path, help="Path to a saved workflow JSON file.")
     check.add_argument("--format", choices=("terminal", "json"), default="terminal")
     check.add_argument("--output", type=Path, help="Write the report to this file.")
+    scan = commands.add_parser("scan", help="Analyze all workflow files in a directory.")
+    scan.add_argument("directory", type=Path, help="Directory containing workflow JSON files.")
+    scan.add_argument("--format", choices=("terminal", "json"), default="terminal")
+    scan.add_argument("--output", type=Path, help="Write the report to this file.")
+    scan.add_argument(
+        "--recursive", action="store_true", help="Scan subdirectories recursively."
+    )
     return parser
 
 def _same_file(input_path: Path, output_path: Path) -> bool:
@@ -44,6 +51,12 @@ def _write_or_print_report(report: str, output_path: Path | None) -> bool:
         return False
     return True
 
+
+def _render_batch_report(output_format: str, results: list) -> str:
+    if output_format == "json":
+        return json_report.render_batch(results)
+    return terminal.render_batch(results)
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -68,6 +81,27 @@ def main(argv: list[str] | None = None) -> int:
         if not _write_or_print_report(report, args.output):
             return 3
         return 1 if any(item.severity.value == "error" for item in diagnostics) else 0
+    if args.command == "scan":
+        if not args.directory.is_dir():
+            message = f"directory not found: {args.directory}"
+            if args.format == "json":
+                error = {
+                    "type": "directory_error",
+                    "message": message,
+                    "file": str(args.directory),
+                }
+                print(_render_report("json", [], error))
+            else:
+                print(f"nodemedic: {message}", file=sys.stderr)
+            return 3
+        from nodemedic.scanner import scan_directory
+
+        results = scan_directory(str(args.directory), recursive=args.recursive)
+        report = _render_batch_report(args.format, results)
+        if not _write_or_print_report(report, args.output):
+            return 3
+        has_errors = any(r.exit_code in (1, 3) for r in results)
+        return 1 if has_errors else 0
     parser.error("Unsupported command.")
     return 2
 

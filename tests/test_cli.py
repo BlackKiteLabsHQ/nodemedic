@@ -130,6 +130,55 @@ class CliTests(unittest.TestCase):
         self.assertEqual(by_path["tests/fixtures/workflows/valid/known_working.json"].exit_code, 0)
         self.assertEqual(by_path["tests/fixtures/workflows/unsupported/api_format.json"].exit_code, 3)
 
+    def test_scan_directory_with_all_fixture_types(self):
+        with tempfile.TemporaryDirectory() as directory:
+            from pathlib import Path
+            import shutil
+            fixtures = Path("tests/fixtures/workflows")
+            for sub in ("valid", "invalid", "unsupported"):
+                for f in (fixtures / sub).glob("*.json"):
+                    shutil.copy(f, Path(directory) / f.name)
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                code = main(["scan", str(directory), "--format", "json"])
+            self.assertEqual(code, 1)
+            payload = json.loads(stdout.getvalue())
+            self.assertEqual(payload["batch_status"], "completed")
+            self.assertEqual(payload["summary"]["total_files"], 3)
+            self.assertEqual(len(payload["files"]), 3)
+            files_by_path = {f["file"]: f for f in payload["files"]}
+            self.assertIn("known_working.json", str(files_by_path))
+            self.assertIn("broken_connections.json", str(files_by_path))
+            self.assertIn("api_format.json", str(files_by_path))
+
+    def test_scan_missing_directory_returns_three(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = main(["scan", "/nonexistent/directory"])
+        self.assertEqual(code, 3)
+
+    def test_scan_recursive_flag_accepted(self):
+        with tempfile.TemporaryDirectory() as directory:
+            sub = Path(directory) / "sub"
+            sub.mkdir()
+            (sub / "nested.json").write_text('{"nodes":[],"links":[]}')
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                code = main(["scan", str(directory), "--recursive", "--format", "json"])
+            self.assertEqual(code, 0)
+            payload = json.loads(stdout.getvalue())
+            self.assertEqual(payload["summary"]["total_files"], 1)
+
+    def test_scan_output_file_written(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "workflow.json"
+            output = Path(directory) / "report.json"
+            path.write_text('{"nodes":[],"links":[]}')
+            code = main(["scan", str(directory), "--format", "json", "--output", str(output)])
+            self.assertEqual(code, 0)
+            self.assertTrue(output.exists())
+            payload = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(payload["batch_status"], "completed")
+
 
 if __name__ == "__main__":
     unittest.main()
