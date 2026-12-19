@@ -44,7 +44,10 @@ def render_batch(results: list) -> str:
             clean_files += 1
             lines.append("  No workflow issues detected.")
         else:
-            error_files += 1
+            if result.exit_code == 1:
+                error_files += 1
+            else:
+                clean_files += 1
             for item in result.diagnostics:
                 location = item.json_path or "$"
                 lines.append(

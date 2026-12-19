@@ -97,11 +97,24 @@ def main(argv: list[str] | None = None) -> int:
         from nodemedic.scanner import scan_directory
 
         results = scan_directory(str(args.directory), recursive=args.recursive)
+        if args.output:
+            for result in results:
+                if _same_file(Path(result.file_path), args.output):
+                    message = "report output must not refer to an input workflow file"
+                    if args.format == "json":
+                        error = {"type": "output_path_error", "message": message, "file": str(args.output)}
+                        print(_render_report("json", [], error))
+                    else:
+                        print(f"nodemedic: {message}", file=sys.stderr)
+                    return 3
         report = _render_batch_report(args.format, results)
         if not _write_or_print_report(report, args.output):
             return 3
-        has_errors = any(r.exit_code in (1, 3) for r in results)
-        return 1 if has_errors else 0
+        has_input_errors = any(r.exit_code == 3 for r in results)
+        if has_input_errors:
+            return 3
+        has_workflow_errors = any(r.exit_code == 1 for r in results)
+        return 1 if has_workflow_errors else 0
     parser.error("Unsupported command.")
     return 2
 

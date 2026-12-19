@@ -48,7 +48,10 @@ def render_batch(results: list[ScanResult]) -> str:
             clean_files += 1
             file_payload["diagnostics"] = []
         else:
-            error_files += 1
+            if result.exit_code == 1:
+                error_files += 1
+            else:
+                clean_files += 1
             file_payload["diagnostics"] = [
                 {
                     "code": item.code,

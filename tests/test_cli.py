@@ -141,7 +141,7 @@ class CliTests(unittest.TestCase):
             stdout = io.StringIO()
             with contextlib.redirect_stdout(stdout):
                 code = main(["scan", str(directory), "--format", "json"])
-            self.assertEqual(code, 1)
+            self.assertEqual(code, 3)
             payload = json.loads(stdout.getvalue())
             self.assertEqual(payload["batch_status"], "completed")
             self.assertEqual(payload["summary"]["total_files"], 3)
@@ -178,6 +178,40 @@ class CliTests(unittest.TestCase):
             self.assertTrue(output.exists())
             payload = json.loads(output.read_text(encoding="utf-8"))
             self.assertEqual(payload["batch_status"], "completed")
+
+    def test_scan_output_protects_input_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "workflow.json"
+            path.write_text('{"nodes":[],"links":[]}')
+            before = path.read_bytes()
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                code = main(["scan", str(directory), "--format", "json", "--output", str(path)])
+            self.assertEqual(code, 3)
+            self.assertEqual(path.read_bytes(), before)
+
+    def test_scan_exit_code_precedence_input_errors(self):
+        with tempfile.TemporaryDirectory() as directory:
+            valid = Path(directory) / "valid.json"
+            valid.write_text('{"nodes":[],"links":[]}')
+            bad = Path(directory) / "bad.json"
+            bad.write_text("{not valid json")
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                code = main(["scan", str(directory), "--format", "json"])
+            self.assertEqual(code, 3)
+
+    def test_scan_warning_only_files_are_clean(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "warning.json"
+            path.write_text('{"nodes":[{"id":1}],"links":[]}')
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                code = main(["scan", str(directory), "--format", "json"])
+            self.assertEqual(code, 0)
+            payload = json.loads(stdout.getvalue())
+            self.assertEqual(payload["summary"]["clean_files"], 1)
+            self.assertEqual(payload["summary"]["error_files"], 0)
 
 
 if __name__ == "__main__":
