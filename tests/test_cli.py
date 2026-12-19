@@ -122,6 +122,14 @@ class CliTests(unittest.TestCase):
         self.assertEqual(len(result.diagnostics), 1)
         self.assertEqual(result.diagnostics[0].code, "NM301")
 
+    def test_scan_directory_all_fixtures(self):
+        from nodemedic.scanner import scan_directory
+        results = scan_directory("tests/fixtures/workflows", recursive=True)
+        self.assertEqual(len(results), 3)
+        by_path = {r.file_path: r for r in results}
+        self.assertEqual(by_path["tests/fixtures/workflows/valid/known_working.json"].exit_code, 0)
+        self.assertEqual(by_path["tests/fixtures/workflows/unsupported/api_format.json"].exit_code, 3)
+
 
 if __name__ == "__main__":
     unittest.main()
