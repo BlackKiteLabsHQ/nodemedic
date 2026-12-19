@@ -17,13 +17,13 @@ jobs:
       matrix:
         python-version: ["3.10", "3.14"]
     steps:
-      # Check out the triggering ref rather than the event's SHA. This avoids
-      # checkout failures if the branch tip has moved while a run was queued.
+      # Checkout v7 detects the repository object format and supports SHA-256.
+      # Pin the triggering ref so queued runs do not depend on a stale event SHA.
       - name: Check out source ref
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.ref }}
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Show checked-out revision
         run: |
