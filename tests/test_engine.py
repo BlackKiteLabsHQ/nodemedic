@@ -417,6 +417,119 @@ class EngineTests(unittest.TestCase):
             findings = analyze_workflow(workflow)
             self.assertIn("NM301", {item.code for item in findings})
 
+    def test_defect_in_one_subgraph_does_not_terminate_siblings(self):
+        sub_good = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+        sub_bad = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+        findings = self.analyze({
+            "nodes": [
+                {"id": 1, "type": sub_good, "inputs": [], "outputs": []},
+                {"id": 2, "type": sub_bad, "inputs": [], "outputs": []},
+            ],
+            "links": [],
+            "definitions": {
+                "subgraphs": [
+                    {
+                        "id": sub_good,
+                        "nodes": [{"id": 3, "type": "Inside", "inputs": [], "outputs": []}],
+                        "links": [],
+                        "inputNode": {},
+                        "outputNode": {},
+                    },
+                    {
+                        "id": sub_bad,
+                        "nodes": [],
+                        "links": [],
+                    },
+                ]
+            },
+        })
+        codes = {item.code for item in findings}
+        self.assertIn("NM402", codes)
+        self.assertIsInstance(findings, list)
+
+    def test_deeply_nested_subgraphs_three_levels(self):
+        level_a = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+        level_b = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+        level_c = "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+        findings = self.analyze({
+            "nodes": [{"id": 1, "type": level_a, "inputs": [], "outputs": []}],
+            "links": [],
+            "definitions": {
+                "subgraphs": [{
+                    "id": level_a,
+                    "nodes": [{"id": 2, "type": level_b, "inputs": [], "outputs": []}],
+                    "links": [],
+                    "definitions": {
+                        "subgraphs": [{
+                            "id": level_b,
+                            "nodes": [{"id": 3, "type": level_c, "inputs": [], "outputs": []}],
+                            "links": [],
+                            "definitions": {
+                                "subgraphs": [{
+                                    "id": level_c,
+                                    "nodes": [{"id": 4, "type": "Inside", "inputs": [], "outputs": []}],
+                                    "links": [],
+                                    "inputNode": {},
+                                    "outputNode": {},
+                                }]
+                            },
+                            "inputNode": {},
+                            "outputNode": {},
+                        }]
+                    },
+                    "inputNode": {},
+                    "outputNode": {},
+                }]
+            },
+        })
+        self.assertEqual(findings, [])
+
+    def test_indirect_recursive_subgraph_references_reported(self):
+        sub_a = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+        sub_b = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+        findings = self.analyze({
+            "nodes": [{"id": 1, "type": sub_a, "inputs": [], "outputs": []}],
+            "links": [],
+            "definitions": {
+                "subgraphs": [{
+                    "id": sub_a,
+                    "nodes": [{"id": 2, "type": sub_b, "inputs": [], "outputs": []}],
+                    "links": [],
+                    "definitions": {
+                        "subgraphs": [{
+                            "id": sub_b,
+                            "nodes": [{"id": 3, "type": sub_a, "inputs": [], "outputs": []}],
+                            "links": [],
+                            "inputNode": {},
+                            "outputNode": {},
+                        }]
+                    },
+                    "inputNode": {},
+                    "outputNode": {},
+                }]
+            },
+        })
+        codes = {item.code for item in findings}
+        self.assertIn("NM404", codes)
+
+    def test_malformed_link_inside_subgraph_reported(self):
+        sub_id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+        findings = self.analyze({
+            "nodes": [{"id": 1, "type": sub_id, "inputs": [], "outputs": []}],
+            "links": [],
+            "definitions": {
+                "subgraphs": [{
+                    "id": sub_id,
+                    "nodes": [{"id": 2, "type": "Inside", "inputs": [], "outputs": []}],
+                    "links": [[True, 2, 0, 3, 0, "IMAGE"]],
+                    "inputNode": {},
+                    "outputNode": {},
+                }]
+            },
+        })
+        codes = {item.code for item in findings}
+        self.assertIn("NM301", codes)
+
 
 if __name__ == "__main__":
     unittest.main()

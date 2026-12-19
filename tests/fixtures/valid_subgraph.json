@@ -1,0 +1,17 @@
+{
+  "nodes": [
+    {"id": 1, "type": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "inputs": [], "outputs": []}
+  ],
+  "links": [],
+  "definitions": {
+    "subgraphs": [{
+      "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "nodes": [{"id": 2, "type": "Inside", "inputs": [], "outputs": [{"links": [10]}]}],
+      "links": [[10, 2, 0, -20, 0, "IMAGE"]],
+      "inputNode": {},
+      "outputNode": {}
+    }]
+  },
+  "last_node_id": 1,
+  "version": 0.4
+}
