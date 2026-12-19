@@ -33,6 +33,14 @@ class JsonReportTests(unittest.TestCase):
         self.assertEqual(payload["analysis_error"], error)
         self.assertEqual(payload["summary"]["total"], 0)
 
+    def test_terminal_and_json_formats_cover_the_same_findings(self):
+        items = [diagnostic("NM101", Severity.ERROR), diagnostic("NM202", Severity.WARNING)]
+        terminal_text = terminal.render(items)
+        json_payload = json.loads(json_report.render(items))
+        for item in items:
+            self.assertIn(item.code, terminal_text)
+        self.assertEqual([item["code"] for item in json_payload["diagnostics"]], [item.code for item in items])
+
     def test_large_report_serializes_all_findings(self):
         items = [diagnostic("NM301", Severity.ERROR, f"$.links[{i}]") for i in range(1500)]
         payload = json.loads(json_report.render(items))
