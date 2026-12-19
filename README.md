@@ -64,7 +64,7 @@ python -m nodemedic check ./workflow.json
 
 ## JSON report contract
 
-JSON reports use schema version 1.0. The top-level fields are schema_version, analysis_status, workflow_status, analysis_error, diagnostics, and summary. analysis_status is completed or failed; workflow_status is clean, issues_found, or not_analyzed. Input failures populate analysis_error with type, message, and file, leave diagnostics empty, and preserve process exit code 3. Workflow findings are reported separately and retain exit codes 0 (no errors) or 1 (one or more errors).
+JSON reports use schema version 1.0. The top-level fields are schema_version, analysis_status, workflow_status, analysis_error, diagnostics, and summary. analysis_status is completed or failed; workflow_status is clean, issues_found, or not_analyzed. Warning-only findings are still reported as issues_found, but they do not change the process exit code from 0. Input failures populate analysis_error with type, message, and file, leave diagnostics empty, and preserve process exit code 3. Workflow findings are reported separately and retain exit codes 0 (no errors) or 1 (one or more errors).
 
 ## Development
 
