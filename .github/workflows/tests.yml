@@ -36,10 +36,12 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      # Tests import the installed package, so install it before discovery.
+      - name: Install package
+        run: python -m pip install --no-deps .
+
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
 
-      - name: Verify package installation and CLI
-        run: |
-          python -m pip install --no-deps .
-          nodemedic --version
+      - name: Verify CLI
+        run: nodemedic --version
