@@ -2,7 +2,7 @@
 
 **Repository:** BlackKiteLabsHQ/nodemedic
 **Target release:** v0.1.0
-**Status:** Approved plan — M1-M4 complete (M4 reporting complete); M5-M6 pending
+**Status:** Approved plan — M1-M5 complete (M5 batch scanning complete); M6 pending
 **Language:** Python 3.10+
 **Primary input:** ComfyUI saved UI workflow JSON
 **Operating model:** Local, offline, read-only static analysis
@@ -307,7 +307,7 @@ Directory scanning follows single-file analysis and must not compromise its reli
 | 0 | Analysis completed with no errors; warnings are permitted |
 | 1 | Analysis completed and workflow errors were found |
 | 2 | Invalid CLI arguments or usage |
-| 3 | File access, input reading, or JSON parsing failure |
+| 3 | File access, input reading, JSON parsing, safe-depth, or report writing failure |
 
 Warnings alone do not cause exit code 1. The implementation must document how parse failures are represented in JSON output while retaining the documented process exit code.
 
@@ -398,7 +398,7 @@ Acceptance criteria:
 
 **Goal:** Produce useful output for humans and automation.
 
-**Status:** Complete. All acceptance criteria met. Verified: 82/82 unit tests OK, CLI 36/36 PASS, source immutability confirmed. Dedicated reporter tests under tests/test_reporters.py cover terminal output, JSON fields/totals, output files, and large reports. JSON report includes schema_version "1.0", analysis_status ("completed"/"failed"), workflow_status ("clean"/"issues_found"/"not_analyzed"), and analysis_error for structured failure reporting with exit code 3 preserved. PR #4: https://github.com/BlackKiteLabsHQ/nodemedic/pull/4
+**Status:** Complete. All acceptance criteria met. Verified: 82/82 unit tests OK, CLI 36/36 PASS, source immutability confirmed. Dedicated reporter tests under tests/test_reporters.py cover terminal output, JSON fields/totals, output files, and large reports. JSON report includes schema_version "1.0", analysis_status ("completed"/"failed"), workflow_status ("clean"/"issues_found"/"not_analyzed"), and analysis_error for structured failure reporting with exit code 3 preserved. PR #4 (merged into main): https://github.com/BlackKiteLabsHQ/nodemedic/pull/4
 
 Tasks:
 
@@ -438,6 +438,8 @@ Acceptance criteria:
 - Recursive scanning works when requested.
 - Per-file results remain distinguishable.
 - Aggregate counts are accurate.
+
+**Status:** Complete. All acceptance criteria met. Verified: 100/100 unit tests OK; CLI scan supports `--format`, `--output`, `--recursive`; per-file fault isolation includes unreadable/unsupported files and analyzer recursion-depth failures; JSON parser nesting failures are converted to controlled input errors; exit codes 0 clean / 1 workflow errors / 3 directory, input, safe-depth, or report-write failures with input failures taking precedence; batch `--output` is protected against aliasing input files (source immutability preserved); warning-only files are classified as clean in aggregate summary; terminal and JSON batch reporters produce consistent output. Tests cover fixture scanning, recursion, output protection, exit-code precedence, warning-only classification, and structured failure reporting.
 
 ### Milestone 6 — Release preparation
 

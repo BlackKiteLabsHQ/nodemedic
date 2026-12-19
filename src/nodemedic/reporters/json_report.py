@@ -1,7 +1,7 @@
 """Machine-readable JSON reporting with a versioned, stable contract."""
 import json
 from typing import Any
-from nodemedic.models import Diagnostic
+from nodemedic.models import Diagnostic, Severity, ScanResult
 
 SCHEMA_VERSION = "1.0"
 
@@ -24,5 +24,71 @@ def render(diagnostics: list[Diagnostic], *, analysis_error: dict[str, Any] | No
             for item in diagnostics
         ],
         "summary": {"total": len(diagnostics), "errors": errors, "warnings": warnings, "info": info},
+    }
+    return json.dumps(payload, indent=2, ensure_ascii=False)
+
+
+def render_batch(results: list[ScanResult]) -> str:
+    """Serialize per-file results plus an aggregate summary for batch scans."""
+    files: list[dict[str, Any]] = []
+    clean_files = 0
+    error_files = 0
+    total_diagnostics = 0
+    total_errors = 0
+    total_warnings = 0
+    total_info = 0
+
+    for result in results:
+        file_payload: dict[str, Any] = {"file": result.file_path, "exit_code": result.exit_code}
+        if result.analysis_error is not None:
+            error_files += 1
+            file_payload["analysis_error"] = result.analysis_error
+            file_payload["diagnostics"] = []
+        elif not result.diagnostics:
+            clean_files += 1
+            file_payload["diagnostics"] = []
+        else:
+            if result.exit_code == 1:
+                error_files += 1
+            else:
+                clean_files += 1
+            file_payload["diagnostics"] = [
+                {
+                    "code": item.code,
+                    "severity": item.severity.value,
+                    "title": item.title,
+                    "message": item.message,
+                    "file": item.file_path,
+                    "json_path": item.json_path,
+                    "node_id": item.node_id,
+                    "link_id": item.link_id,
+                    "remediation": item.remediation,
+                    "details": item.details,
+                }
+                for item in result.diagnostics
+            ]
+            total_diagnostics += len(result.diagnostics)
+            for item in result.diagnostics:
+                if item.severity == Severity.ERROR:
+                    total_errors += 1
+                elif item.severity == Severity.WARNING:
+                    total_warnings += 1
+                else:
+                    total_info += 1
+        files.append(file_payload)
+
+    payload = {
+        "schema_version": SCHEMA_VERSION,
+        "batch_status": "completed",
+        "files": files,
+        "summary": {
+            "total_files": len(files),
+            "clean_files": clean_files,
+            "error_files": error_files,
+            "total_diagnostics": total_diagnostics,
+            "errors": total_errors,
+            "warnings": total_warnings,
+            "info": total_info,
+        },
     }
     return json.dumps(payload, indent=2, ensure_ascii=False)

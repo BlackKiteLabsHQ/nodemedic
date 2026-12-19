@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from nodemedic.parser import WorkflowInputError, load_workflow
 
@@ -38,6 +39,14 @@ class ParserTests(unittest.TestCase):
             path.write_text("{", encoding="utf-8")
             with self.assertRaises(WorkflowInputError):
                 load_workflow(path)
+
+    def test_json_decoder_recursion_error_becomes_controlled_input_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "deep.json"
+            path.write_text('{"nodes":[],"links":[]}', encoding="utf-8")
+            with patch("nodemedic.parser.json.loads", side_effect=RecursionError):
+                with self.assertRaisesRegex(WorkflowInputError, "safe depth"):
+                    load_workflow(path)
 
     def test_missing_file_raises_controlled_error(self):
         with tempfile.TemporaryDirectory() as directory:

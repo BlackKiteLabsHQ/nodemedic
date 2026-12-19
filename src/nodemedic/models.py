@@ -53,3 +53,13 @@ class ParsedWorkflow:
     nodes: tuple[WorkflowNode, ...]
     links: tuple[WorkflowLink, ...]
     definitions: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class ScanResult:
+    """Result of analyzing a single workflow file during a directory scan."""
+
+    file_path: str
+    diagnostics: tuple[Diagnostic, ...] = ()
+    analysis_error: dict[str, Any] | None = None
+    exit_code: int = 0  # 0 clean, 1 workflow errors, 3 input error

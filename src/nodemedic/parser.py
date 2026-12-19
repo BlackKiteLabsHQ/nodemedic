@@ -38,6 +38,10 @@ def load_workflow(path: str | Path) -> ParsedWorkflow:
             f"Invalid JSON in '{file_path}' at line {exc.lineno}, "
             f"column {exc.colno}: {exc.msg}"
         ) from exc
+    except RecursionError as exc:
+        raise WorkflowInputError(
+            f"JSON nesting exceeds the parser's safe depth in '{file_path}'."
+        ) from exc
 
     if not isinstance(document, dict):
         raise WorkflowInputError("The JSON root must be an object.")
