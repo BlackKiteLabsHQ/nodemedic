@@ -3,7 +3,6 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from unittest.mock import patch
 
 from nodemedic.parser import WorkflowInputError, load_workflow
 
@@ -41,7 +40,7 @@ class ParserTests(unittest.TestCase):
             with self.assertRaises(WorkflowInputError):
                 load_workflow(path)
 
-    def test_excessive_json_nesting_raises_controlled_error(self):
+    def test_json_decoder_recursion_error_becomes_controlled_input_error(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "deep.json"
             path.write_text('{"nodes":[],"links":[]}', encoding="utf-8")
