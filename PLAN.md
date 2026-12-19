@@ -2,7 +2,7 @@
 
 **Repository:** BlackKiteLabsHQ/nodemedic
 **Target release:** v0.1.0
-**Status:** Approved plan — M1-M4 complete (M4 reporting complete); M5-M6 pending
+**Status:** Approved plan — M1-M5 complete (M5 batch scanning complete); M6 pending
 **Language:** Python 3.10+
 **Primary input:** ComfyUI saved UI workflow JSON
 **Operating model:** Local, offline, read-only static analysis
@@ -438,6 +438,8 @@ Acceptance criteria:
 - Recursive scanning works when requested.
 - Per-file results remain distinguishable.
 - Aggregate counts are accurate.
+
+**Status:** Complete. All acceptance criteria met. Verified: 89/89 unit tests OK (82 M1-M4 + 7 M5 batch scanning tests), CLI scan subcommand supports `--format`, `--output`, `--recursive`; per-file fault isolation (one bad file does not stop others); exit codes 0 clean / 1 any errors / 3 directory or per-file input error; terminal and JSON batch reporters produce consistent output. Tests under tests/test_cli.py cover fixture batch scan, missing directory (exit 3), recursive flag, output file, and ScanResult model.
 
 ### Milestone 6 — Release preparation
 
