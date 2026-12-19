@@ -1,10 +1,11 @@
+from contextlib import contextmanager
 import json
 import tempfile
 import unittest
 from pathlib import Path
 
 from nodemedic.engine import analyze_workflow
-from nodemedic.parser import load_workflow
+from nodemedic.parser import WorkflowInputError, load_workflow
 
 
 class EngineTests(unittest.TestCase):
@@ -43,6 +44,12 @@ class EngineTests(unittest.TestCase):
         self.assertIn("NM302", self.codes({
             "nodes": [{"id": 1, "type": "A"}],
             "links": [[7, 1, 0, 2, 0, "IMAGE"]],
+        }))
+
+    def test_missing_source_node_is_reported(self):
+        self.assertIn("NM302", self.codes({
+            "nodes": [{"id": 2, "type": "B"}],
+            "links": [[7, 1, 0, 2, 0, "IMAGE"]],  # origin node 1 does not exist
         }))
 
     def test_malformed_link_is_reported(self):
@@ -190,6 +197,225 @@ class EngineTests(unittest.TestCase):
             }]},
         })
         self.assertEqual(findings, [])
+
+    def test_duplicate_link_ids_are_reported(self):
+        self.assertIn("NM304", self.codes({
+            "nodes": [{"id": 1, "type": "A"}, {"id": 2, "type": "B"}],
+            "links": [[7, 1, 0, 2, 0, "IMAGE"], [7, 2, 0, 1, 0, "IMAGE"]],
+        }))
+
+    def test_duplicate_link_ids_across_graph_scopes_are_reported(self):
+        self.assertIn("NM304", self.codes({
+            "nodes": [{"id": 1, "type": "A"}, {"id": 2, "type": "B"}],
+            "links": [[7, 1, 0, 2, 0, "IMAGE"]],
+            "definitions": {"subgraphs": [{
+                "id": "11111111-1111-4111-8111-111111111111",
+                "nodes": [{"id": 3, "type": "C"}, {"id": 4, "type": "D"}],
+                "links": [[7, 3, 0, 4, 0, "IMAGE"]],
+                "inputNode": {},
+                "outputNode": {},
+            }]},
+        }))
+
+    def test_missing_node_type_is_reported(self):
+        self.assertIn("NM202", self.codes({"nodes": [{"id": 1}], "links": []}))
+
+    def test_empty_or_invalid_node_type_is_reported(self):
+        self.assertIn("NM202", self.codes({
+            "nodes": [{"id": 1, "type": ""}, {"id": 2, "type": 123}],
+            "links": [],
+        }))
+
+    def test_non_object_node_entry_is_reported(self):
+        self.assertIn("NM101", self.codes({"nodes": [1, 2], "links": []}))
+
+    def test_invalid_link_id_is_reported(self):
+        self.assertIn("NM301", self.codes({
+            "nodes": [{"id": 1, "type": "A"}, {"id": 2, "type": "B"}],
+            "links": [[True, 1, 0, 2, 0, "IMAGE"]],
+        }))
+
+    def test_invalid_link_endpoint_is_reported(self):
+        self.assertIn("NM301", self.codes({
+            "nodes": [{"id": 1, "type": "A"}, {"id": 2, "type": "B"}],
+            "links": [[5, True, 0, 2, 0, "IMAGE"]],
+        }))
+
+    def test_invalid_slot_type_is_reported(self):
+        self.assertIn("NM303", self.codes({
+            "nodes": [{"id": 1, "type": "A"}, {"id": 2, "type": "B"}],
+            "links": [[5, 1, "0", 2, 0, "IMAGE"]],
+        }))
+
+    def test_invalid_output_link_references_is_reported(self):
+        self.assertIn("NM103", self.codes({
+            "nodes": [
+                {"id": 1, "type": "A", "outputs": [{"links": "not-a-list"}]},
+                {"id": 2, "type": "B"},
+            ],
+            "links": [],
+        }))
+
+    def test_unknown_fields_do_not_cause_failures(self):
+        findings = self.analyze({
+            "nodes": [
+                {"id": 1, "type": "ClipLoader", "inputs": [], "outputs": [],
+                 "widgets_values": ["a", 1],
+                 "properties": {"Node name for SRGAN": ""},
+                 "bogus_node_key": {"nested": True}},
+                {"id": 2, "type": "VAELoader", "inputs": [], "outputs": []},
+            ],
+            "links": [],
+            "extra_root_field": {"anything": [1, 2, 3]},
+            "last_node_id": 2,
+            "version": 0.4,
+        })
+        self.assertEqual(findings, [])
+
+    # ---- node-side link-reference safety (malformed / unhashable values) ----
+
+    def test_node_input_link_reference_unhashable_is_safe(self):
+        # A list as a node-slot link id is unhashable: must not crash, must report.
+        findings = self.analyze({
+            "nodes": [
+                {"id": 1, "type": "A", "inputs": [{"link": [9, 9]}]},
+                {"id": 2, "type": "B", "inputs": []},
+            ],
+            "links": [[7, 1, 0, 2, 0, "IMAGE"]],
+        })
+        self.assertIn("NM301", {item.code for item in findings})
+        nm301 = [i for i in findings if i.code == "NM301"][0]
+        self.assertEqual(nm301.severity.value, "error")
+        self.assertEqual(nm301.json_path, "$.nodes[0].inputs[0].link")
+        self.assertEqual(nm301.node_id, 1)
+
+    def test_node_input_link_reference_malformed_is_safe(self):
+        # Non-identifier but hashable (dict/float/bool) link ids are malformed.
+        # None is the "no link" sentinel and is correctly skipped upstream.
+        for bad_link in ({"x": 1}, 3.14, True):
+            findings = self.analyze({
+                "nodes": [
+                    {"id": 1, "type": "A", "inputs": [{"link": bad_link}]},
+                    {"id": 2, "type": "B", "inputs": []},
+                ],
+                "links": [[7, 1, 0, 2, 0, "IMAGE"]],
+            })
+            self.assertIn("NM301", {item.code for item in findings},
+                          f"link {bad_link!r} should be NM301")
+
+    def test_node_output_link_reference_unhashable_is_safe(self):
+        # Unhashable entry inside an output slot's links array must not crash.
+        findings = self.analyze({
+            "nodes": [
+                {"id": 1, "type": "A", "outputs": [{"links": [[1, 2]]}]},
+                {"id": 2, "type": "B", "inputs": []},
+            ],
+            "links": [[7, 1, 0, 2, 0, "IMAGE"]],
+        })
+        self.assertIn("NM301", {item.code for item in findings})
+        nm301 = [i for i in findings if i.code == "NM301"][0]
+        self.assertEqual(nm301.json_path, "$.nodes[0].outputs[0].links")
+        self.assertEqual(nm301.node_id, 1)
+
+    def test_node_output_link_reference_malformed_is_safe(self):
+        findings = self.analyze({
+            "nodes": [
+                {"id": 1, "type": "A", "outputs": [{"links": [{"x": 1}]}]},
+                {"id": 2, "type": "B", "inputs": []},
+            ],
+            "links": [[7, 1, 0, 2, 0, "IMAGE"]],
+        })
+        self.assertIn("NM301", {item.code for item in findings})
+
+    # ---- sixth link field (link_type) validation ----
+
+    def test_link_type_sixth_field_non_string_reported(self):
+        findings = self.analyze({
+            "nodes": [{"id": 1, "type": "A"}, {"id": 2, "type": "B"}],
+            "links": [[7, 1, 0, 2, 0, 42]],
+        })
+        self.assertIn("NM301", {item.code for item in findings})
+        nm301 = [i for i in findings if i.code == "NM301" and "type" in i.title.lower()][0]
+        self.assertEqual(nm301.severity.value, "error")
+        self.assertEqual(nm301.json_path, "$.links[0][5]")
+        self.assertEqual(nm301.link_id, 7)
+
+    def test_link_type_sixth_field_null_allowed(self):
+        findings = self.analyze({
+            "nodes": [{"id": 1, "type": "A"}, {"id": 2, "type": "B"}],
+            "links": [[7, 1, 0, 2, 0, None]],
+        })
+        self.assertNotIn("NM301", {item.code for item in findings})
+
+    def test_link_type_sixth_field_string_allowed(self):
+        findings = self.analyze({
+            "nodes": [{"id": 1, "type": "A"}, {"id": 2, "type": "B"}],
+            "links": [[7, 1, 0, 2, 0, "IMAGE"]],
+        })
+        self.assertNotIn("NM301", {item.code for item in findings})
+
+    # ---- diagnostic context checks ----
+
+    def test_invalid_link_reference_carries_full_context(self):
+        findings = self.analyze({
+            "nodes": [
+                {"id": 1, "type": "A", "inputs": [{"link": [1, 2]}]},
+                {"id": 2, "type": "B", "inputs": []},
+            ],
+            "links": [[7, 1, 0, 2, 0, "IMAGE"]],
+        })
+        nm301 = [i for i in findings if i.code == "NM301"][0]
+        self.assertEqual(nm301.code, "NM301")
+        self.assertEqual(nm301.severity.value, "error")
+        self.assertEqual(nm301.json_path, "$.nodes[0].inputs[0].link")
+        self.assertEqual(nm301.node_id, 1)
+        self.assertIn("malformed link id", nm301.message)
+
+    # ---- parser / engine root-structure boundary ----
+
+    @contextmanager
+    def _temp_workflow(self, payload):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "workflow.json"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            yield path
+
+    def test_parser_rejects_non_dict_root(self):
+        with self._temp_workflow([1, 2, 3]) as path:
+            with self.assertRaisesRegex(WorkflowInputError, "root must be an object"):
+                load_workflow(path)
+
+    def test_parser_rejects_non_list_nodes(self):
+        with self._temp_workflow({"nodes": "not-a-list", "links": []}) as path:
+            with self.assertRaisesRegex(WorkflowInputError, "top-level 'nodes' array"):
+                load_workflow(path)
+
+    def test_parser_rejects_non_list_links(self):
+        with self._temp_workflow({"nodes": [], "links": "not-a-list"}) as path:
+            with self.assertRaisesRegex(WorkflowInputError, "top-level 'links' value must be an array"):
+                load_workflow(path)
+
+    def test_missing_root_links_defaults_to_empty_is_accepted(self):
+        # A workflow with no top-level 'links' key is accepted: the parser
+        # defaults missing links to an empty array and produces no diagnostics.
+        findings = self.analyze({
+            "nodes": [{"id": 1, "type": "A"}, {"id": 2, "type": "B"}],
+        })
+        self.assertEqual(findings, [])
+
+    def test_boundary_valid_structure_gets_engine_diagnostic_not_parser_error(self):
+        # Structurally valid workflow (parser accepts) but with a malformed link
+        # reference: the engine must diagnose it (NM301), not the parser.
+        with self._temp_workflow({
+            "nodes": [
+                {"id": 1, "type": "A", "inputs": [{"link": [1, 2]}]},
+                {"id": 2, "type": "B", "inputs": []},
+            ],
+            "links": [[7, 1, 0, 2, 0, "IMAGE"]],
+        }) as path:
+            workflow = load_workflow(path)  # parser accepts: no exception
+            findings = analyze_workflow(workflow)
+            self.assertIn("NM301", {item.code for item in findings})
 
 
 if __name__ == "__main__":
