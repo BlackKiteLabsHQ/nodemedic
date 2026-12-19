@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -234,6 +235,7 @@ class CliTests(unittest.TestCase):
             shutil.copy(fixtures / "valid" / "known_working.json", directory_path / "known_working.json")
             shutil.copy(fixtures / "invalid" / "broken_connections.json", directory_path / "broken_connections.json")
             shutil.copy(fixtures / "unsupported" / "api_format.json", directory_path / "api_format.json")
+            (directory_path / "structural_error.json").write_text('{"nodes":[],"links":[[1,"bad"]]}')
             stdout = io.StringIO()
             with contextlib.redirect_stdout(stdout):
                 code = main(["scan", str(directory_path), "--format", "json"])
@@ -242,20 +244,29 @@ class CliTests(unittest.TestCase):
             files = {f["file"].split("/")[-1]: f for f in payload["files"]}
             self.assertEqual(files["known_working.json"]["exit_code"], 0)
             self.assertEqual(files["broken_connections.json"]["exit_code"], 0)
+            self.assertEqual(files["structural_error.json"]["exit_code"], 1)
+            self.assertGreaterEqual(len(files["structural_error.json"]["diagnostics"]), 1)
             self.assertEqual(files["api_format.json"]["exit_code"], 3)
             self.assertEqual(files["api_format.json"]["diagnostics"], [])
             self.assertIn("analysis_error", files["api_format.json"])
 
     def test_scan_exit_code_precedence_workflow_and_input_errors(self):
         with tempfile.TemporaryDirectory() as directory:
-            workflow_error = Path(directory) / "workflow_error.json"
+            directory_path = Path(directory)
+            workflow_error = directory_path / "workflow_error.json"
             workflow_error.write_text('{"nodes":[],"links":[[1,"bad"]]}')
-            input_error = Path(directory) / "input_error.json"
+            input_error = directory_path / "input_error.json"
             input_error.write_text("{not valid json")
             stdout = io.StringIO()
             with contextlib.redirect_stdout(stdout):
-                code = main(["scan", str(directory), "--format", "json"])
+                code = main(["scan", str(directory_path), "--format", "json"])
             self.assertEqual(code, 3)
+            payload = json.loads(stdout.getvalue())
+            files = {f["file"].split("/")[-1]: f for f in payload["files"]}
+            self.assertEqual(files["workflow_error.json"]["exit_code"], 1)
+            self.assertGreaterEqual(len(files["workflow_error.json"]["diagnostics"]), 1)
+            self.assertEqual(files["input_error.json"]["exit_code"], 3)
+            self.assertIn("analysis_error", files["input_error.json"])
 
     def test_scan_output_protects_symlink_alias(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -270,6 +281,25 @@ class CliTests(unittest.TestCase):
             stdout = io.StringIO()
             with contextlib.redirect_stdout(stdout):
                 code = main(["scan", str(directory), "--format", "json", "--output", str(output)])
+            self.assertEqual(code, 3)
+            self.assertEqual(path.read_bytes(), before)
+
+    def test_scan_output_protects_hardlink_alias(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory_path = Path(directory)
+            path = directory_path / "workflow.json"
+            path.write_text('{"nodes":[],"links":[]}')
+            output = directory_path / "report.json"
+            if not hasattr(os, "link"):
+                self.skipTest("hard links not supported on this platform")
+            try:
+                os.link(path, output)
+            except OSError:
+                self.skipTest("hard links not supported on this platform")
+            before = path.read_bytes()
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                code = main(["scan", str(directory_path), "--format", "json", "--output", str(output)])
             self.assertEqual(code, 3)
             self.assertEqual(path.read_bytes(), before)
 
