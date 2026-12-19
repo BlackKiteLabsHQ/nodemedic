@@ -1,0 +1,7 @@
+{
+  "nodes": [{"id": 1, "type": "22222222-2222-4222-8222-222222222222", "inputs": [], "outputs": []}],
+  "links": [],
+  "definitions": {"subgraphs": []},
+  "last_node_id": 1,
+  "version": 0.4
+}

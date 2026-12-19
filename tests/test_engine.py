@@ -417,6 +417,152 @@ class EngineTests(unittest.TestCase):
             findings = analyze_workflow(workflow)
             self.assertIn("NM301", {item.code for item in findings})
 
+    def test_defect_in_one_subgraph_does_not_terminate_siblings(self):
+        sub_good = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+        sub_bad = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+        findings = self.analyze({
+            "nodes": [
+                {"id": 1, "type": sub_good, "inputs": [], "outputs": []},
+                {"id": 2, "type": sub_bad, "inputs": [], "outputs": []},
+            ],
+            "links": [],
+            "definitions": {
+                "subgraphs": [
+                    {
+                        "id": sub_good,
+                        "nodes": [{"id": 3, "type": "Inside", "inputs": [], "outputs": []}],
+                        "links": [],
+                        "inputNode": {},
+                        "outputNode": {},
+                    },
+                    {
+                        "id": sub_bad,
+                        "nodes": [],
+                        "links": [],
+                    },
+                ]
+            },
+        })
+        nm402 = [item for item in findings if item.code == "NM402"]
+        self.assertEqual(len(nm402), 1, f"expected exactly one NM402, got {[item.code for item in findings]}")
+        self.assertEqual(nm402[0].node_id, 2, "NM402 should reference the malformed definition's instance node")
+        self.assertIn("definitions.subgraphs", nm402[0].json_path, "NM402 should carry subgraph scope context")
+
+    def test_deeply_nested_subgraphs_three_levels(self):
+        level_a = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+        level_b = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+        level_c = "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+        findings = self.analyze({
+            "nodes": [{"id": 1, "type": level_a, "inputs": [], "outputs": []}],
+            "links": [],
+            "definitions": {
+                "subgraphs": [{
+                    "id": level_a,
+                    "nodes": [{"id": 2, "type": level_b, "inputs": [], "outputs": []}],
+                    "links": [],
+                    "definitions": {
+                        "subgraphs": [{
+                            "id": level_b,
+                            "nodes": [{"id": 3, "type": level_c, "inputs": [], "outputs": []}],
+                            "links": [],
+                            "definitions": {
+                                "subgraphs": [{
+                                    "id": level_c,
+                                    "nodes": [{"id": 4, "type": "Inside", "inputs": [], "outputs": []}],
+                                    "links": [],
+                                    "inputNode": {},
+                                    "outputNode": {},
+                                }]
+                            },
+                            "inputNode": {},
+                            "outputNode": {},
+                        }]
+                    },
+                    "inputNode": {},
+                    "outputNode": {},
+                }]
+            },
+        })
+        self.assertEqual(findings, [])
+
+    def test_indirect_recursive_subgraph_references_reported(self):
+        sub_a = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+        sub_b = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+        findings = self.analyze({
+            "nodes": [{"id": 1, "type": sub_a, "inputs": [], "outputs": []}],
+            "links": [],
+            "definitions": {
+                "subgraphs": [{
+                    "id": sub_a,
+                    "nodes": [{"id": 2, "type": sub_b, "inputs": [], "outputs": []}],
+                    "links": [],
+                    "definitions": {
+                        "subgraphs": [{
+                            "id": sub_b,
+                            "nodes": [{"id": 3, "type": sub_a, "inputs": [], "outputs": []}],
+                            "links": [],
+                            "inputNode": {},
+                            "outputNode": {},
+                        }]
+                    },
+                    "inputNode": {},
+                    "outputNode": {},
+                }]
+            },
+        })
+        nm404 = [item for item in findings if item.code == "NM404"]
+        self.assertEqual(len(nm404), 1, f"expected exactly one NM404, got {[item.code for item in findings]}")
+        self.assertEqual(nm404[0].node_id, 3, "NM404 should reference the instance node inside the nested subgraph")
+        self.assertIn("definitions.subgraphs", nm404[0].json_path, "NM404 should carry subgraph scope context")
+
+    def test_malformed_link_inside_subgraph_reported(self):
+        sub_id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+        findings = self.analyze({
+            "nodes": [{"id": 1, "type": sub_id, "inputs": [], "outputs": []}],
+            "links": [],
+            "definitions": {
+                "subgraphs": [{
+                    "id": sub_id,
+                    "nodes": [{"id": 2, "type": "Inside", "inputs": [], "outputs": []}],
+                    "links": [[True, 2, 0, 3, 0, "IMAGE"]],
+                    "inputNode": {},
+                    "outputNode": {},
+                }]
+            },
+        })
+        nm301 = [item for item in findings if item.code == "NM301"]
+        self.assertEqual(len(nm301), 1, f"expected exactly one NM301, got {[item.code for item in findings]}")
+        self.assertIn("links[0]", nm301[0].json_path, "NM301 should point at the malformed link entry")
+
+    def test_valid_subgraph_resolves_without_findings(self):
+        wf = load_workflow(Path("tests/fixtures/valid_subgraph.json"))
+        findings = analyze_workflow(wf)
+        self.assertEqual(findings, [], f"expected clean subgraph, got {[item.code for item in findings]}")
+
+    def test_missing_subgraph_definition_fixture_reports_nm401(self):
+        wf = load_workflow(Path("tests/fixtures/missing_subgraph_definition.json"))
+        findings = analyze_workflow(wf)
+        nm401 = [item for item in findings if item.code == "NM401"]
+        self.assertEqual(len(nm401), 1, f"expected exactly one NM401, got {[item.code for item in findings]}")
+        self.assertEqual(nm401[0].node_id, 1, "NM401 should reference the instance node")
+        self.assertIn("nodes[0].type", nm401[0].json_path, "NM401 should point at the instance node's type reference")
+
+    def test_malformed_subgraph_definition_fixture_reports_nm402(self):
+        wf = load_workflow(Path("tests/fixtures/malformed_subgraph_definition.json"))
+        findings = analyze_workflow(wf)
+        nm402 = [item for item in findings if item.code == "NM402"]
+        self.assertEqual(len(nm402), 1, f"expected exactly one NM402, got {[item.code for item in findings]}")
+        self.assertEqual(nm402[0].node_id, 1, "NM402 should reference the instance node")
+        self.assertIn("definitions.subgraphs", nm402[0].json_path, "NM402 should carry subgraph scope context")
+
+    def test_recursive_subgraph_fixture_reports_nm404(self):
+        wf = load_workflow(Path("tests/fixtures/recursive_subgraph.json"))
+        findings = analyze_workflow(wf)
+        nm404 = [item for item in findings if item.code == "NM404"]
+        self.assertEqual(len(nm404), 1, f"expected exactly one NM404, got {[item.code for item in findings]}")
+        self.assertEqual(nm404[0].node_id, 2, "NM404 should reference the instance node inside the recursive subgraph")
+        self.assertIn("definitions.subgraphs", nm404[0].json_path, "NM404 should carry subgraph scope context")
+
 
 if __name__ == "__main__":
     unittest.main()

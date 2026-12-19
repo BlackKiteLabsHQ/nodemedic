@@ -385,13 +385,14 @@ Tasks:
 10. Add fixtures for valid and malformed subgraphs.
 
 Acceptance criteria:
-
 - Valid subgraphs are recognised.
 - Nested subgraphs are traversed.
 - Missing definitions are reported.
 - Invalid internal references are reported.
 - Recursion loops are handled safely.
 - A defect in one subgraph does not terminate the entire analysis.
+
+**Status:** Complete. All acceptance criteria met. Verified: 59/59 unit tests OK (51 M2 + 8 M3 subgraph tests), subgraph fixtures added under tests/fixtures/ and all four consumed by tests, CLI 36/36 PASS, source immutability confirmed. PR #3: https://github.com/BlackKiteLabsHQ/nodemedic/pull/3
 
 ### Milestone 4 — Reporting
 
