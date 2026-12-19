@@ -362,6 +362,8 @@ Acceptance criteria:
 - Invalid references are identified accurately.
 - Unknown fields do not cause unnecessary failures.
 - Every rule has automated tests.
+- Malformed or unhashable node-slot link references (lists, dicts, floats, bools) are handled safely and reported as NM301 instead of crashing.
+- The sixth link field (`link_type`) is validated: non-string, non-null values are reported as NM301; null and strings pass.
 
 ### Milestone 3 — Recursive subgraph validation
 
