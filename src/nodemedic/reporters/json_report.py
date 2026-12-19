@@ -14,7 +14,7 @@ def render(diagnostics: list[Diagnostic], *, analysis_error: dict[str, Any] | No
     payload = {
         "schema_version": SCHEMA_VERSION,
         "analysis_status": "failed" if failed else "completed",
-        "workflow_status": "not_analyzed" if failed else ("issues_found" if errors else "clean"),
+        "workflow_status": "not_analyzed" if failed else ("issues_found" if diagnostics else "clean"),
         "analysis_error": analysis_error,
         "diagnostics": [
             {"code": item.code, "severity": item.severity.value, "title": item.title,
