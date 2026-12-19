@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from nodemedic.engine import analyze_workflow
-from nodemedic.parser import load_workflow
+from nodemedic.parser import WorkflowInputError, load_workflow
 
 
 class EngineTests(unittest.TestCase):
@@ -43,6 +43,12 @@ class EngineTests(unittest.TestCase):
         self.assertIn("NM302", self.codes({
             "nodes": [{"id": 1, "type": "A"}],
             "links": [[7, 1, 0, 2, 0, "IMAGE"]],
+        }))
+
+    def test_missing_source_node_is_reported(self):
+        self.assertIn("NM302", self.codes({
+            "nodes": [{"id": 2, "type": "B"}],
+            "links": [[7, 1, 0, 2, 0, "IMAGE"]],  # origin node 1 does not exist
         }))
 
     def test_malformed_link_is_reported(self):
@@ -367,8 +373,6 @@ class EngineTests(unittest.TestCase):
     # ---- parser / engine root-structure boundary ----
 
     def _write(self, payload):
-        import tempfile
-        from pathlib import Path
         directory = tempfile.mkdtemp()
         path = Path(directory) / "workflow.json"
         path.write_text(json.dumps(payload), encoding="utf-8")
@@ -376,18 +380,26 @@ class EngineTests(unittest.TestCase):
 
     def test_parser_rejects_non_dict_root(self):
         path = self._write([1, 2, 3])
-        with self.assertRaisesRegex(Exception, "root must be an object"):
+        with self.assertRaisesRegex(WorkflowInputError, "root must be an object"):
             load_workflow(path)
 
     def test_parser_rejects_non_list_nodes(self):
         path = self._write({"nodes": "not-a-list", "links": []})
-        with self.assertRaisesRegex(Exception, "top-level 'nodes' array"):
+        with self.assertRaisesRegex(WorkflowInputError, "top-level 'nodes' array"):
             load_workflow(path)
 
     def test_parser_rejects_non_list_links(self):
         path = self._write({"nodes": [], "links": "not-a-list"})
-        with self.assertRaisesRegex(Exception, "top-level 'links' value must be an array"):
+        with self.assertRaisesRegex(WorkflowInputError, "top-level 'links' value must be an array"):
             load_workflow(path)
+
+    def test_missing_root_links_defaults_to_empty_is_accepted(self):
+        # A workflow with no top-level 'links' key is accepted: the parser
+        # defaults missing links to an empty array and produces no diagnostics.
+        findings = self.analyze({
+            "nodes": [{"id": 1, "type": "A"}, {"id": 2, "type": "B"}],
+        })
+        self.assertEqual(findings, [])
 
     def test_boundary_valid_structure_gets_engine_diagnostic_not_parser_error(self):
         # Structurally valid workflow (parser accepts) but with a malformed link
