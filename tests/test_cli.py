@@ -155,9 +155,11 @@ class CliTests(unittest.TestCase):
     def test_scan_directory_all_fixtures(self):
         from nodemedic.scanner import scan_directory
         results = scan_directory("tests/fixtures/workflows", recursive=True)
-        self.assertEqual(len(results), 3)
+        self.assertEqual(len(results), 4)
         by_path = {r.file_path: r for r in results}
         self.assertEqual(by_path["tests/fixtures/workflows/valid/known_working.json"].exit_code, 0)
+        self.assertEqual(by_path["tests/fixtures/workflows/warnings/broken_connections.json"].exit_code, 0)
+        self.assertEqual(by_path["tests/fixtures/workflows/realworld/example_workflow.json"].exit_code, 0)
         self.assertEqual(by_path["tests/fixtures/workflows/unsupported/api_format.json"].exit_code, 3)
 
     def test_scan_directory_with_all_fixture_types(self):
