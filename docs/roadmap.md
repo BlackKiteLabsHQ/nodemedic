@@ -1,0 +1,249 @@
+# NodeMedic — Post-release Roadmap
+
+**Current release:** v0.1.0
+**Baseline:** M1-M6 complete; PR #6 merged; the `v0.1.0` tag and published GitHub Release resolve to squash merge commit `b1a036d57fe0aa0774f91a8c84a0d442840521f43196c6687efd3c127bca6980`.
+**Status:** M7-M10 are proposed milestones. Recording them here does not authorise implementation, publication, or release actions.
+
+This roadmap separates documentation close-out, distribution decisions, evidence-based validation, and future product planning. Keep the v0.1.0 implementation scope stable. Requirements in this roadmap are gates, not implied approval to perform the gated work.
+
+## Milestone summary
+
+| Milestone | Name | Intent | Entry status |
+|---|---|---|---|
+| M7 | Post-release documentation and planning | Correct stale pre-release statements and establish an accurate project record | Approved documentation work on `feature/m7-post-release-roadmap` |
+| M8 | Distribution decision and packaging readiness | Decide whether PyPI or another distribution channel is justified | Proposed; requires M7 completion and explicit scope approval |
+| M9 | Representative workflow validation | Evaluate the released analyzer against suitably sanitised real-world workflows | Proposed; requires fixture governance and explicit scope approval |
+| M10 | v0.2 planning | Convert evidence from M8/M9 into a bounded, testable next-release plan | Proposed; requires M8/M9 findings and explicit planning approval |
+
+---
+
+## M7 — Post-release documentation and planning
+
+**Goal:** Make repository documentation accurately describe the released v0.1.0 state and record the proposed follow-on work without starting it.
+
+### Scope
+
+- Correct README and PLAN statements that still say PR #6 is awaiting merge or the release is unpublished.
+- Record the final merge commit, tag and published release status accurately.
+- Add this roadmap with M7-M10 scope, prerequisites, acceptance criteria and gates.
+- Check project documentation for contradictory release-state statements and obsolete release instructions.
+- Preserve the v0.1.0 technical scope; do not modify application code or release artifacts.
+
+### Requirements before work
+
+- Confirm the current `main` branch, final merge commit, `v0.1.0` tag target and GitHub Release state.
+- Work on a dedicated M7 branch created from the verified `main` head.
+- Inspect all documentation that makes release-status claims before editing.
+- Do not rewrite technical history or alter release tags/assets.
+
+### Documentation quality gates
+
+- Validate internal Markdown links, including repository-relative links and fragment anchors where the chosen checker supports them.
+- Check Markdown syntax/style with a documented, repeatable lint command or an explicitly recorded manual review if no linter is adopted.
+- Check consistency of version, tag, merge commit, release status, supported Python versions, input-format boundaries and diagnostic-code references across README, PLAN, architecture, diagnostics and roadmap documentation.
+- Search for obsolete pre-release wording and ensure no contradictory milestone status remains.
+- Review the documentation-only diff for accidental application-code, test, workflow or release-artifact changes.
+- Record the exact validation commands/tools and their outcomes in the PR description or milestone completion record. A check that was not run must not be reported as passing.
+
+### Acceptance criteria
+
+- README identifies v0.1.0 as published and links to this roadmap.
+- PLAN records M1-M6 and release publication as complete, with correct commit identity.
+- No remaining documentation claims PR #6 is pending or v0.1.0 is unpublished.
+- M8-M10 are described as proposed, not active or approved implementation.
+- Internal Markdown links and fragment anchors resolve, or any known checker limitation is explicitly recorded.
+- Markdown lint or the documented manual style review passes.
+- Version/release facts, supported formats, platform/Python support and diagnostic references are consistent across the reviewed documentation.
+- Documentation diff is reviewed; application code, tests, tag and release assets remain unchanged.
+
+### Completion gate
+
+M7 is complete when the documentation checks pass and the documentation-only changes are reviewed and merged through the repository's normal PR process. M7 does not authorise starting M8.
+
+---
+
+## M8 — Distribution decision and packaging readiness
+
+**Goal:** Decide whether NodeMedic should be distributed through PyPI, GitHub-only source/releases, or another channel, and prepare the selected route only after approval.
+
+### Scope to evaluate
+
+- PyPI package-name availability and naming suitability.
+- Package metadata, version consistency, README rendering, license inclusion and source distribution contents.
+- Wheel and sdist reproducibility and clean-environment installation.
+- Supported Python versions and operating systems.
+- Trusted Publishing/OIDC, release provenance and credential handling if PyPI is selected.
+- Release process, rollback/yank strategy, ownership and long-term maintenance implications.
+- Whether the expected user benefit justifies the additional publication and support burden.
+
+### Requirements before work
+
+- M7 documentation close-out is merged.
+- A written distribution decision compares at least GitHub-only distribution and PyPI; other channels may be considered if justified.
+- Confirm the package name is available and appropriate at the time of the decision; do not assume availability.
+- Define who controls the publishing identity, account recovery path and maintainer succession without recording credentials in the repository.
+- Obtain explicit approval for the chosen channel and the exact publication actions.
+- Build and inspect artifacts locally/CI first; no public package upload during evaluation.
+- Define the supported Python/OS matrix and the versioning policy before treating artifacts as release candidates.
+
+### Packaging and supply-chain validation gates
+
+1. Build wheel and sdist from a clean checkout using an isolated build environment; record toolchain versions and build commands.
+2. Inspect both artifacts' file lists and metadata. Confirm package contents, entry points, license, README/metadata rendering, version and Python requirement; exclude tests, local data, credentials and unrelated files unless deliberately included.
+3. Run `twine check dist/*` (or an equivalent documented metadata/rendering check) before any index upload.
+4. Install the built artifacts into clean isolated environments on the supported Python/platform matrix; run `nodemedic --version` and representative CLI smoke tests.
+5. Verify artifact hashes and retain the exact tested artifacts so the uploaded files are the ones that passed validation.
+6. Prefer GitHub Actions Trusted Publishing with OIDC for PyPI when supported; avoid long-lived publishing tokens. Restrict publishing permissions to the release job and intended protected release event.
+7. Define provenance/attestation expectations, workflow permission boundaries, dependency/toolchain pinning policy, and the process for reviewing changes to the publishing workflow.
+8. Define version immutability, correction/yank policy, release ownership, account recovery and post-publication verification.
+9. If using TestPyPI, treat it as a staging test only; verify install and CLI behavior from the staged artifact before any production publication.
+10. After any separately authorised publication, independently verify project metadata, uploaded artifact names/hashes, installability and release references.
+
+### Acceptance criteria
+
+- A decision record documents options, trade-offs, selected channel and rationale.
+- Package metadata and version are consistent across project files and built artifacts.
+- Clean builds produce valid wheel and sdist artifacts.
+- Artifact contents, metadata, README rendering and license inclusion are checked.
+- `twine check` or an equivalent documented check passes.
+- Clean artifact installation and CLI smoke tests pass in isolated environments on the supported Python/platform matrix.
+- Tested artifact hashes are recorded and match the artifacts selected for publication.
+- Publishing uses a documented, least-privilege, recoverable process with provenance/integrity controls appropriate to the selected channel.
+- If PyPI is rejected, the reason and supported GitHub distribution workflow are documented.
+
+### Completion gate
+
+M8 closes with an approved distribution decision and verified packaging procedure. Actual publication to PyPI or another package index is a separate action requiring explicit authorisation; it must not be inferred from completion of the evaluation. A publication must use the exact validated artifacts and be followed by independent verification.
+
+---
+
+## M9 — Representative real-world workflow validation
+
+**Goal:** Establish how well the v0.1 static analyzer behaves on representative ComfyUI UI workflow files beyond synthetic fixtures.
+
+### Scope
+
+- Assemble a small, diverse corpus of saved UI workflow JSON.
+- Include workflows with ordinary graphs, nested subgraphs, custom-node references, model/widget metadata, large graphs and version variation where available.
+- Compare NodeMedic output with manually reviewed expected structural findings.
+- Record unsupported or ambiguous patterns as limitations or candidate issues, not as assumed defects.
+- Use findings to identify false positives, false negatives and gaps in diagnostics.
+
+### Requirements before work
+
+- M7 is complete.
+- Each workflow has a lawful and documented source/provenance basis and permission or licence suitable for test-fixture use.
+- Remove personal paths, usernames, tokens, private URLs, credentials, proprietary workflow content and other sensitive data before committing fixtures. Treat workflow metadata and embedded values as untrusted until inspected.
+- Confirm fixtures are saved UI workflow JSON, not API prompt JSON.
+- Establish a review rubric and expected-result record before using corpus results to change analyzer behaviour.
+- Do not execute workflows, import custom-node code, load models or access remote services as part of static validation.
+- Define corpus inclusion, exclusion, retention and removal procedures before collecting files.
+- Do not use a fixture if provenance, redistribution rights or sanitisation status is uncertain.
+
+### Corpus coverage and review method
+
+- Maintain a corpus manifest for every fixture: stable fixture ID, source/provenance, permission or licence basis, original format/version when known, sanitisation status, expected-result review status and associated regression test.
+- Cover, where legally available: minimal and typical graphs; connected and disconnected nodes; valid and malformed links; subgraph-free and nested-subgraph workflows; custom-node references; model and widget metadata; unknown fields; and large workflows.
+- Include more than one ComfyUI/frontend workflow version when available and record the version evidence. Do not claim broad version coverage from a single sample.
+- Set an explicit minimum corpus size and category coverage before collection begins. The milestone owner must justify any category that cannot be represented rather than silently treating it as covered.
+- Have expected findings reviewed independently of the analyzer output where practical; record reviewer, rationale and unresolved ambiguity.
+- Classify each observed result as true positive, false positive, true negative, false negative or indeterminate, with the classification rationale.
+- Record analyzer/runtime versions, command-line options, platform and Python version used for each corpus run.
+- Define representative large-file/large-graph performance cases and record file size, node/link counts, elapsed time and peak-memory observations where measurable. Set a performance acceptance threshold before interpreting results as pass/fail.
+- Treat the corpus as a regression set, not as a complete specification of all ComfyUI workflow variants.
+
+### Acceptance criteria
+
+- Corpus inventory records provenance, format/version notes, sanitisation status and redistribution permission for every fixture.
+- Corpus has an explicitly approved minimum size and category coverage, with justified exceptions documented.
+- Each fixture has a reviewed expected outcome and rationale.
+- Regression tests link each admitted fixture to its expected results.
+- False positives, false negatives, indeterminate outcomes and unsupported cases are recorded and dispositioned.
+- Performance observations for the agreed representative large-workflow cases are recorded against predeclared criteria.
+- Existing unit tests and cross-platform CI remain green.
+- No sensitive or unlicensed workflow data is committed.
+- Claims remain bounded: static validation does not establish runtime executability, custom-node installation, model availability or semantic correctness.
+
+### Completion gate
+
+M9 closes when the corpus is legally and safely usable, the agreed coverage is met or exceptions are justified, expected results are reviewed, regression tests are added, performance observations are recorded, and findings are documented. Any feature expansion discovered during validation must be separately scoped and approved; it does not silently enter M9.
+
+---
+
+## M10 — v0.2 planning
+
+**Goal:** Produce a prioritised, evidence-based v0.2 proposal without beginning implementation.
+
+### Candidate priorities
+
+1. **Model dependency extraction:** identify model references that can be reliably inferred from workflow metadata; distinguish detected references from verified local availability.
+2. **Custom-node inventory:** identify node class/type references and map them only to reliable, maintained metadata sources; never execute arbitrary custom-node code.
+3. **Portability checks:** flag machine-specific paths, environment assumptions and dependencies that can be established from workflow data.
+4. **Potential supporting work:** API prompt JSON analysis, HTML reports, installed-environment comparison, compatibility profiles and CI examples remain candidates, not commitments.
+
+### Requirements before work
+
+- M8 distribution findings and M9 validation findings are available and reviewed.
+- Each candidate has a user problem statement, evidence, expected benefit, technical approach and maintenance cost.
+- Define data sources, freshness expectations, offline behaviour and confidence levels for model/custom-node detection.
+- Define false-positive handling and explicit "unknown/not verifiable" outcomes.
+- Preserve local-first, read-only and no-arbitrary-code-execution principles unless a separately reviewed proposal changes them.
+- Assess diagnostic-code and JSON-report schema compatibility before proposing breaking changes.
+- No candidate is treated as committed scope solely because it appears in this roadmap.
+
+### Feature assessment and design gates
+
+- Score candidate work against documented criteria: user value, evidence of demand, technical feasibility, diagnostic reliability, security/privacy risk, offline compatibility, performance impact, implementation complexity and ongoing maintenance burden.
+- Record weights and scoring rationale before ranking candidates; do not present subjective scores as measured facts.
+- Map dependencies between candidate features and identify which can be delivered independently.
+- For every external or local data source, document provenance, licensing/usage constraints, update cadence, freshness failure behaviour, offline/cache policy and how stale or unavailable data affects confidence.
+- Define confidence semantics that distinguish at least: reference detected in workflow data; identifier/name inferred; local presence explicitly verified; compatibility verified. Do not collapse these into a single "available" claim.
+- For custom-node identification, define source precedence and ambiguity handling. Class/type names or community metadata are clues, not proof of installed code or runtime compatibility.
+- For portability checks, distinguish deterministic findings from warnings that require human verification.
+- Define JSON report schema evolution, diagnostic-code stability, exit-code compatibility, deprecation policy and migration requirements before adding or changing externally consumed fields/codes.
+- Set measurable performance/resource targets for representative workflows and define how regressions will be detected.
+- Perform a security/privacy review for any capability that reads environment inventories, local filesystem state beyond explicit inputs, caches remote metadata or introduces network access.
+- Produce a bounded v0.2 scope proposal and explicit go/no-go decision before implementation planning is converted into engineering work.
+
+### Acceptance criteria
+
+- A v0.2 proposal ranks features by user value, reliability, complexity, security/privacy risk and maintenance burden, with scoring rationale.
+- Dependencies and sequencing among selected candidates are documented.
+- Each selected feature has functional requirements, non-goals, data-source requirements, test strategy and acceptance criteria.
+- Data provenance, freshness and confidence semantics are specified for dependency and custom-node detection.
+- Backward-compatibility, report-schema and diagnostic-code impacts are documented.
+- Security, privacy, offline operation and performance implications are reviewed.
+- Explicit go/no-go decision identifies what enters v0.2 and what remains deferred.
+
+### Completion gate
+
+M10 produces an approved v0.2 specification and implementation sequence. Coding, issue creation, milestone creation and release scheduling require separate explicit approval.
+
+---
+
+## Cross-milestone governance and quality gates
+
+These controls apply to M7-M10 and any follow-on work:
+
+- **Versioning and compatibility:** document supported Python versions, operating systems, input-format assumptions, diagnostic-code stability, JSON report schema compatibility and deprecation policy. Update these records when support changes.
+- **Regression control:** every new diagnostic or changed behavior requires focused regression tests, including negative cases and representative fixtures where applicable. Existing CLI exit codes and report contracts must remain compatible unless a versioned change is approved.
+- **Security/privacy review:** any new filesystem discovery, environment inventory, network access, remote metadata, telemetry, workflow upload or third-party integration requires a documented threat/privacy review before implementation.
+- **Performance:** changes to parsing/traversal/reporting must be evaluated against representative large workflows; record baselines and material regressions.
+- **Release/change history:** maintain a user-facing record of behavior changes, compatibility changes, known limitations and release-specific verification.
+- **Artifact verification:** any release build must identify the source commit, toolchain, artifact names and hashes, validation results and publication destination.
+- **Scope control:** acceptance of a milestone does not approve unrelated features or later milestones. Scope changes require an explicit decision and updated acceptance criteria.
+- **Evidence discipline:** distinguish verified behavior from assumptions, inferred metadata and untested claims. Record checks not run as not run, not passed.
+
+## Global constraints for M7-M10
+
+- Keep NodeMedic local-first, offline and read-only.
+- Do not execute workflows or import/execute custom-node code.
+- Do not automatically install nodes, download models or repair workflows.
+- Do not claim model/node availability unless verified against explicit environment data.
+- Do not add telemetry, hosted analysis or remote workflow uploads without a separate privacy/security review and approval.
+- Preserve existing diagnostic and report contracts unless a versioned change is designed and tested.
+- Do not publish packages, create releases, or make irreversible repository changes without explicit authorisation.
+
+## Current execution boundary
+
+Only M7 documentation close-out is in scope on the M7 branch. M8, M9 and M10 are planning entries with entry gates. Their presence in this document is not approval to begin implementation.

@@ -42,7 +42,7 @@ The design is layered, local-first, offline, and read-only. It requires Python 3
 
 ## Data flow
 
-```
+```text
 workflow.json
     |
     v
