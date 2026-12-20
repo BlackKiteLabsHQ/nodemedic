@@ -385,6 +385,7 @@ Tasks:
 10. Add fixtures for valid and malformed subgraphs.
 
 Acceptance criteria:
+
 - Valid subgraphs are recognised.
 - Nested subgraphs are traversed.
 - Missing definitions are reported.
@@ -446,6 +447,7 @@ Acceptance criteria:
 **Goal:** Prepare a usable first public release.
 
 **Implementation and release-preparation validation (2026-12-20):**
+
 - Windows full suite: 102/102 tests pass on Python 3.10, 3.12, and 3.14.
 - Clean wheel build succeeds with the updated setuptools build requirement; clean wheel installs and CLI smoke tests pass on all three Windows Python versions.
 - Windows path assertions are platform-neutral; unreadable-file isolation has a deterministic regression test.
