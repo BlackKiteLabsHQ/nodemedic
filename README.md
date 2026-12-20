@@ -2,7 +2,7 @@
 
 A local-first, read-only diagnostic tool for saved ComfyUI UI workflow JSON files.
 
-> **Project status:** M1-M5 complete (M5 batch scanning complete); M6 pending.
+> **Project status:** M1-M6 implementation and validation complete; PR #6 is awaiting merge. The v0.1.0 GitHub Release has not been published.
 
 NodeMedic statically inspects workflow files without launching ComfyUI, loading models, importing custom-node code, or requiring a GPU. It identifies detectable graph-structure problems and produces actionable diagnostics before a workflow is used or shared.
 
@@ -22,7 +22,7 @@ API prompt JSON is a different format and is not supported.
 
 ## Requirements
 
-- Python 3.10 or newer (verified on 3.10 and 3.14).
+- Python 3.10 or newer (tested on Python 3.10, 3.12, and 3.14).
 
 ## Install from a checkout
 
@@ -117,7 +117,7 @@ Static analysis cannot guarantee runtime execution. Dynamic node behavior, custo
 NM001 (Invalid JSON) and NM501 (Missing or incomplete workflow metadata) are not
 implemented in v0.1; invalid JSON is reported as an input error (exit code 3).
 
-See PLAN.md for the approved technical design and remaining milestones.
+See [docs/architecture.md](docs/architecture.md) for the component/data-flow overview and [docs/diagnostics.md](docs/diagnostics.md) for the implemented diagnostic reference. See PLAN.md for the approved technical design and release checklist.
 
 ## License
 
