@@ -26,7 +26,7 @@ Document the distribution-channel decision for NodeMedic and verify packaging re
 
 **Current (GitHub Actions CI — authoritative):**
 - Artifact-producing packaging run [`50672055634`](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/50672055634) ran against commit `eb89c29`: all 4 packaging jobs passed. This is the provenance commit for the eight artifact hashes recorded below; it is not the current PR head.
-- Latest PR head at the time of this record: `64b805d`. Both workflows were rerun against that exact commit and passed: [tests run `50672751720`](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/50672751720) and [packaging run `50672751735`](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/50672751735), 4 jobs each (16 checks total).
+- PR head `64b805d` was independently verified by [tests run `50672751720`](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/50672751720) and [packaging run `50672751735`](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/50672751735), 4 jobs each (16 checks total). The documentation provenance clarification is committed as `c6e2e10`; its tests and packaging workflows have been triggered and are pending. These results must be checked before treating `c6e2e10` as fully verified.
 - Matrix: ubuntu-latest + windows-latest × Python 3.10 + 3.14 (4 jobs).
 - Isolated wheel and sdist builds succeeded on all 4 jobs.
 - `twine check dist/*.whl dist/*.tar.gz` passed on all 4 jobs.
@@ -211,7 +211,7 @@ If PyPI publication is later authorized, the following controls apply:
 
 ## Go/no-go gate
 
-M8 closes with this **proposed** decision record. Actual publication (GitHub Release assets already done; PyPI TBD) is a separate action requiring explicit authorization.
+M8 packaging readiness is technically verified, but M8 does not close until the repository owner explicitly approves the proposed GitHub-only distribution decision. The existing v0.1.0 GitHub Release is a source/tag release with no attached wheel or sdist assets. Attaching binary assets or publishing to PyPI are separate actions requiring explicit authorization.
 
 ## Open questions
 
