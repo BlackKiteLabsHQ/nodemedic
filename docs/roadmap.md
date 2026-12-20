@@ -2,7 +2,7 @@
 
 **Current release:** v0.1.0
 **Baseline:** M1-M6 complete; PR #6 merged; the `v0.1.0` tag and published GitHub Release resolve to squash merge commit `b1a036d57fe0aa0774f91a8c84a0d442840521f43196c6687efd3c127bca6980`.
-**Status:** M7-M10 are proposed milestones. Recording them here does not authorise implementation, publication, or release actions.
+**Status:** M7 complete. M8 implementation and distribution decision are approved; final current-head CI verification is the close-out gate on PR #8. M9 and M10 remain proposed. Recording proposed milestones does not authorise implementation, publication, or release actions.
 
 This roadmap separates documentation close-out, distribution decisions, evidence-based validation, and future product planning. Keep the v0.1.0 implementation scope stable. Requirements in this roadmap are gates, not implied approval to perform the gated work.
 
@@ -11,7 +11,7 @@ This roadmap separates documentation close-out, distribution decisions, evidence
 | Milestone | Name | Intent | Entry status |
 |---|---|---|---|
 | M7 | Post-release documentation and planning | Correct stale pre-release statements and establish an accurate project record | Approved documentation work on `feature/m7-post-release-roadmap` |
-| M8 | Distribution decision and packaging readiness | Decide whether PyPI or another distribution channel is justified | Proposed; requires M7 completion and explicit scope approval |
+| M8 | Distribution decision and packaging readiness | Select and validate the GitHub-only distribution route | Approved; GitHub-only selected, PyPI deferred; final CI verification pending on PR #8 |
 | M9 | Representative workflow validation | Evaluate the released analyzer against suitably sanitised real-world workflows | Proposed; requires fixture governance and explicit scope approval |
 | M10 | v0.2 planning | Convert evidence from M8/M9 into a bounded, testable next-release plan | Proposed; requires M8/M9 findings and explicit planning approval |
 
@@ -64,7 +64,7 @@ M7 is complete when the documentation checks pass and the documentation-only cha
 
 ## M8 — Distribution decision and packaging readiness
 
-**Goal:** Decide whether NodeMedic should be distributed through PyPI, GitHub-only source/releases, or another channel, and prepare the selected route only after approval.
+**Goal:** Decide whether NodeMedic should be distributed through PyPI, GitHub-only source/releases, or another channel, and prepare the selected route only after approval. The repository owner approved GitHub-only distribution for v0.1.0 on 2026-12-20; PyPI is deferred until substantial demonstrated need.
 
 ### Scope to evaluate
 
@@ -246,4 +246,4 @@ These controls apply to M7-M10 and any follow-on work:
 
 ## Current execution boundary
 
-Only M7 documentation close-out is in scope on the M7 branch. M8, M9 and M10 are planning entries with entry gates. Their presence in this document is not approval to begin implementation.
+M7 is complete. M8 implementation is in PR #8; its completion is conditional on the final PR-head Tests and Packaging workflows passing and the final audit. M8 completion does not merge PR #8, attach binary assets to v0.1.0, publish to PyPI, or authorize M9/M10. M9 and M10 remain proposed and require their own explicit scope approval.

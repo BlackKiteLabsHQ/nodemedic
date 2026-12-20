@@ -26,14 +26,11 @@ Document the distribution-channel decision for NodeMedic and verify packaging re
 - Local testing was limited to Android/Python 3.14.6 only.
 
 **Current (GitHub Actions CI — authoritative):**
-- Artifact-producing packaging run [`50672055634`](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/50672055634) ran against commit `eb89c29`: all 4 packaging jobs passed. This is the provenance commit for the eight artifact hashes recorded below; it is not the current PR head.
-- PR head `64b805d` was independently verified by [tests run `50672751720`](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/50672751720) and [packaging run `50672751735`](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/50672751735), 4 jobs each (16 checks total). The documentation provenance clarification is committed as `c6e2e10`; its tests and packaging workflows have been triggered and are pending. These results must be checked before treating `c6e2e10` as fully verified.
-- Matrix: ubuntu-latest + windows-latest × Python 3.10 + 3.14 (4 jobs).
-- Isolated wheel and sdist builds succeeded on all 4 jobs.
-- `twine check dist/*.whl dist/*.tar.gz` passed on all 4 jobs.
-- Clean virtual-environment installations of both wheel and sdist succeeded on all 4 jobs.
-- Module invocation (`python -m nodemedic`) and console-script entry point (`nodemedic`) smoke tests passed on all 4 jobs.
-- SHA-256 hashes recorded and retained as workflow artifacts; all hashes verified against downloaded artifacts.
+- The current PR head is verified by the Tests and Packaging validation workflows. The PR Checks tab is the authoritative record of run IDs, exact commit SHA, matrix jobs and outcomes; earlier-run results are not proof for a later commit.
+- The matrix is ubuntu-latest + windows-latest × Python 3.10 + 3.14 (4 jobs per workflow).
+- Packaging CI performs isolated wheel and sdist builds, `twine check`, clean virtual-environment installs, module and console-script smoke tests, artifact-content inspection, and SHA-256 recording.
+- Exact build-tool versions and GitHub Actions commit pins are recorded in `requirements-build.txt` and `.github/workflows/packaging.yml`.
+- The artifact hashes below remain historical evidence from their explicitly identified provenance commit; they are not represented as artifacts built from the current PR head.
 
 ## Options compared
 
@@ -85,14 +82,14 @@ CI installs the package with `pip install --no-deps .` (tests.yml) or builds whe
 
 ### Build artifacts
 
-Built from clean checkout at artifact provenance commit `eb89c29` (M8 branch, M7 `6822bd7` merged). The later documentation/evidence commit `64b805d` was independently validated by both workflows; it did not regenerate or replace the artifacts whose hashes are listed below.
+Built from clean checkout at artifact provenance commit `eb89c29` (M8 branch, M7 `6822bd7` merged). Later PR commits were independently validated by both workflows; they did not regenerate or replace the artifacts whose hashes are listed below.
 
 **Build isolation:** This Android/Termux host cannot create isolated venvs (ensurepip broken), so local builds used `--no-isolation`. The GitHub Actions packaging workflow uses full build isolation (`python -m build --outdir dist .` without `--no-isolation`) on all four matrix jobs.
 
 Toolchain (local): Python 3.14.6, pip 26.3.1, build 1.6.1.
 Build command (CI): `python -m build --outdir dist .` (isolated, on GitHub Actions runners).
 
-**Build provenance:** The artifacts and hashes below were produced by packaging run [`50672055634`](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/50672055634) at commit `eb89c29`. The later PR head `64b805d` passed its own packaging run [`50672751735`](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/50672751735) and test run [`50672751720`](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/50672751720). Those later runs verify the current source state; they do not change the provenance of the hashes below. The packaging workflow (`packaging.yml`) rebuilds from the triggering commit on every push and pull request and retains the resulting artifacts and hashes as workflow artifacts.
+**Build provenance:** The artifacts and hashes below were produced by packaging run [`50672055634`](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/50672055634) at commit `eb89c29`. Subsequent PR heads were independently validated by both workflows. Those runs verify their respective source commits; they do not change the provenance of the hashes below. The packaging workflow (`packaging.yml`) rebuilds from the triggering commit on every push and pull request and retains the resulting artifacts and hashes as workflow artifacts.
 
 ### Verified artifact SHA-256 hashes (CI run 50672055634)
 
@@ -160,7 +157,7 @@ Both wheel and sdist installed successfully into isolated `--target` directories
 
 ## Corrections to v0.1.0 Release and documentation
 
-1. **Release body claim about Python 3.12:** The Release states "Windows validation passed the full 102-test suite on Python 3.10, 3.12, and 3.14." PR #6 (M6 release preparation) documents local Windows testing on Python 3.10, 3.12, and 3.14 where all 102 tests passed and wheel build/install/smoke tests succeeded on all three versions. However, Python 3.12 is not in the current CI matrix (`.github/workflows/tests.yml` and `.github/workflows/packaging.yml` only cover 3.10 and 3.14). The claim is historically substantiated by local Windows testing but not CI-validated.
+1. **Release body claim about Python 3.12:** The published v0.1.0 Release body states Windows validation on Python 3.10 and 3.14; it does not claim Python 3.12 validation. Separately, PR #6 records historical local Windows testing on Python 3.10, 3.12, and 3.14, with all 102 tests passing and wheel build/install/smoke tests on those versions. Python 3.12 is not in the current CI matrix (`.github/workflows/tests.yml` and `.github/workflows/packaging.yml`, which cover 3.10 and 3.14).
 2. **Release assets:** The v0.1.0 Release has zero build artifacts — it is a source/tag release only. There are no wheel or sdist files attached to the Release to download. GitHub-only distribution instructions direct users to install from the checkout or tag, not to download artifacts from the Release.
 3. **Build commit and current PR head:** The artifact-producing commit is `eb89c29` (run `50672055634`). The subsequent documentation/evidence commit `64b805d` is the PR head verified by runs `50672751720` (tests) and `50672751735` (packaging). Artifact hashes remain associated with `eb89c29`.
 4. **Artifact hashes:** Previous hashes were from a local pre-`MANIFEST.in` build; corrected to post-`MANIFEST.in` CI-verified hashes from run 50672055634.
@@ -176,14 +173,22 @@ Both wheel and sdist installed successfully into isolated `--target` directories
 | `twine check` or equivalent check passes | ✅ (CI run 50672055634, all 4 jobs) |
 | Clean artifact installation and CLI smoke tests pass | ✅ (CI run 50672055634, all 4 jobs, both module and entry-point invocation) |
 | Tested artifact hashes recorded | ✅ (8 SHA-256 hashes from CI, all verified) |
-| Publishing uses documented least-privilege process | ✅ (controls defined, not yet exercised) |
+| GitHub release procedure documents least-privilege access, tag integrity, CI gates, provenance, recovery and correction handling | ✅ (procedure documented; not exercised by this milestone) |
 | If PyPI rejected, reason and GitHub workflow documented | ✅ |
 
 **Remaining gaps (not host limitations — CI has closed those):**
 - macOS not tested (no scope approval to add to matrix)
 - None for the distribution decision; repository-owner approval recorded 2026-12-20.
 
-The distribution decision is approved. M8 may be closed only after all remaining technical and CI verification gates are satisfied.
+The distribution decision is approved. M8 may be marked complete only after the pinned-toolchain changes, documentation corrections, and final-head Tests and Packaging workflows pass. The current v0.1.0 Release remains source/tag-only.
+
+## Build reproducibility and toolchain policy
+
+- Build frontend, wheel, twine and setuptools versions are exact-pinned in `requirements-build.txt`; the isolated PEP 517 build requirement pins the same setuptools version in `pyproject.toml`.
+- GitHub Actions used by the packaging workflow are pinned to full commit SHAs, with corresponding upstream release tags retained in comments.
+- CI records the source commit, runner, Python, pip and installed build-tool versions in `BUILD-INFO.txt`, retained alongside wheel/sdist artifacts. SHA-256 hashes cover the wheel and sdist and are associated with that source commit and workflow run.
+- This policy provides controlled, auditable build inputs and artifact provenance. It does not claim byte-for-byte reproducibility across different runner images or operating systems; hosted runner images and system libraries can change. Re-run the complete matrix for every source or toolchain change.
+- Toolchain updates require a reviewed change to the exact pins, successful Tests and Packaging workflows on the supported matrix, and updated provenance records. Do not update build tools automatically in release jobs.
 
 ## Decision
 
@@ -198,6 +203,19 @@ Rationale:
 4. The project is local-first and offline; GitHub Releases assets align with that model better than a package index that implies ongoing network dependency.
 
 **PyPI remains available as a future option.** If PyPI publication is later authorized, the prerequisites below must be met first.
+
+## GitHub Releases operating procedure (selected distribution channel)
+
+This is the supported release path for the approved GitHub-only strategy. It documents the process; it does not authorize a new release, binary-asset upload, tag movement, or PyPI publication.
+
+1. **Release authorization and ownership:** A repository maintainer with the minimum GitHub permission required to create a Release performs the operation. A second maintainer reviews the release checklist and source commit where staffing permits. Confirm the repository's actual branch/ruleset and release permissions before each release; this document does not assert that branch protection or two-person enforcement is currently configured.
+2. **Source selection:** Release only a reviewed commit already present on `main`. Confirm the intended version, clean CI results for that exact commit, and that the Tests and Packaging validation workflows passed on the release source. Do not release from a feature branch.
+3. **Tag integrity:** Verify that the version tag is new and that its target is the approved `main` commit. Never move, force-update, or silently reuse a published version tag. Record the full source commit SHA in the release record.
+4. **Artifact integrity:** Build wheel and sdist using the pinned toolchain and workflow. Retain workflow artifacts, build information, and SHA-256 hashes tied to the exact source commit. Verify any artifact selected for distribution against its recorded hash. Attach binaries only when separately and explicitly authorized for that release.
+5. **Release creation:** Create GitHub Release notes that identify the version, source tag/commit, supported Python/platform matrix, installation route, verification evidence, and known limitations. For the current v0.1.0 release, keep the existing source/tag-only state; do not add binary assets under the M8 distribution-decision approval alone.
+6. **Post-release verification:** Independently inspect the tag target and Release page, confirm the published notes and any specifically authorized assets, compare asset hashes, and test the documented installation route. Record the verification outcome.
+7. **Defective release recovery:** Do not rewrite a published tag or replace an artifact in place. Mark the defective Release clearly as superseded/yanked where the platform supports it, publish a corrected release under a new version/tag after fresh authorization and CI, and link the replacement from the old Release. Preserve the original source commit and incident trail.
+8. **Access and account recovery:** Keep release capability limited to maintainers who need it; review access when maintainers change. Maintain at least two organization owners for organization/account recovery where the organization supports that arrangement. Store recovery instructions outside the repository and never store credentials or recovery codes in source control. Verify actual ownership and recovery contacts periodically.
 
 ## Publishing controls (for any future publication)
 

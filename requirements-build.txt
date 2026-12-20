@@ -1,0 +1,6 @@
+# Exact versions used by the packaging-validation workflow.
+# Update only through a reviewed toolchain change and full CI matrix.
+build==1.2.2
+setuptools==80.9.0
+twine==6.1.0
+wheel==0.45.1
