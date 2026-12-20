@@ -25,7 +25,8 @@ Document the distribution-channel decision for NodeMedic and verify packaging re
 - Local testing was limited to Android/Python 3.14.6 only.
 
 **Current (GitHub Actions CI — authoritative):**
-- CI run `50672055634` at commit `eb89c29` (latest PR head): all 4 packaging jobs passed.
+- Artifact-producing packaging run [`50672055634`](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/50672055634) ran against commit `eb89c29`: all 4 packaging jobs passed. This is the provenance commit for the eight artifact hashes recorded below; it is not the current PR head.
+- Latest PR head at the time of this record: `64b805d`. Both workflows were rerun against that exact commit and passed: [tests run `50672751720`](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/50672751720) and [packaging run `50672751735`](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/50672751735), 4 jobs each (16 checks total).
 - Matrix: ubuntu-latest + windows-latest × Python 3.10 + 3.14 (4 jobs).
 - Isolated wheel and sdist builds succeeded on all 4 jobs.
 - `twine check dist/*.whl dist/*.tar.gz` passed on all 4 jobs.
@@ -83,14 +84,14 @@ CI installs the package with `pip install --no-deps .` (tests.yml) or builds whe
 
 ### Build artifacts
 
-Built from clean checkout at latest PR head commit `eb89c29` (M8 branch, M7 `6822bd7` merged).
+Built from clean checkout at artifact provenance commit `eb89c29` (M8 branch, M7 `6822bd7` merged). The later documentation/evidence commit `64b805d` was independently validated by both workflows; it did not regenerate or replace the artifacts whose hashes are listed below.
 
 **Build isolation:** This Android/Termux host cannot create isolated venvs (ensurepip broken), so local builds used `--no-isolation`. The GitHub Actions packaging workflow uses full build isolation (`python -m build --outdir dist .` without `--no-isolation`) on all four matrix jobs.
 
 Toolchain (local): Python 3.14.6, pip 26.3.1, build 1.6.1.
 Build command (CI): `python -m build --outdir dist .` (isolated, on GitHub Actions runners).
 
-**Build provenance:** Artifacts were built by CI run `50672055634` at commit `eb89c29`. The packaging workflow (`packaging.yml`) rebuilds from the triggering commit on every push and pull request and retains the resulting artifacts and hashes as workflow artifacts.
+**Build provenance:** The artifacts and hashes below were produced by packaging run [`50672055634`](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/50672055634) at commit `eb89c29`. The later PR head `64b805d` passed its own packaging run [`50672751735`](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/50672751735) and test run [`50672751720`](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/50672751720). Those later runs verify the current source state; they do not change the provenance of the hashes below. The packaging workflow (`packaging.yml`) rebuilds from the triggering commit on every push and pull request and retains the resulting artifacts and hashes as workflow artifacts.
 
 ### Verified artifact SHA-256 hashes (CI run 50672055634)
 
@@ -160,7 +161,7 @@ Both wheel and sdist installed successfully into isolated `--target` directories
 
 1. **Release body claim about Python 3.12:** The Release states "Windows validation passed the full 102-test suite on Python 3.10, 3.12, and 3.14." PR #6 (M6 release preparation) documents local Windows testing on Python 3.10, 3.12, and 3.14 where all 102 tests passed and wheel build/install/smoke tests succeeded on all three versions. However, Python 3.12 is not in the current CI matrix (`.github/workflows/tests.yml` and `.github/workflows/packaging.yml` only cover 3.10 and 3.14). The claim is historically substantiated by local Windows testing but not CI-validated.
 2. **Release assets:** The v0.1.0 Release has zero build artifacts — it is a source/tag release only. There are no wheel or sdist files attached to the Release to download. GitHub-only distribution instructions direct users to install from the checkout or tag, not to download artifacts from the Release.
-3. **Build commit:** Previous decision record referenced commit `6822bd7`; corrected to latest PR head `eb89c29`. CI artifacts were built from `eb89c29` (run 50672055634).
+3. **Build commit and current PR head:** The artifact-producing commit is `eb89c29` (run `50672055634`). The subsequent documentation/evidence commit `64b805d` is the PR head verified by runs `50672751720` (tests) and `50672751735` (packaging). Artifact hashes remain associated with `eb89c29`.
 4. **Artifact hashes:** Previous hashes were from a local pre-`MANIFEST.in` build; corrected to post-`MANIFEST.in` CI-verified hashes from run 50672055634.
 
 ## Gaps against roadmap.md M8 acceptance criteria
