@@ -1,7 +1,7 @@
 # NodeMedic Distribution Decision (M8)
 
 **Milestone:** M8 — Distribution decision and packaging readiness
-**Status:** Proposed decision record — awaiting explicit scope approval (M8 entry gate per roadmap.md)
+**Status:** Approved decision — GitHub-only distribution for v0.1.0
 **Date:** 2026-12-20
 **Package:** nodemedic v0.1.0
 **PR:** #8 — `feature/m8-distribution-decision-and-packaging-readiness`
@@ -12,8 +12,9 @@ Document the distribution-channel decision for NodeMedic and verify packaging re
 
 ## Status notes
 
-- This is a **proposed** decision record, not yet approved for publication. roadmap.md requires M7 completion (done, merged `6822bd7`) and explicit scope approval before M8 work begins; no such approval has been recorded beyond the existence of this PR.
-- **Draft vs approved inconsistency resolved:** The document is marked "Proposed — awaiting explicit scope approval." It is not "approved" and not "final." No publication action is authorized by this document alone.
+- The repository owner explicitly approved the GitHub-only distribution decision on 2026-12-20.
+- Approval is limited to the distribution-channel decision for v0.1.0. It does not authorize merging this PR, attaching binary release assets, or publishing to PyPI.
+- PyPI is deferred until there is substantial demonstrated need; reconsideration requires a separate decision and explicit publication authorization.
 - No artifact has been uploaded to PyPI or any package index.
 
 ### Testing environment history
@@ -180,13 +181,15 @@ Both wheel and sdist installed successfully into isolated `--target` directories
 
 **Remaining gaps (not host limitations — CI has closed those):**
 - macOS not tested (no scope approval to add to matrix)
-- Distribution decision not yet formally approved by repository owner
+- None for the distribution decision; repository-owner approval recorded 2026-12-20.
 
-M8 cannot be considered closed until the distribution decision receives explicit approval. Packaging readiness has been verified by CI.
+The distribution decision is approved. M8 may be closed only after all remaining technical and CI verification gates are satisfied.
 
 ## Decision
 
-**Selected channel: Option A — GitHub-only distribution for v0.1.0.**
+**Approved decision: Option A — GitHub-only distribution for v0.1.0.**
+
+Approved by the repository owner on 2026-12-20. PyPI is deferred until there is substantial demonstrated need.
 
 Rationale:
 1. v0.1.0 is already tagged and released on GitHub; users can install from the tag or checkout.
@@ -211,11 +214,10 @@ If PyPI publication is later authorized, the following controls apply:
 
 ## Go/no-go gate
 
-M8 packaging readiness is technically verified, but M8 does not close until the repository owner explicitly approves the proposed GitHub-only distribution decision. The existing v0.1.0 GitHub Release is a source/tag release with no attached wheel or sdist assets. Attaching binary assets or publishing to PyPI are separate actions requiring explicit authorization.
+The repository owner has approved GitHub-only distribution for v0.1.0. Packaging readiness and current-head CI verification remain separate technical gates. The existing v0.1.0 GitHub Release is a source/tag release with no attached wheel or sdist assets. Attaching binary assets or publishing to PyPI are separate actions requiring explicit authorization.
 
 ## Open questions
 
-- Distribution decision awaiting formal approval from repository owner (M8 completion gate).
 - macOS build and install testing not yet performed (no scope approval to add to matrix).
-- If PyPI is later selected, who owns the publishing account and what is the recovery procedure?
+- If substantial demand later justifies PyPI, reassess publishing-account ownership, recovery, provenance, and maintainer succession before seeking separate authorization.
 - Is there a preferred maintainer succession process?
