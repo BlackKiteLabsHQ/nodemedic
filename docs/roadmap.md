@@ -1,7 +1,7 @@
 # NodeMedic — Post-release Roadmap
 
-**Current release:** v0.1.0  
-**Baseline:** M1-M6 complete; PR #6 merged; the `v0.1.0` tag and published GitHub Release resolve to squash merge commit `b1a036d57fe0aa0774f91a8c84a0d442840521f43196c6687efd3c127bca6980`.  
+**Current release:** v0.1.0
+**Baseline:** M1-M6 complete; PR #6 merged; the `v0.1.0` tag and published GitHub Release resolve to squash merge commit `b1a036d57fe0aa0774f91a8c84a0d442840521f43196c6687efd3c127bca6980`.
 **Status:** M7-M10 are proposed milestones. Recording them here does not authorise implementation, publication, or release actions.
 
 This roadmap separates documentation close-out, distribution decisions, evidence-based validation, and future product planning. Keep the v0.1.0 implementation scope stable. Requirements in this roadmap are gates, not implied approval to perform the gated work.
