@@ -335,6 +335,12 @@ class CliTests(unittest.TestCase):
             self.assertEqual(code, 3)
             self.assertEqual(path.read_bytes(), before)
 
+    def test_realworld_workflow_passes_check(self):
+        path = Path("tests/fixtures/workflows/realworld/example_workflow.json")
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = main(["check", str(path)])
+        self.assertEqual(code, 0)
+
 
 if __name__ == "__main__":
     unittest.main()
