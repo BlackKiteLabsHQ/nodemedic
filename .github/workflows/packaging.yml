@@ -66,8 +66,13 @@ jobs:
           python -m venv venv-wheel
           if [ -f "venv-wheel/bin/python" ]; then VENV_PY="venv-wheel/bin/python"; else VENV_PY="venv-wheel/Scripts/python.exe"; fi
           $VENV_PY -m pip install dist/nodemedic-0.1.0-py3-none-any.whl --no-deps
+          # Module invocation test
           $VENV_PY -m nodemedic --version
           $VENV_PY -m nodemedic check tests/fixtures/workflows/valid/known_working.json
+          # Console-script entry point invocation test
+          if [ -f "venv-wheel/bin/nodemedic" ]; then VENV_NM="venv-wheel/bin/nodemedic"; else VENV_NM="venv-wheel/Scripts/nodemedic.exe"; fi
+          $VENV_NM --version
+          $VENV_NM check tests/fixtures/workflows/valid/known_working.json
 
       - name: Install sdist in clean venv and smoke test
         shell: bash
@@ -75,8 +80,13 @@ jobs:
           python -m venv venv-sdist
           if [ -f "venv-sdist/bin/python" ]; then VENV_PY="venv-sdist/bin/python"; else VENV_PY="venv-sdist/Scripts/python.exe"; fi
           $VENV_PY -m pip install dist/nodemedic-0.1.0.tar.gz --no-deps
+          # Module invocation test
           $VENV_PY -m nodemedic --version
           $VENV_PY -m nodemedic check tests/fixtures/workflows/valid/known_working.json
+          # Console-script entry point invocation test
+          if [ -f "venv-sdist/bin/nodemedic" ]; then VENV_NM="venv-sdist/bin/nodemedic"; else VENV_NM="venv-sdist/Scripts/nodemedic.exe"; fi
+          $VENV_NM --version
+          $VENV_NM check tests/fixtures/workflows/valid/known_working.json
 
       - name: Upload build artifacts and hashes
         uses: actions/upload-artifact@v4

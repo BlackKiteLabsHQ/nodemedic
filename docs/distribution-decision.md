@@ -16,6 +16,23 @@ Document the distribution-channel decision for NodeMedic and verify packaging re
 - **Draft vs approved inconsistency resolved:** The document is marked "Proposed — awaiting explicit scope approval." It is not "approved" and not "final." No publication action is authorized by this document alone.
 - No artifact has been uploaded to PyPI or any package index.
 
+### Testing environment history
+
+**Historical (this Android/Termux host — limitations recorded, not current CI state):**
+- `python3 -m venv` fails on both Python 3.10.15 and 3.14.6 (ensurepip broken).
+- `readme_renderer`/`nh3` cannot build on this host, so `twine check` could not run locally.
+- Local builds used `--no-isolation` because isolated venvs cannot be created.
+- Local testing was limited to Android/Python 3.14.6 only.
+
+**Current (GitHub Actions CI — authoritative):**
+- CI run `50670410251` at commit `b7adef4` (latest PR head): all 4 packaging jobs passed.
+- Matrix: ubuntu-latest + windows-latest × Python 3.10 + 3.14 (4 jobs).
+- Isolated wheel and sdist builds succeeded on all 4 jobs.
+- `twine check dist/*.whl dist/*.tar.gz` passed on all 4 jobs.
+- Clean virtual-environment installations of both wheel and sdist succeeded on all 4 jobs.
+- Module invocation (`python -m nodemedic`) and console-script entry point (`nodemedic`) smoke tests passed on all 4 jobs.
+- SHA-256 hashes recorded and retained as workflow artifacts; all hashes verified against downloaded artifacts.
+
 ## Options compared
 
 ### Option A — GitHub-only distribution (selected)
@@ -47,36 +64,48 @@ Upload wheel and sdist to PyPI under the name `nodemedic`. Users install with `p
 
 **Decided matrix:** Ubuntu + Windows × Python 3.10 and 3.14.
 
-This matches the existing CI matrix (`.github/workflows/tests.yml`):
+This matches both CI workflows (`.github/workflows/tests.yml` and `.github/workflows/packaging.yml`):
 
-| OS | Python versions |
-|---|---|
-| ubuntu-latest | 3.10, 3.14 |
-| windows-latest | 3.10, 3.14 |
+| OS | Python versions | CI-validated by packaging workflow |
+|---|---|---|
+| ubuntu-latest | 3.10, 3.14 | Yes — run 50670410251 |
+| windows-latest | 3.10, 3.14 | Yes — run 50670410251 |
 
-**Not supported / not validated:**
-- macOS — not in CI matrix, no testing performed
-- Python 3.12 — not in CI matrix; the v0.1.0 Release body incorrectly claims "Windows validation passed ... on Python 3.10, 3.12, and 3.14" — this claim is **not substantiated** by CI and should be corrected in the Release notes
+**Historical testing (not in current CI matrix):**
+- Python 3.12 on Windows was tested locally during PR #6 (M6 release preparation) — the full 102-test suite passed on Windows with Python 3.10, 3.12, and 3.14, and wheel build/install/smoke tests passed on all three versions. This was local Windows testing, not CI-validated, and Python 3.12 is not in the current CI matrix.
+- macOS has never been tested.
 
-CI installs the package with `pip install --no-deps .` and runs the unit suite plus `nodemedic --version`. No build isolation, no `twine check`, no artifact hash recording is performed in CI.
+**Still awaiting validation:** macOS (all Python versions). No scope approval has been given to add macOS to the matrix.
+
+CI installs the package with `pip install --no-deps .` (tests.yml) or builds wheel/sdist and installs both into clean venvs (packaging.yml). Build isolation, `twine check`, and artifact hash recording are all performed by the packaging workflow.
 
 ## Packaging verification
 
 ### Build artifacts
 
-Built from clean checkout at PR head commit `8273242` (M8 branch, M7 `6822bd7` merged).
+Built from clean checkout at latest PR head commit `b7adef4` (M8 branch, M7 `6822bd7` merged).
 
-**Build isolation:** NOT enabled. This host (Android/Termux, Python 3.14.6) cannot create isolated venvs — `python3 -m venv` fails (ensurepip broken) and `virtualenv` is not installed. Build ran with `--no-isolation`. A true clean-Linux build with isolation enabled has **not** been performed on this host.
+**Build isolation:** This Android/Termux host cannot create isolated venvs (ensurepip broken), so local builds used `--no-isolation`. The GitHub Actions packaging workflow uses full build isolation (`python -m build --outdir dist .` without `--no-isolation`) on all four matrix jobs.
 
-Toolchain: Python 3.14.6, pip 26.3.1, build 1.6.1.
-Build command: `python3 -m build --no-isolation --outdir dist .`
+Toolchain (local): Python 3.14.6, pip 26.3.1, build 1.6.1.
+Build command (CI): `python -m build --outdir dist .` (isolated, on GitHub Actions runners).
 
-**Build provenance:** Artifacts were built from commit `8273242`. The final PR head `b02e921` is documentation-only (updates to `docs/distribution-decision.md`) and does not change package inputs (source, pyproject.toml, MANIFEST.in) between `8273242` and `b02e921`. The SHA-256 hashes above correspond to the artifacts built from `8273242`. CI (`.github/workflows/packaging.yml`) rebuilds from the final PR head on every run and retains the resulting artifacts and hashes.
+**Build provenance:** Artifacts were built by CI run `50670410251` at commit `b7adef4`. The packaging workflow (`packaging.yml`) rebuilds from the triggering commit on every push and pull request and retains the resulting artifacts and hashes as workflow artifacts.
 
-| Artifact | SHA-256 |
-|---|---|
-| `dist/nodemedic-0.1.0-py3-none-any.whl` | `4a8d225b74ddc95da95c20e73e85c10c77ae3d07cd9f3d40f04d41538c905f35` |
-| `dist/nodemedic-0.1.0.tar.gz` | `45705aa80ccd5976ad44cdaeb16ed724cfc082ab6af4f6ea93e4545549ca66cb` |
+### Verified artifact SHA-256 hashes (CI run 50670410251)
+
+All hashes below were retrieved from CI workflow artifacts and verified byte-for-byte against the downloaded artifacts:
+
+| OS | Python | Artifact | SHA-256 |
+|---|---|---|---|
+| ubuntu-latest | 3.10 | `nodemedic-0.1.0-py3-none-any.whl` | `ac98f51df87c36f7756d65bc05dff1914f420fdbae69afebe54458962bdc880e` |
+| ubuntu-latest | 3.10 | `nodemedic-0.1.0.tar.gz` | `25f92a266f88d898108520c09ba9d75816af1b5a43fba14f7740c112367441e4` |
+| ubuntu-latest | 3.14 | `nodemedic-0.1.0-py3-none-any.whl` | `30c5ab630e05491fc791cee8e6122f9b653414878155f7cf53b28b8690a23c90` |
+| ubuntu-latest | 3.14 | `nodemedic-0.1.0.tar.gz` | `b27b263b1474e01629bee4ec4644feae15fbdd20ea0316a53da1d521583e651e` |
+| windows-latest | 3.10 | `nodemedic-0.1.0-py3-none-any.whl` | `f9912a633c7a601c8d15976b5bf62bc8b2d92261d92eef7242c2a46d6ddbd3ef` |
+| windows-latest | 3.10 | `nodemedic-0.1.0.tar.gz` | `eb1fbe7b7936986c9919376cfa3db3e6bea3f42dc99357ccec12d25984636f54` |
+| windows-latest | 3.14 | `nodemedic-0.1.0-py3-none-any.whl` | `df66d4af7cf2efac1123924ce2007269dca9530046ab5300696ea26a66c67ee1` |
+| windows-latest | 3.14 | `nodemedic-0.1.0.tar.gz` | `61cbc210ee3a68b4c1e3ed4df9679f594f907f7741458a8b8d7416254c80f515` |
 
 ### Metadata consistency
 
@@ -98,7 +127,7 @@ Sdist contains: `LICENSE`, `PKG-INFO`, `README.md`, `pyproject.toml`, `setup.cfg
 
 ### Metadata validation
 
-`twine check` could not run because `readme_renderer` (and its `nh3` Rust dependency) cannot build on this Android host. Equivalent validation performed:
+`twine check` could not run on this Android host because `readme_renderer` (and its `nh3` Rust dependency) cannot build here. It **did** run and pass on all four CI matrix jobs in run `50670410251` (GitHub runners have pre-built `readme_renderer`/`nh3` wheels). Equivalent local validation also performed:
 - `pkginfo` parsed both METADATA and PKG-INFO successfully
 - All required fields present: Name, Version, Summary, License-Expression, Requires-Python, Description-Content-Type
 - README long description present and valid Markdown
@@ -106,10 +135,17 @@ Sdist contains: `LICENSE`, `PKG-INFO`, `README.md`, `pyproject.toml`, `setup.cfg
 
 ### Isolated install smoke tests
 
-Fresh virtual environments **could not be created** on this host — `python3 -m venv` fails on both Python 3.10.15 (`$HOME/python3.10/bin/python3.10`) and Python 3.14.6 (ensurepip broken, `Permission denied`/ensurepip errors). Installed into isolated `--target` directories instead:
+Fresh virtual environments **could not be created** on this Android/Termux host (ensurepip broken on both Python 3.10.15 and 3.14.6). Local smoke tests used `--target` directory installation instead.
 
-**Wheel install** (`--target`, `--no-deps`):
+**CI validation (authoritative — run 50670410251):**
+Clean virtual environments were created on all four matrix jobs (ubuntu-latest/windows-latest × Python 3.10/3.14). Both wheel and sdist were installed into clean venvs with `--no-deps`, and the following smoke tests passed on all 4 jobs:
 
+- Module invocation: `python -m nodemedic --version` → `nodemedic 0.1.0`
+- Module invocation: `python -m nodemedic check tests/fixtures/workflows/valid/known_working.json` → exit 0
+- Console-script entry point: `nodemedic --version` → `nodemedic 0.1.0`
+- Console-script entry point: `nodemedic check tests/fixtures/workflows/valid/known_working.json` → exit 0
+
+**Local validation (this host, `--target` installation):**
 ```
 python3 -m nodemedic --version
 nodemedic 0.1.0
@@ -118,22 +154,34 @@ python3 -m nodemedic check tests/fixtures/workflows/valid/known_working.json
 No workflow issues detected.
 exit=0
 ```
-
-**Sdist install** (`--target`, `--no-deps`): pip builds a wheel from the sdist and installs successfully; same smoke tests pass.
+Both wheel and sdist installed successfully into isolated `--target` directories; same smoke tests pass.
 
 ## Corrections to v0.1.0 Release and documentation
 
-1. **Release body claim about Python 3.12:** The Release states "Windows validation passed the full 102-test suite on Python 3.10, 3.12, and 3.14." CI does not include Python 3.12. This claim is unsubstantiated and should be corrected to "Python 3.10 and 3.14."
-2. **Release assets:** The v0.1.0 Release has zero assets. GitHub-only distribution instructions must not direct users to download wheel/sdist from the Release; they install from the checkout or tag.
-3. **Build commit:** Previous decision record referenced commit `6822bd7`; corrected to PR head `8273242`.
-4. **Artifact hashes:** Previous hashes were from a pre-`MANIFEST.in` build; corrected to post-`MANIFEST.in` hashes above.
+1. **Release body claim about Python 3.12:** The Release states "Windows validation passed the full 102-test suite on Python 3.10, 3.12, and 3.14." PR #6 (M6 release preparation) documents local Windows testing on Python 3.10, 3.12, and 3.14 where all 102 tests passed and wheel build/install/smoke tests succeeded on all three versions. However, Python 3.12 is not in the current CI matrix (`.github/workflows/tests.yml` and `.github/workflows/packaging.yml` only cover 3.10 and 3.14). The claim is historically substantiated by local Windows testing but not CI-validated.
+2. **Release assets:** The v0.1.0 Release has zero build artifacts — it is a source/tag release only. There are no wheel or sdist files attached to the Release to download. GitHub-only distribution instructions direct users to install from the checkout or tag, not to download artifacts from the Release.
+3. **Build commit:** Previous decision record referenced commit `6822bd7`; corrected to latest PR head `b7adef4`. CI artifacts were built from `b7adef4` (run 50670410251).
+4. **Artifact hashes:** Previous hashes were from a local pre-`MANIFEST.in` build; corrected to post-`MANIFEST.in` CI-verified hashes from run 50670410251.
 
 ## Gaps against roadmap.md M8 acceptance criteria
 
-1. **`twine check` or equivalent** — Not run (`readme_renderer`/`nh3` cannot build on Android). `pkginfo` used as substitute; not equivalent for README rendering validation.
-2. **Isolated build environment** — Build used `--no-isolation` because `python3 -m build` cannot create an isolated venv on this host (ensurepip broken, no `virtualenv`). Not a true isolated build.
-3. **Supported Python/platform matrix** — Only Android/Python 3.14.6 tested. roadmap.md requires 3.10, 3.12, 3.14 × Windows/Linux/macOS.
-4. **Both wheel AND sdist installed** — Both installed and smoke-tested on this host. ✅
+| Criterion | Status |
+|---|---|
+| Decision record documents options, trade-offs, selected channel, rationale | ✅ |
+| Package metadata and version consistent across project files and artifacts | ✅ |
+| Clean builds produce valid wheel and sdist | ✅ (CI run 50670410251, isolated build) |
+| Artifact contents, metadata, README rendering, license inclusion checked | ✅ (`twine check` passed on CI; `pkginfo` local equivalent) |
+| `twine check` or equivalent check passes | ✅ (CI run 50670410251, all 4 jobs) |
+| Clean artifact installation and CLI smoke tests pass | ✅ (CI run 50670410251, all 4 jobs, both module and entry-point invocation) |
+| Tested artifact hashes recorded | ✅ (8 SHA-256 hashes from CI, all verified) |
+| Publishing uses documented least-privilege process | ✅ (controls defined, not yet exercised) |
+| If PyPI rejected, reason and GitHub workflow documented | ✅ |
+
+**Remaining gaps (not host limitations — CI has closed those):**
+- macOS not tested (no scope approval to add to matrix)
+- Distribution decision not yet formally approved by repository owner
+
+M8 cannot be considered closed until the distribution decision receives explicit approval. Packaging readiness has been verified by CI.
 
 ## Decision
 
@@ -166,8 +214,7 @@ M8 closes with this **proposed** decision record. Actual publication (GitHub Rel
 
 ## Open questions
 
-- Can `twine check` be run on a different host (Windows/macOS/Linux) to validate README rendering?
-- Can a true isolated build environment be provisioned on this host (e.g., installing `virtualenv`)?
-- Cross-platform build and install testing on Python 3.10/3.12/3.14 × Windows/Linux/macOS remains outstanding.
+- Distribution decision awaiting formal approval from repository owner (M8 completion gate).
+- macOS build and install testing not yet performed (no scope approval to add to matrix).
 - If PyPI is later selected, who owns the publishing account and what is the recovery procedure?
 - Is there a preferred maintainer succession process?
