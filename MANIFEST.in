@@ -1,0 +1,20 @@
+# NodeMedic MANIFEST.in
+# Exclude build artifacts and development-only files from source distributions.
+
+prune build
+prune dist
+prune src/nodemedic.egg-info
+prune .git
+prune .github
+prune .hermes
+prune tests
+
+global-exclude *.py[cod]
+global-exclude __pycache__/
+
+exclude src/nodemedic.egg-info/*
+
+include LICENSE
+include README.md
+include pyproject.toml
+include MANIFEST.in

@@ -1,0 +1,113 @@
+name: Packaging validation
+
+on:
+  push:
+    branches: ["main", "feature/m8-distribution-decision-and-packaging-readiness"]
+  pull_request:
+    branches: ["main", "feature/m8-distribution-decision-and-packaging-readiness"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  packaging:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.10", "3.14"]
+    steps:
+      # Pin the event commit so queued runs test the exact revision.
+      - name: Check out source commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+
+      - name: Show checked-out revision
+        shell: bash
+        run: |
+          echo "GitHub ref: ${GITHUB_REF}"
+          echo "GitHub SHA: ${GITHUB_SHA}"
+          git rev-parse HEAD
+          git status --short --branch
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install build tooling
+        run: python -m pip install --requirement requirements-build.txt
+
+      - name: Build wheel and sdist (isolated)
+        run: python -m build --outdir dist .
+
+      - name: Record build environment and provenance
+        shell: bash
+        run: |
+          {
+            echo "source_commit=${GITHUB_SHA}"
+            echo "workflow=${GITHUB_WORKFLOW}"
+            echo "runner_os=${RUNNER_OS}"
+            echo "runner_image=${ImageOS:-unknown}"
+            python --version
+            python -m pip --version
+            python -m pip freeze
+          } | tee dist/BUILD-INFO.txt
+
+      - name: Record artifact SHA-256 hashes
+        shell: bash
+        run: |
+          python scripts/record_hashes.py | tee dist/SHA256SUMS.txt
+
+      - name: Validate metadata with twine check
+        run: python -m twine check dist/*.whl dist/*.tar.gz
+
+      - name: Inspect artifact contents
+        shell: bash
+        run: |
+          echo "=== Wheel ==="
+          python -c "import zipfile; z=zipfile.ZipFile('dist/nodemedic-0.1.0-py3-none-any.whl'); print('\n'.join(sorted(z.namelist())))"
+          echo "=== Sdist ==="
+          tar tzf dist/nodemedic-0.1.0.tar.gz
+
+      - name: Install wheel in clean venv and smoke test
+        shell: bash
+        run: |
+          python -m venv venv-wheel
+          if [ -f "venv-wheel/bin/python" ]; then VENV_PY="venv-wheel/bin/python"; else VENV_PY="venv-wheel/Scripts/python.exe"; fi
+          $VENV_PY -m pip install dist/nodemedic-0.1.0-py3-none-any.whl --no-deps
+          # Module invocation test
+          $VENV_PY -m nodemedic --version
+          $VENV_PY -m nodemedic check tests/fixtures/workflows/valid/known_working.json
+          # Console-script entry point invocation test
+          if [ -f "venv-wheel/bin/nodemedic" ]; then VENV_NM="venv-wheel/bin/nodemedic"; else VENV_NM="venv-wheel/Scripts/nodemedic.exe"; fi
+          $VENV_NM --version
+          $VENV_NM check tests/fixtures/workflows/valid/known_working.json
+
+      - name: Install sdist in clean venv and smoke test
+        shell: bash
+        run: |
+          python -m venv venv-sdist
+          if [ -f "venv-sdist/bin/python" ]; then VENV_PY="venv-sdist/bin/python"; else VENV_PY="venv-sdist/Scripts/python.exe"; fi
+          $VENV_PY -m pip install dist/nodemedic-0.1.0.tar.gz --no-deps
+          # Module invocation test
+          $VENV_PY -m nodemedic --version
+          $VENV_PY -m nodemedic check tests/fixtures/workflows/valid/known_working.json
+          # Console-script entry point invocation test
+          if [ -f "venv-sdist/bin/nodemedic" ]; then VENV_NM="venv-sdist/bin/nodemedic"; else VENV_NM="venv-sdist/Scripts/nodemedic.exe"; fi
+          $VENV_NM --version
+          $VENV_NM check tests/fixtures/workflows/valid/known_working.json
+
+      - name: Upload build artifacts and hashes
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nodemedic-artifacts-${{ matrix.os }}-${{ matrix.python-version }}
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/SHA256SUMS.txt
+            dist/BUILD-INFO.txt
+          retention-days: 30
