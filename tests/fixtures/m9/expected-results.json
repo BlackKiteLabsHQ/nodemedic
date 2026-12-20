@@ -1,0 +1,98 @@
+[
+  {
+    "fixture_id": "m9-01",
+    "file": "tests/fixtures/m9/m9-01-clean-workflow.json",
+    "category": "clean",
+    "observed_exit_code": 0,
+    "observed_diagnostic_codes": [],
+    "observed_analysis_error": null,
+    "expected_exit_code": 0,
+    "expected_diagnostic_codes": [],
+    "expected_analysis_error": null,
+    "disposition": "matches",
+    "rationale": "Clean workflow with valid structure and consistent link references; analyzer reports no findings.",
+    "reviewed_by": "hermes",
+    "review_date": "2026-12-20"
+  },
+  {
+    "fixture_id": "m9-02",
+    "file": "tests/fixtures/m9/m9-02-warning-link.json",
+    "category": "warning-only",
+    "observed_exit_code": 0,
+    "observed_diagnostic_codes": ["NM305"],
+    "observed_analysis_error": null,
+    "expected_exit_code": 0,
+    "expected_diagnostic_codes": ["NM305"],
+    "expected_analysis_error": null,
+    "disposition": "matches",
+    "rationale": "Graph link targets an input slot whose node-side link field is None; analyzer correctly emits one NM305 warning and exits 0 (warning-only).",
+    "reviewed_by": "hermes",
+    "review_date": "2026-12-20"
+  },
+  {
+    "fixture_id": "m9-03",
+    "file": "tests/fixtures/m9/m9-03-missing-node.json",
+    "category": "structural-error",
+    "observed_exit_code": 1,
+    "observed_diagnostic_codes": ["NM302"],
+    "observed_analysis_error": null,
+    "expected_exit_code": 1,
+    "expected_diagnostic_codes": ["NM302"],
+    "expected_analysis_error": null,
+    "disposition": "matches",
+    "rationale": "Link references node ID 99 which does not exist in nodes[]; analyzer correctly emits one NM302 error and exits 1.",
+    "reviewed_by": "hermes",
+    "review_date": "2026-12-20"
+  },
+  {
+    "fixture_id": "m9-04",
+    "file": "tests/fixtures/m9/m9-04-api-prompt.json",
+    "category": "input-error",
+    "observed_exit_code": 3,
+    "observed_diagnostic_codes": [],
+    "observed_analysis_error": {
+      "type": "input_error",
+      "message": "Not a supported ComfyUI UI workflow: expected a top-level 'nodes' array.",
+      "file": "tests/fixtures/m9/m9-04-api-prompt.json"
+    },
+    "expected_exit_code": 3,
+    "expected_diagnostic_codes": [],
+    "expected_analysis_error": {
+      "type": "input_error"
+    },
+    "disposition": "matches",
+    "rationale": "API prompt JSON is not a saved UI workflow; parser rejects it at the acceptance gate with exit 3, input_error, zero diagnostics.",
+    "reviewed_by": "hermes",
+    "review_date": "2026-12-20"
+  },
+  {
+    "fixture_id": "m9-05",
+    "file": "tests/fixtures/m9/m9-05-nested-subgraph.json",
+    "category": "nested-subgraph",
+    "observed_exit_code": 0,
+    "observed_diagnostic_codes": [],
+    "observed_analysis_error": null,
+    "expected_exit_code": 0,
+    "expected_diagnostic_codes": [],
+    "expected_analysis_error": null,
+    "disposition": "matches",
+    "rationale": "Root graph references a valid subgraph definition by UUID; definition has nodes/links/inputNode/outputNode; analyzer reports clean.",
+    "reviewed_by": "hermes",
+    "review_date": "2026-12-20"
+  },
+  {
+    "fixture_id": "m9-06",
+    "file": "tests/fixtures/m9/m9-06-large-workflow.json",
+    "category": "large-workflow",
+    "observed_exit_code": 0,
+    "observed_diagnostic_codes": [],
+    "observed_analysis_error": null,
+    "expected_exit_code": 0,
+    "expected_diagnostic_codes": [],
+    "expected_analysis_error": null,
+    "disposition": "matches",
+    "rationale": "2000-node clean workflow; analyzer completes in 0.212s with zero findings.",
+    "reviewed_by": "hermes",
+    "review_date": "2026-12-20"
+  }
+]
