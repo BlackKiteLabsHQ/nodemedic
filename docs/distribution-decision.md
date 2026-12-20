@@ -1,19 +1,39 @@
 # NodeMedic Distribution Decision (M8)
 
 **Milestone:** M8 — Distribution decision and packaging readiness
-**Status:** Draft — decision record, no publication authorized
+**Status:** Proposed decision record — awaiting explicit scope approval (M8 entry gate per roadmap.md)
 **Date:** 2026-12-20
 **Package:** nodemedic v0.1.0
+**PR:** #8 — `feature/m8-distribution-decision-and-packaging-readiness`
 
 ## Goal
 
 Document the distribution-channel decision for NodeMedic and verify packaging readiness, without uploading to any public package index without separate explicit authorization.
 
+## Status notes
+
+- This is a **proposed** decision record, not yet approved for publication. roadmap.md requires M7 completion (done, merged `6822bd7`) and explicit scope approval before M8 work begins; no such approval has been recorded beyond the existence of this PR.
+- **Draft vs approved inconsistency resolved:** The document is marked "Proposed — awaiting explicit scope approval." It is not "approved" and not "final." No publication action is authorized by this document alone.
+- No artifact has been uploaded to PyPI or any package index.
+
 ## Options compared
 
-### Option A — GitHub-only distribution
+### Option A — GitHub-only distribution (selected)
 
-Users download the wheel/sdist from GitHub Releases assets, or install directly from the repository checkout (`pip install .` or `pip install git+https://...`). The v0.1.0 tag and GitHub Release already exist (authorized release action, completed 2026-12-20).
+Users install from the repository checkout or tag:
+
+```bash
+# From a checkout at the v0.1.0 tag
+git clone https://github.com/BlackKiteLabsHQ/nodemedic.git
+cd nodemedic
+git checkout v0.1.0
+pip install .
+
+# Or directly from the tag
+pip install git+https://github.com/BlackKiteLabsHQ/nodemedic.git@v0.1.0
+```
+
+The v0.1.0 tag and GitHub Release exist (authorized release action, completed 2026-12-20). The Release has **zero build artifacts** — it is a source/tag release only. There are no wheel or sdist files attached to the Release to download.
 
 ### Option B — PyPI publication
 
@@ -23,18 +43,38 @@ Upload wheel and sdist to PyPI under the name `nodemedic`. Users install with `p
 
 `https://pypi.org/project/nodemedic/` returns HTTP 404 — the name `nodemedic` is available on PyPI.
 
+## Supported Python/OS matrix
+
+**Decided matrix:** Ubuntu + Windows × Python 3.10 and 3.14.
+
+This matches the existing CI matrix (`.github/workflows/tests.yml`):
+
+| OS | Python versions |
+|---|---|
+| ubuntu-latest | 3.10, 3.14 |
+| windows-latest | 3.10, 3.14 |
+
+**Not supported / not validated:**
+- macOS — not in CI matrix, no testing performed
+- Python 3.12 — not in CI matrix; the v0.1.0 Release body incorrectly claims "Windows validation passed ... on Python 3.10, 3.12, and 3.14" — this claim is **not substantiated** by CI and should be corrected in the Release notes
+
+CI installs the package with `pip install --no-deps .` and runs the unit suite plus `nodemedic --version`. No build isolation, no `twine check`, no artifact hash recording is performed in CI.
+
 ## Packaging verification
 
 ### Build artifacts
 
-Built from clean checkout at commit `6822bd7` (M7 merged, `feature/m8-distribution-decision-and-packaging-readiness` branch).
+Built from clean checkout at PR head commit `8273242` (M8 branch, M7 `6822bd7` merged).
+
+**Build isolation:** NOT enabled. This host (Android/Termux, Python 3.14.6) cannot create isolated venvs — `python3 -m venv` fails (ensurepip broken) and `virtualenv` is not installed. Build ran with `--no-isolation`. A true clean-Linux build with isolation enabled has **not** been performed on this host.
+
 Toolchain: Python 3.14.6, pip 26.3.1, build 1.6.1.
 Build command: `python3 -m build --no-isolation --outdir dist .`
 
 | Artifact | SHA-256 |
 |---|---|
-| `dist/nodemedic-0.1.0-py3-none-any.whl` | `d21d78f6f1f4e1923e4fac06ed30bf797897a83aef4ab9c58ab2caf8c5a994cc` |
-| `dist/nodemedic-0.1.0.tar.gz` | `0781bba9c6f2cf7ad2d5d2908f9a17d2ca1c145f742b846e79e865402832323d` |
+| `dist/nodemedic-0.1.0-py3-none-any.whl` | `40e4fd4dfc8a58e355cbb3ea6396b7df8c07c6ddab8751856b1098f293cecc60` |
+| `dist/nodemedic-0.1.0.tar.gz` | `68f909dc651b89584618c78331e1598c91aad4329f64e192f0e2db523ca986bc` |
 
 ### Metadata consistency
 
@@ -64,7 +104,9 @@ Sdist contains: `LICENSE`, `PKG-INFO`, `README.md`, `pyproject.toml`, `setup.cfg
 
 ### Isolated install smoke tests
 
-**Wheel install** (empty `--target`, `--no-deps`):
+Fresh virtual environments **could not be created** on this host — `python3 -m venv` fails on both Python 3.10.15 (`$HOME/python3.10/bin/python3.10`) and Python 3.14.6 (ensurepip broken, `Permission denied`/ensurepip errors). Installed into isolated `--target` directories instead:
+
+**Wheel install** (`--target`, `--no-deps`):
 
 ```
 python3 -m nodemedic --version
@@ -73,17 +115,18 @@ nodemedic 0.1.0
 python3 -m nodemedic check tests/fixtures/workflows/valid/known_working.json
 No workflow issues detected.
 exit=0
-
-python3 -m nodemedic check tests/fixtures/workflows/warnings/broken_connections.json --format json
-<structured JSON report with NM305 warning>
-exit=0
 ```
 
-**Sdist install** (empty `--target`, `--no-deps`): pip builds a wheel from the sdist and installs successfully; same smoke tests pass.
+**Sdist install** (`--target`, `--no-deps`): pip builds a wheel from the sdist and installs successfully; same smoke tests pass.
+
+## Corrections to v0.1.0 Release and documentation
+
+1. **Release body claim about Python 3.12:** The Release states "Windows validation passed the full 102-test suite on Python 3.10, 3.12, and 3.14." CI does not include Python 3.12. This claim is unsubstantiated and should be corrected to "Python 3.10 and 3.14."
+2. **Release assets:** The v0.1.0 Release has zero assets. GitHub-only distribution instructions must not direct users to download wheel/sdist from the Release; they install from the checkout or tag.
+3. **Build commit:** Previous decision record referenced commit `6822bd7`; corrected to PR head `8273242`.
+4. **Artifact hashes:** Previous hashes were from a pre-`MANIFEST.in` build; corrected to post-`MANIFEST.in` hashes above.
 
 ## Gaps against roadmap.md M8 acceptance criteria
-
-The following acceptance criteria are partially or not met on this host and must be completed before M8 can be considered fully satisfied:
 
 1. **`twine check` or equivalent** — Not run (`readme_renderer`/`nh3` cannot build on Android). `pkginfo` used as substitute; not equivalent for README rendering validation.
 2. **Isolated build environment** — Build used `--no-isolation` because `python3 -m build` cannot create an isolated venv on this host (ensurepip broken, no `virtualenv`). Not a true isolated build.
@@ -117,7 +160,7 @@ If PyPI publication is later authorized, the following controls apply:
 
 ## Go/no-go gate
 
-M8 closes with this approved decision record. Actual publication (GitHub Release assets already done; PyPI TBD) is a separate action requiring explicit authorization.
+M8 closes with this **proposed** decision record. Actual publication (GitHub Release assets already done; PyPI TBD) is a separate action requiring explicit authorization.
 
 ## Open questions
 
