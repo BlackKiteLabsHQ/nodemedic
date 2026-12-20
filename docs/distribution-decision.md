@@ -25,7 +25,7 @@ Document the distribution-channel decision for NodeMedic and verify packaging re
 - Local testing was limited to Android/Python 3.14.6 only.
 
 **Current (GitHub Actions CI — authoritative):**
-- CI run `50670410251` at commit `b7adef4` (latest PR head): all 4 packaging jobs passed.
+- CI run `50672055634` at commit `eb89c29` (latest PR head): all 4 packaging jobs passed.
 - Matrix: ubuntu-latest + windows-latest × Python 3.10 + 3.14 (4 jobs).
 - Isolated wheel and sdist builds succeeded on all 4 jobs.
 - `twine check dist/*.whl dist/*.tar.gz` passed on all 4 jobs.
@@ -68,8 +68,8 @@ This matches both CI workflows (`.github/workflows/tests.yml` and `.github/workf
 
 | OS | Python versions | CI-validated by packaging workflow |
 |---|---|---|
-| ubuntu-latest | 3.10, 3.14 | Yes — run 50670410251 |
-| windows-latest | 3.10, 3.14 | Yes — run 50670410251 |
+| ubuntu-latest | 3.10, 3.14 | Yes — run 50672055634 |
+| windows-latest | 3.10, 3.14 | Yes — run 50672055634 |
 
 **Historical testing (not in current CI matrix):**
 - Python 3.12 on Windows was tested locally during PR #6 (M6 release preparation) — the full 102-test suite passed on Windows with Python 3.10, 3.12, and 3.14, and wheel build/install/smoke tests passed on all three versions. This was local Windows testing, not CI-validated, and Python 3.12 is not in the current CI matrix.
@@ -83,29 +83,29 @@ CI installs the package with `pip install --no-deps .` (tests.yml) or builds whe
 
 ### Build artifacts
 
-Built from clean checkout at latest PR head commit `b7adef4` (M8 branch, M7 `6822bd7` merged).
+Built from clean checkout at latest PR head commit `eb89c29` (M8 branch, M7 `6822bd7` merged).
 
 **Build isolation:** This Android/Termux host cannot create isolated venvs (ensurepip broken), so local builds used `--no-isolation`. The GitHub Actions packaging workflow uses full build isolation (`python -m build --outdir dist .` without `--no-isolation`) on all four matrix jobs.
 
 Toolchain (local): Python 3.14.6, pip 26.3.1, build 1.6.1.
 Build command (CI): `python -m build --outdir dist .` (isolated, on GitHub Actions runners).
 
-**Build provenance:** Artifacts were built by CI run `50670410251` at commit `b7adef4`. The packaging workflow (`packaging.yml`) rebuilds from the triggering commit on every push and pull request and retains the resulting artifacts and hashes as workflow artifacts.
+**Build provenance:** Artifacts were built by CI run `50672055634` at commit `eb89c29`. The packaging workflow (`packaging.yml`) rebuilds from the triggering commit on every push and pull request and retains the resulting artifacts and hashes as workflow artifacts.
 
-### Verified artifact SHA-256 hashes (CI run 50670410251)
+### Verified artifact SHA-256 hashes (CI run 50672055634)
 
 All hashes below were retrieved from CI workflow artifacts and verified byte-for-byte against the downloaded artifacts:
 
 | OS | Python | Artifact | SHA-256 |
 |---|---|---|---|
-| ubuntu-latest | 3.10 | `nodemedic-0.1.0-py3-none-any.whl` | `ac98f51df87c36f7756d65bc05dff1914f420fdbae69afebe54458962bdc880e` |
-| ubuntu-latest | 3.10 | `nodemedic-0.1.0.tar.gz` | `25f92a266f88d898108520c09ba9d75816af1b5a43fba14f7740c112367441e4` |
-| ubuntu-latest | 3.14 | `nodemedic-0.1.0-py3-none-any.whl` | `30c5ab630e05491fc791cee8e6122f9b653414878155f7cf53b28b8690a23c90` |
-| ubuntu-latest | 3.14 | `nodemedic-0.1.0.tar.gz` | `b27b263b1474e01629bee4ec4644feae15fbdd20ea0316a53da1d521583e651e` |
-| windows-latest | 3.10 | `nodemedic-0.1.0-py3-none-any.whl` | `f9912a633c7a601c8d15976b5bf62bc8b2d92261d92eef7242c2a46d6ddbd3ef` |
-| windows-latest | 3.10 | `nodemedic-0.1.0.tar.gz` | `eb1fbe7b7936986c9919376cfa3db3e6bea3f42dc99357ccec12d25984636f54` |
-| windows-latest | 3.14 | `nodemedic-0.1.0-py3-none-any.whl` | `df66d4af7cf2efac1123924ce2007269dca9530046ab5300696ea26a66c67ee1` |
-| windows-latest | 3.14 | `nodemedic-0.1.0.tar.gz` | `61cbc210ee3a68b4c1e3ed4df9679f594f907f7741458a8b8d7416254c80f515` |
+| ubuntu-latest | 3.10 | `nodemedic-0.1.0-py3-none-any.whl` | `a4f05986d995acd7d9d7a31e650b46769954c735eb77c9f9e7e7be3abc22d8a8` |
+| ubuntu-latest | 3.10 | `nodemedic-0.1.0.tar.gz` | `e2144476518798662dfd523974dc63875b2c8589b08a249de8accb77bcb28c58` |
+| ubuntu-latest | 3.14 | `nodemedic-0.1.0-py3-none-any.whl` | `ea5e740f0fcb862215ba367beb2f113bb0843923fcf17144ae4ce8b58981498f` |
+| ubuntu-latest | 3.14 | `nodemedic-0.1.0.tar.gz` | `9c7ebec4bc490c80856c136e732679f5b9a839dac3526a6a9424d5d4c2f0905a` |
+| windows-latest | 3.10 | `nodemedic-0.1.0-py3-none-any.whl` | `e64dde69512f846caf1ff2c1945b4974b8b6ba57f2a1ae4f03965971cf186d20` |
+| windows-latest | 3.10 | `nodemedic-0.1.0.tar.gz` | `87425183096eb08e7798605ab57a245525f4f0a66e9c5b919d51f77fe135c1f0` |
+| windows-latest | 3.14 | `nodemedic-0.1.0-py3-none-any.whl` | `5e48f635d206a86aaa8c357375597f08badf8f4ab7ff96ff18fd820f82df5d0c` |
+| windows-latest | 3.14 | `nodemedic-0.1.0.tar.gz` | `83b0021def7737d67dbbaef297669fc0067c660224fff4e573446171fb15cd8e` |
 
 ### Metadata consistency
 
@@ -127,7 +127,7 @@ Sdist contains: `LICENSE`, `PKG-INFO`, `README.md`, `pyproject.toml`, `setup.cfg
 
 ### Metadata validation
 
-`twine check` could not run on this Android host because `readme_renderer` (and its `nh3` Rust dependency) cannot build here. It **did** run and pass on all four CI matrix jobs in run `50670410251` (GitHub runners have pre-built `readme_renderer`/`nh3` wheels). Equivalent local validation also performed:
+`twine check` could not run on this Android host because `readme_renderer` (and its `nh3` Rust dependency) cannot build here. It **did** run and pass on all four CI matrix jobs in run `50672055634` (GitHub runners have pre-built `readme_renderer`/`nh3` wheels). Equivalent local validation also performed:
 - `pkginfo` parsed both METADATA and PKG-INFO successfully
 - All required fields present: Name, Version, Summary, License-Expression, Requires-Python, Description-Content-Type
 - README long description present and valid Markdown
@@ -137,7 +137,7 @@ Sdist contains: `LICENSE`, `PKG-INFO`, `README.md`, `pyproject.toml`, `setup.cfg
 
 Fresh virtual environments **could not be created** on this Android/Termux host (ensurepip broken on both Python 3.10.15 and 3.14.6). Local smoke tests used `--target` directory installation instead.
 
-**CI validation (authoritative — run 50670410251):**
+**CI validation (authoritative — run 50672055634):**
 Clean virtual environments were created on all four matrix jobs (ubuntu-latest/windows-latest × Python 3.10/3.14). Both wheel and sdist were installed into clean venvs with `--no-deps`, and the following smoke tests passed on all 4 jobs:
 
 - Module invocation: `python -m nodemedic --version` → `nodemedic 0.1.0`
@@ -160,8 +160,8 @@ Both wheel and sdist installed successfully into isolated `--target` directories
 
 1. **Release body claim about Python 3.12:** The Release states "Windows validation passed the full 102-test suite on Python 3.10, 3.12, and 3.14." PR #6 (M6 release preparation) documents local Windows testing on Python 3.10, 3.12, and 3.14 where all 102 tests passed and wheel build/install/smoke tests succeeded on all three versions. However, Python 3.12 is not in the current CI matrix (`.github/workflows/tests.yml` and `.github/workflows/packaging.yml` only cover 3.10 and 3.14). The claim is historically substantiated by local Windows testing but not CI-validated.
 2. **Release assets:** The v0.1.0 Release has zero build artifacts — it is a source/tag release only. There are no wheel or sdist files attached to the Release to download. GitHub-only distribution instructions direct users to install from the checkout or tag, not to download artifacts from the Release.
-3. **Build commit:** Previous decision record referenced commit `6822bd7`; corrected to latest PR head `b7adef4`. CI artifacts were built from `b7adef4` (run 50670410251).
-4. **Artifact hashes:** Previous hashes were from a local pre-`MANIFEST.in` build; corrected to post-`MANIFEST.in` CI-verified hashes from run 50670410251.
+3. **Build commit:** Previous decision record referenced commit `6822bd7`; corrected to latest PR head `eb89c29`. CI artifacts were built from `eb89c29` (run 50672055634).
+4. **Artifact hashes:** Previous hashes were from a local pre-`MANIFEST.in` build; corrected to post-`MANIFEST.in` CI-verified hashes from run 50672055634.
 
 ## Gaps against roadmap.md M8 acceptance criteria
 
@@ -169,10 +169,10 @@ Both wheel and sdist installed successfully into isolated `--target` directories
 |---|---|
 | Decision record documents options, trade-offs, selected channel, rationale | ✅ |
 | Package metadata and version consistent across project files and artifacts | ✅ |
-| Clean builds produce valid wheel and sdist | ✅ (CI run 50670410251, isolated build) |
+| Clean builds produce valid wheel and sdist | ✅ (CI run 50672055634, isolated build) |
 | Artifact contents, metadata, README rendering, license inclusion checked | ✅ (`twine check` passed on CI; `pkginfo` local equivalent) |
-| `twine check` or equivalent check passes | ✅ (CI run 50670410251, all 4 jobs) |
-| Clean artifact installation and CLI smoke tests pass | ✅ (CI run 50670410251, all 4 jobs, both module and entry-point invocation) |
+| `twine check` or equivalent check passes | ✅ (CI run 50672055634, all 4 jobs) |
+| Clean artifact installation and CLI smoke tests pass | ✅ (CI run 50672055634, all 4 jobs, both module and entry-point invocation) |
 | Tested artifact hashes recorded | ✅ (8 SHA-256 hashes from CI, all verified) |
 | Publishing uses documented least-privilege process | ✅ (controls defined, not yet exercised) |
 | If PyPI rejected, reason and GitHub workflow documented | ✅ |
