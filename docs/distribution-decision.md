@@ -13,7 +13,7 @@ Document the distribution-channel decision for NodeMedic and verify packaging re
 ## Status notes
 
 - The repository owner explicitly approved the GitHub-only distribution decision on 2026-12-20.
-- Approval is limited to the distribution-channel decision for v0.1.0. It does not authorize merging this PR, attaching binary release assets, or publishing to PyPI.
+- The approval was limited to the distribution-channel decision for v0.1.0; it did not itself authorize merging this PR, attaching binary release assets, or publishing to PyPI. PR #8 was subsequently merged under the separate completion instruction after its verification gates passed. Binary assets and PyPI publication still require separate explicit authorization.
 - PyPI is deferred until there is substantial demonstrated need; reconsideration requires a separate decision and explicit publication authorization.
 - No artifact has been uploaded to PyPI or any package index.
 
@@ -159,7 +159,7 @@ Both wheel and sdist installed successfully into isolated `--target` directories
 
 1. **Release body claim about Python 3.12:** The published v0.1.0 Release body states Windows validation on Python 3.10 and 3.14; it does not claim Python 3.12 validation. Separately, PR #6 records historical local Windows testing on Python 3.10, 3.12, and 3.14, with all 102 tests passing and wheel build/install/smoke tests on those versions. Python 3.12 is not in the current CI matrix (`.github/workflows/tests.yml` and `.github/workflows/packaging.yml`, which cover 3.10 and 3.14).
 2. **Release assets:** The v0.1.0 Release has zero build artifacts — it is a source/tag release only. There are no wheel or sdist files attached to the Release to download. GitHub-only distribution instructions direct users to install from the checkout or tag, not to download artifacts from the Release.
-3. **Build commit and current PR head:** The artifact-producing commit is `eb89c29` (run `50672055634`). The subsequent documentation/evidence commit `64b805d` is the PR head verified by runs `50672751720` (tests) and `50672751735` (packaging). Artifact hashes remain associated with `eb89c29`.
+3. **Build commit and PR verification:** The artifact-producing commit is `eb89c29` (run `50672055634`). Earlier PR head `64b805d` was verified by runs `50672751720` (tests) and `50672751735` (packaging); it is historical, not the final PR head. Final PR head `e6e51bc` passed tests run `50675754083` and packaging run `50675754089` (4 jobs each). PR #8 was merged to `main` as squash commit `bc57b5b2e011fc6080c0afc66865842458dd520293de171e2d1ff1ce845a0549`. Artifact hashes remain associated with `eb89c29`.
 4. **Artifact hashes:** Previous hashes were from a local pre-`MANIFEST.in` build; corrected to post-`MANIFEST.in` CI-verified hashes from run 50672055634.
 
 ## Gaps against roadmap.md M8 acceptance criteria
