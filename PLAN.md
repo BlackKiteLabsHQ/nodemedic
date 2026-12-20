@@ -2,7 +2,7 @@
 
 **Repository:** BlackKiteLabsHQ/nodemedic
 **Target release:** v0.1.0
-**Status:** Approved plan — M1-M5 complete (M5 batch scanning complete); M6 pending
+**Status:** M1-M5 complete; M6 release preparation in progress (Windows test matrix and clean installs passed; Linux CI and release gate pending)
 **Language:** Python 3.10+
 **Primary input:** ComfyUI saved UI workflow JSON
 **Operating model:** Local, offline, read-only static analysis
@@ -445,6 +445,13 @@ Acceptance criteria:
 
 **Goal:** Prepare a usable first public release.
 
+**Implementation validation (2026-12-20):**
+- Windows full suite: 102/102 tests pass on Python 3.10, 3.12, and 3.14.
+- Clean wheel build succeeds with the updated setuptools build requirement; clean wheel installs and CLI smoke tests pass on all three Python versions.
+- Windows path assertions are platform-neutral; unreadable-file isolation has a deterministic regression test.
+- Linux validation remains pending through the expanded GitHub Actions matrix.
+- The existing remote v0.1.0 tag points to the pre-fix commit; it must not be published as the completed release or silently moved.
+
 Tasks:
 
 1. Add representative workflow fixtures.
@@ -456,7 +463,7 @@ Tasks:
 7. Document diagnostic codes.
 8. Add architecture documentation.
 9. Finalise the licence.
-10. Tag and publish v0.1.0.
+10. Publish v0.1.0 only after Linux and Windows CI pass and the existing v0.1.0 tag conflict is explicitly resolved.
 
 Acceptance criteria:
 

@@ -118,6 +118,32 @@ class CliTests(unittest.TestCase):
             self.assertEqual(payload["analysis_status"], "failed")
             self.assertEqual(payload["analysis_error"]["type"], "analysis_error")
 
+    def test_scan_unreadable_file_does_not_stop_other_files(self):
+        from nodemedic.scanner import scan_directory
+        from nodemedic.parser import WorkflowInputError
+
+        with tempfile.TemporaryDirectory() as directory:
+            unreadable = Path(directory) / "01_unreadable.json"
+            readable = Path(directory) / "02_valid.json"
+            unreadable.write_text('{"nodes":[],"links":[]}', encoding="utf-8")
+            readable.write_text('{"nodes":[],"links":[]}', encoding="utf-8")
+            real_loader = __import__("nodemedic.scanner", fromlist=["load_workflow"]).load_workflow
+
+            def load_with_permission_failure(path):
+                if Path(path).name == unreadable.name:
+                    raise WorkflowInputError(f"Could not read '{path}': permission denied")
+                return real_loader(path)
+
+            with patch("nodemedic.scanner.load_workflow", side_effect=load_with_permission_failure):
+                results = scan_directory(directory)
+
+        self.assertEqual([Path(item.file_path).name for item in results],
+                         ["01_unreadable.json", "02_valid.json"])
+        self.assertEqual(results[0].exit_code, 3)
+        self.assertEqual(results[0].analysis_error["type"], "input_error")
+        self.assertEqual(results[1].exit_code, 0)
+        self.assertIsNone(results[1].analysis_error)
+
     def test_scan_analysis_recursion_error_does_not_stop_other_files(self):
         from nodemedic.scanner import scan_directory
         with tempfile.TemporaryDirectory() as directory:
@@ -156,7 +182,7 @@ class CliTests(unittest.TestCase):
         from nodemedic.scanner import scan_directory
         results = scan_directory("tests/fixtures/workflows", recursive=True)
         self.assertEqual(len(results), 4)
-        by_path = {r.file_path: r for r in results}
+        by_path = {Path(r.file_path).as_posix(): r for r in results}
         self.assertEqual(by_path["tests/fixtures/workflows/valid/known_working.json"].exit_code, 0)
         self.assertEqual(by_path["tests/fixtures/workflows/warnings/broken_connections.json"].exit_code, 0)
         self.assertEqual(by_path["tests/fixtures/workflows/realworld/example_workflow.json"].exit_code, 0)
@@ -272,7 +298,7 @@ class CliTests(unittest.TestCase):
                 code = main(["scan", str(directory_path), "--format", "json"])
             self.assertEqual(code, 3)
             payload = json.loads(stdout.getvalue())
-            files = {f["file"].split("/")[-1]: f for f in payload["files"]}
+            files = {Path(f["file"]).name: f for f in payload["files"]}
             self.assertEqual(files["known_working.json"]["exit_code"], 0)
             self.assertEqual(files["broken_connections.json"]["exit_code"], 0)
             warning_diagnostics = files["broken_connections.json"]["diagnostics"]
@@ -296,7 +322,7 @@ class CliTests(unittest.TestCase):
                 code = main(["scan", str(directory_path), "--format", "json"])
             self.assertEqual(code, 3)
             payload = json.loads(stdout.getvalue())
-            files = {f["file"].split("/")[-1]: f for f in payload["files"]}
+            files = {Path(f["file"]).name: f for f in payload["files"]}
             self.assertEqual(files["workflow_error.json"]["exit_code"], 1)
             self.assertGreaterEqual(len(files["workflow_error.json"]["diagnostics"]), 1)
             self.assertEqual(files["input_error.json"]["exit_code"], 3)

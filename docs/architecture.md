@@ -4,37 +4,41 @@
 
 NodeMedic is a static diagnostic tool for saved ComfyUI UI workflow JSON files. It analyses workflow structure without launching ComfyUI, loading models, importing custom-node code, or executing workflows.
 
-The design is layered, local-first, offline, and read-only.
+The design is layered, local-first, offline, and read-only. It requires Python 3.10+ and has no third-party runtime dependencies.
 
-## Layers
+## Components
 
 1. **CLI** (`src/nodemedic/cli.py`)
-   - Argument parsing with argparse.
-   - Subcommands: `check` (single file), `scan` (directory).
-   - Options: `--format terminal|json`, `--output path`, `--recursive`.
-   - Exit codes: 0 clean, 1 workflow errors, 2 CLI usage, 3 input/I/O or parse failure.
-   - Read-only guarantee: output path is checked against input path (direct, symlink, hard-link aliasing rejected).
+   - Parses `check` (single file) and `scan` (directory) commands.
+   - Supports terminal and versioned JSON output, optional report files, and recursive directory scanning.
+   - Maps outcomes to process exit codes: 0 clean/warnings only, 1 workflow errors, 2 CLI usage, 3 input, safe-depth, directory, or report I/O failure.
+   - Rejects report paths that alias an input workflow by direct path, symlink, or existing hard link.
 
 2. **Parser** (`src/nodemedic/parser.py`)
-   - Loads and parses saved ComfyUI UI workflow JSON.
-   - Acceptance gate: rejects invalid JSON, non-object roots, missing/non-list `nodes`, non-list `links`, and API-prompt-shaped input.
-   - Returns a `ParsedWorkflow` with normalized nodes, links, and definitions.
+   - Reads UTF-8 JSON and validates the supported saved UI workflow shape.
+   - Rejects invalid JSON, non-object roots, missing/non-list `nodes`, non-list `links`, and API-prompt-shaped input.
+   - Converts read, Unicode, parse, and JSON nesting failures into `WorkflowInputError`.
+   - Returns a `ParsedWorkflow` containing the source document and normalized graph elements.
 
 3. **Models** (`src/nodemedic/models.py`)
-   - `Diagnostic`: code, severity, title, message, file path, JSON path, node/link id, remediation, details.
-   - `WorkflowNode`, `WorkflowLink`: normalized graph elements retaining source context.
-   - `ParsedWorkflow`: parser output container.
-   - `ScanResult`: per-file result for directory scans (file_path, diagnostics, analysis_error, exit_code).
+   - `Diagnostic`: code, severity, title, message, file path, JSON path, node/link ID, remediation, and details.
+   - `WorkflowNode` and `WorkflowLink`: normalized graph elements retaining source context.
+   - `ParsedWorkflow`: parser output.
+   - `ScanResult`: per-file scan result, diagnostics, optional analysis error, and per-file exit code.
 
-4. **Diagnostic engine** (`src/nodemedic/engine.py`)
-   - Independent validation rules producing `Diagnostic` objects.
-   - Subgraph recursion guarded by `definition_stack` / `visited_definitions` to prevent infinite loops.
-   - Diagnostic codes NM101–NM404.
+4. **Diagnostic engine** (`src/nodemedic/engine.py`, `src/nodemedic/diagnostics.py`)
+   - Applies independent structural validation rules and emits stable NM-series diagnostics.
+   - Validates node and link IDs, endpoints, slots, node/link references, and subgraph definitions.
+   - Guards recursive subgraph references and tracks graph-scope IDs.
 
-5. **Reporters** (`src/nodemedic/reporters/`)
-   - `terminal.py`: human-readable rendering, plus `render_batch` for directory scans.
-   - `json_report.py`: versioned JSON (`schema_version: "1.0"`), plus `render_batch` for directory scans.
-   - Batch output includes per-file results (`files[]`) and aggregate `summary`.
+5. **Directory scanner** (`src/nodemedic/scanner.py`)
+   - Discovers `.json` files in a directory, optionally recursively.
+   - Isolates each file's input and analysis failures so remaining files are still processed.
+   - Sorts results by path and preserves per-file exit status.
+
+6. **Reporters** (`src/nodemedic/reporters/`)
+   - `terminal.py`: human-readable single-file and batch output.
+   - `json_report.py`: JSON schema version 1.0 and batch output with per-file results and aggregate summary.
 
 ## Data flow
 
@@ -42,61 +46,49 @@ The design is layered, local-first, offline, and read-only.
 workflow.json
     |
     v
-Parser (load_workflow)  --->  ParsedWorkflow
-    |                              |
-    v                              v
-WorkflowInputError (exit 3)   Engine (analyze_workflow)
-                                              |
-                                              v
-                                      tuple[Diagnostic]
-                                              |
-                                              v
-                                      Reporter (terminal or JSON)
-                                              |
-                                              v
-                                      printed or written to --output
+CLI check / scan
+    |
+    v
+Parser (load_workflow) ---- input/read/JSON/safe-depth error ---> exit 3
+    |
+    v
+ParsedWorkflow
+    |
+    v
+Diagnostic engine (analyze_workflow)
+    |
+    v
+Diagnostic objects
+    |
+    v
+Terminal or JSON reporter
+    |
+    v
+stdout or separate --output report
 ```
 
-For `scan`, the parser+engine+reporter pipeline runs once per `.json` file. Each file is analysed independently; one failing file does not stop the others. Results are aggregated into a batch report.
-
-## Design principles
-
-- Local-first and offline. No network access in the analysis path.
-- Read-only: never modify source workflow files.
-- No GPU or running ComfyUI requirement.
-- No automatic installation, repair, or model downloads.
-- Tolerant of schema evolution and unknown fields.
-- Stable, actionable diagnostics.
-- Minimal dependencies (Python standard library only).
+For `scan`, the parser/engine pipeline runs independently for each discovered JSON file. A failed file is represented in the batch result and does not prevent analysis of other files.
 
 ## Exit codes
 
 | Code | Meaning |
-|------|---------|
-| 0 | Analysis completed with no errors; warnings are permitted |
-| 1 | Workflow errors were found |
-| 2 | Invalid CLI arguments or usage |
-| 3 | File access, input reading, or JSON parsing failure |
+|---|---|
+| 0 | Analysis completed without workflow errors; warnings are permitted. |
+| 1 | Analysis completed and one or more workflow errors were found. |
+| 2 | Invalid CLI arguments or command usage. |
+| 3 | Directory/input/read/parse failure, safe-depth failure, or report-write failure. |
 
-For directory scans, exit code 3 takes precedence over exit code 1 if any file has an input error.
+For directory scans, input or safe-depth failures take precedence over workflow errors. A report-write failure also returns 3. Warning-only files do not cause exit code 1.
 
-## Diagnostic codes
+## Diagnostic catalogue
 
-| Code | Meaning |
-|------|---------|
-| NM101 | Missing or invalid workflow node collection or node entry |
-| NM103 | Invalid node slot metadata or output link references |
-| NM201 | Duplicate node ID |
-| NM202 | Missing or invalid node type |
-| NM203 | Missing or invalid node ID |
-| NM301 | Malformed workflow link or invalid link endpoint identifier |
-| NM302 | Link references a missing node |
-| NM303 | Invalid or out-of-range connection slot |
-| NM304 | Duplicate link ID |
-| NM305 | Inconsistent node/link references |
-| NM401 | Missing subgraph definition (root graph) |
-| NM402 | Malformed subgraph definition |
-| NM403 | Nested subgraph references a missing definition |
-| NM404 | Recursive subgraph reference loop |
+See [diagnostics.md](diagnostics.md) for the implemented NM101–NM404 reference. Invalid JSON and file-read failures are input errors (exit 3), not diagnostic codes. NM501 metadata completeness checks are deferred.
 
-NM001 (invalid JSON) is reported as an input error (exit 3), not a diagnostic. NM501 (metadata completeness) is deferred.
+## Design constraints
+
+- Local-first and offline; no network access in the analysis path.
+- Read-only: source workflow files are never modified.
+- No GPU, running ComfyUI instance, or model assets required.
+- No automatic installation, repair, model downloads, or workflow execution.
+- Unknown fields are tolerated to accommodate workflow/schema evolution.
+- Only saved ComfyUI UI workflow JSON is supported; API prompt JSON is not.
