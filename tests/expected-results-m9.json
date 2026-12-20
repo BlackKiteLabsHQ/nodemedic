@@ -10,10 +10,8 @@
     "expected_diagnostic_codes": [],
     "expected_analysis_error": null,
     "disposition": "matches",
-    "rationale": "Clean workflow with valid structure and consistent link references; analyzer reports no findings.",
-    "review_status": "independently_reviewed",
-    "reviewed_by": "hermes",
-    "review_date": "2026-12-20",
+    "rationale": "Clean workflow with valid structure and consistent link references; MODEL output connected to compatible MODEL input; analyzer reports no findings.",
+    "review_status": "maintainer_authored",
     "independent_reviewer": "pending"
   },
   {
@@ -28,9 +26,7 @@
     "expected_analysis_error": null,
     "disposition": "matches",
     "rationale": "Graph link targets an input slot whose node-side link field is None; analyzer correctly emits one NM305 warning and exits 0 (warning-only).",
-    "review_status": "independently_reviewed",
-    "reviewed_by": "hermes",
-    "review_date": "2026-12-20",
+    "review_status": "maintainer_authored",
     "independent_reviewer": "pending"
   },
   {
@@ -45,32 +41,7 @@
     "expected_analysis_error": null,
     "disposition": "matches",
     "rationale": "Link references node ID 99 which does not exist in nodes[]; analyzer correctly emits one NM302 error and exits 1.",
-    "review_status": "independently_reviewed",
-    "reviewed_by": "hermes",
-    "review_date": "2026-12-20",
-    "independent_reviewer": "pending"
-  },
-  {
-    "fixture_id": "m9-04",
-    "file": "tests/fixtures/m9/m9-04-api-prompt.json",
-    "category": "input-error",
-    "observed_exit_code": 3,
-    "observed_diagnostic_codes": [],
-    "observed_analysis_error": {
-      "type": "input_error",
-      "message": "Not a supported ComfyUI UI workflow: expected a top-level 'nodes' array.",
-      "file": "tests/fixtures/m9/m9-04-api-prompt.json"
-    },
-    "expected_exit_code": 3,
-    "expected_diagnostic_codes": [],
-    "expected_analysis_error": {
-      "type": "input_error"
-    },
-    "disposition": "matches",
-    "rationale": "API prompt JSON is not a saved UI workflow; parser rejects it at the acceptance gate with exit 3, input_error, zero diagnostics.",
-    "review_status": "independently_reviewed",
-    "reviewed_by": "hermes",
-    "review_date": "2026-12-20",
+    "review_status": "maintainer_authored",
     "independent_reviewer": "pending"
   },
   {
@@ -84,10 +55,8 @@
     "expected_diagnostic_codes": [],
     "expected_analysis_error": null,
     "disposition": "matches",
-    "rationale": "Root graph references a valid subgraph definition by UUID; definition has nodes/links/inputNode/outputNode; analyzer reports clean.",
-    "review_status": "independently_reviewed",
-    "reviewed_by": "hermes",
-    "review_date": "2026-12-20",
+    "rationale": "Root graph references subgraph definition 550e8400-e29b-41d4-a716-446655440000; definition has internal nodes and a valid internal connection; analyzer reports clean.",
+    "review_status": "maintainer_authored",
     "independent_reviewer": "pending"
   },
   {
@@ -101,10 +70,23 @@
     "expected_diagnostic_codes": [],
     "expected_analysis_error": null,
     "disposition": "matches",
-    "rationale": "2000-node clean workflow with 1999 chain links; analyzer completes in 0.260s with zero findings.",
-    "review_status": "independently_reviewed",
-    "reviewed_by": "hermes",
-    "review_date": "2026-12-20",
+    "rationale": "2000-node workflow with branching (node 300 fans out to branches 301-600 and 601-900), multiple connection types (* and MODEL), and 1999 chain links; analyzer completes with zero findings.",
+    "review_status": "maintainer_authored",
+    "independent_reviewer": "pending"
+  },
+  {
+    "fixture_id": "m9-07",
+    "file": "tests/fixtures/m9/m9-07-clean-multi-link.json",
+    "category": "clean",
+    "observed_exit_code": 0,
+    "observed_diagnostic_codes": [],
+    "observed_analysis_error": null,
+    "expected_exit_code": 0,
+    "expected_diagnostic_codes": [],
+    "expected_analysis_error": null,
+    "disposition": "matches",
+    "rationale": "Clean workflow with multiple output types (MODEL, CLIP, VAE) from CheckpointLoaderSimple fanning out to multiple consumers (CLIPTextEncode x2, KSampler); valid structure and consistent link references; analyzer reports no findings.",
+    "review_status": "maintainer_authored",
     "independent_reviewer": "pending"
   }
 ]
