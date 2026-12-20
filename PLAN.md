@@ -2,7 +2,7 @@
 
 **Repository:** BlackKiteLabsHQ/nodemedic
 **Target release:** v0.1.0
-**Status:** M1-M6 release preparation complete; PR #6 is awaiting merge. The v0.1.0 GitHub Release remains unpublished pending merge and final release-tag verification.
+**Status:** M1-M6 implementation and validation complete; PR #6 merged; tag `v0.1.0` and the published GitHub Release point to the final squash merge commit `b1a036d57fe0aa0774f91a8c84a0d442840521f43196c6687efd3c127bca6980`. M7-M10 are proposed post-release milestones; see [docs/roadmap.md](docs/roadmap.md).
 **Language:** Python 3.10+
 **Primary input:** ComfyUI saved UI workflow JSON
 **Operating model:** Local, offline, read-only static analysis
@@ -453,7 +453,7 @@ Acceptance criteria:
 - GitHub Actions run [#48](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/50594682760) passed all four Ubuntu/Windows × Python 3.10/3.14 jobs on the M6 implementation commit.
 - GitHub Actions run [#49](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/50595930365) passed all four pull-request matrix jobs.
 - The CI checkout is pinned to `github.sha` so queued runs test the immutable commit associated with their event.
-- The remote `v0.1.0` tag was explicitly replaced and verified against M6 implementation commit `8bf8425`. Before publishing, verify or retarget the release tag to the final merged release commit; no GitHub Release has been published.
+- The `v0.1.0` tag was retargeted and verified against the final squash merge commit `b1a036d57fe0aa0774f91a8c84a0d442840521f43196c6687efd3c127bca6980`; the GitHub Release was published and independently verified.
 
 Tasks:
 
@@ -466,7 +466,7 @@ Tasks:
 7. Document diagnostic codes.
 8. Add architecture documentation.
 9. Finalise the licence.
-10. After PR #6 is merged, verify the release commit and ensure the v0.1.0 tag points to that exact commit; publish the GitHub Release only as an explicitly authorized release action.
+10. Verify that the `v0.1.0` tag points to the final merged release commit and publish the GitHub Release only as an explicitly authorized release action. **Complete:** tag and published release verified on 2026-12-20.
 
 Acceptance criteria:
 
@@ -478,7 +478,13 @@ Acceptance criteria:
 
 ---
 
-## 8. Testing strategy
+## 8. Post-release milestones (M7-M10)
+
+The detailed scope, prerequisites, acceptance criteria and go/no-go gates for M7-M10 are maintained in [docs/roadmap.md](docs/roadmap.md). These milestones are planning records, not permission to begin implementation. M7 is limited to correcting and validating project documentation. M8-M10 remain proposed and require their milestone-specific entry gates and explicit scope approval before implementation.
+
+---
+
+## 9. Testing strategy
 
 Use synthetic fixtures and sanitised real-world saved workflow examples.
 
@@ -509,7 +515,7 @@ Tests must verify both the diagnostic code and relevant context, not merely that
 
 ---
 
-## 9. Deferred features
+## 10. Deferred features
 
 These features must not delay v0.1.
 
@@ -528,9 +534,9 @@ Future custom-node and model checks must use reliable metadata or explicit envir
 
 ---
 
-## 10. Definition of done for v0.1
+## 11. Definition of done for v0.1
 
-All implementation and validation criteria below are complete for M6. GitHub Release publication is a separate post-merge action and remains pending.
+All implementation, validation and release-publication criteria below are complete for v0.1.0.
 
 - [x] Installs as a Python package.
 - [x] Accepts saved ComfyUI UI workflow JSON.
@@ -549,7 +555,7 @@ All implementation and validation criteria below are complete for M6. GitHub Rel
 
 ---
 
-## 11. Implementation order and gate
+## 12. Implementation order and gate
 
 Implementation order:
 
@@ -563,6 +569,6 @@ Implementation order:
 8. Cross-platform testing.
 9. Documentation and release.
 
-M1-M6 implementation and validation are complete. PR #6 must be merged before release publication. After merge, verify that the v0.1.0 tag targets the final release commit; publish the GitHub Release only when explicitly authorized.
+M1-M6 implementation, validation, PR #6 merge, `v0.1.0` tag verification and GitHub Release publication are complete. M7-M10 are proposed follow-on milestones documented in [docs/roadmap.md](docs/roadmap.md). M7 is documentation-only; M8-M10 must not begin until their stated prerequisites and approval gates are satisfied.
 
 **Scope protection:** Keep v0.1 focused on static analysis of saved UI workflow JSON. Do not introduce runtime execution, automatic repairs, API prompt support, or environment discovery into the first release.
