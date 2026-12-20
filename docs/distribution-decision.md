@@ -184,7 +184,7 @@ The distribution decision is approved. M8 may be marked complete only after the 
 
 ## Build reproducibility and toolchain policy
 
-- Build frontend, wheel, twine and setuptools versions are exact-pinned in `requirements-build.txt`; the isolated PEP 517 build requirement pins the same setuptools version in `pyproject.toml`.
+- Build frontend, pip, wheel, twine and setuptools versions are exact-pinned in `requirements-build.txt`; the isolated PEP 517 build requirement pins the same setuptools version in `pyproject.toml`.
 - GitHub Actions used by the packaging workflow are pinned to full commit SHAs, with corresponding upstream release tags retained in comments.
 - CI records the source commit, runner, Python, pip and installed build-tool versions in `BUILD-INFO.txt`, retained alongside wheel/sdist artifacts. SHA-256 hashes cover the wheel and sdist and are associated with that source commit and workflow run.
 - This policy provides controlled, auditable build inputs and artifact provenance. It does not claim byte-for-byte reproducibility across different runner images or operating systems; hosted runner images and system libraries can change. Re-run the complete matrix for every source or toolchain change.

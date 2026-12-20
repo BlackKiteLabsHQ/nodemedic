@@ -1,5 +1,6 @@
 # Exact versions used by the packaging-validation workflow.
 # Update only through a reviewed toolchain change and full CI matrix.
+pip==26.3.1
 build==1.2.2
 setuptools==80.9.0
 twine==6.1.0
