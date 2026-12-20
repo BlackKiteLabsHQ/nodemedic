@@ -1,7 +1,7 @@
 # NodeMedic Distribution Decision (M8)
 
 **Milestone:** M8 — Distribution decision and packaging readiness
-**Status:** Approved decision — GitHub-only distribution for v0.1.0
+**Status:** M8 complete — GitHub-only distribution selected and packaging readiness verified
 **Date:** 2026-12-20
 **Package:** nodemedic v0.1.0
 **PR:** #8 — `feature/m8-distribution-decision-and-packaging-readiness`
@@ -176,11 +176,11 @@ Both wheel and sdist installed successfully into isolated `--target` directories
 | GitHub release procedure documents least-privilege access, tag integrity, CI gates, provenance, recovery and correction handling | ✅ (procedure documented; not exercised by this milestone) |
 | If PyPI rejected, reason and GitHub workflow documented | ✅ |
 
-**Remaining gaps (not host limitations — CI has closed those):**
-- macOS not tested (no scope approval to add to matrix)
-- None for the distribution decision; repository-owner approval recorded 2026-12-20.
+**Out-of-scope validation:**
+- macOS is not tested; the approved M8 support matrix is Ubuntu and Windows on Python 3.10 and 3.14. No scope approval was given to add macOS.
+- No remaining M8 acceptance-criteria gaps. The distribution decision was approved by the repository owner on 2026-12-20.
 
-The distribution decision is approved. M8 may be marked complete only after the pinned-toolchain changes, documentation corrections, and final-head Tests and Packaging workflows pass. The current v0.1.0 Release remains source/tag-only.
+The distribution decision is approved. M8 completion criteria are satisfied: the GitHub-only decision is approved, the release procedure and pinned build toolchain are documented, and the final implementation commit passed all four Tests jobs and all four Packaging validation jobs on the Ubuntu/Windows × Python 3.10/3.14 matrix. The current v0.1.0 Release remains source/tag-only.
 
 ## Build reproducibility and toolchain policy
 
@@ -214,7 +214,7 @@ This is the supported release path for the approved GitHub-only strategy. It doc
 4. **Artifact integrity:** Build wheel and sdist using the pinned toolchain and workflow. Retain workflow artifacts, build information, and SHA-256 hashes tied to the exact source commit. Verify any artifact selected for distribution against its recorded hash. Attach binaries only when separately and explicitly authorized for that release.
 5. **Release creation:** Create GitHub Release notes that identify the version, source tag/commit, supported Python/platform matrix, installation route, verification evidence, and known limitations. For the current v0.1.0 release, keep the existing source/tag-only state; do not add binary assets under the M8 distribution-decision approval alone.
 6. **Post-release verification:** Independently inspect the tag target and Release page, confirm the published notes and any specifically authorized assets, compare asset hashes, and test the documented installation route. Record the verification outcome.
-7. **Defective release recovery:** Do not rewrite a published tag or replace an artifact in place. Mark the defective Release clearly as superseded/yanked where the platform supports it, publish a corrected release under a new version/tag after fresh authorization and CI, and link the replacement from the old Release. Preserve the original source commit and incident trail.
+7. **Defective release recovery:** Do not rewrite a published tag or replace an artifact in place. Mark the defective GitHub Release prominently as superseded in its release notes, publish a corrected release under a new version/tag after fresh authorization and CI, and link the replacement from the old Release. Do not delete or move the original tag. Preserve the original source commit and incident trail.
 8. **Access and account recovery:** Keep release capability limited to maintainers who need it; review access when maintainers change. Maintain at least two organization owners for organization/account recovery where the organization supports that arrangement. Store recovery instructions outside the repository and never store credentials or recovery codes in source control. Verify actual ownership and recovery contacts periodically.
 
 ## Publishing controls (for any future publication)
@@ -232,7 +232,7 @@ If PyPI publication is later authorized, the following controls apply:
 
 ## Go/no-go gate
 
-The repository owner has approved GitHub-only distribution for v0.1.0. Packaging readiness and current-head CI verification remain separate technical gates. The existing v0.1.0 GitHub Release is a source/tag release with no attached wheel or sdist assets. Attaching binary assets or publishing to PyPI are separate actions requiring explicit authorization.
+The repository owner has approved GitHub-only distribution for v0.1.0. M8 packaging readiness and CI gates are complete. The existing v0.1.0 GitHub Release remains a source/tag release with no attached wheel or sdist assets. Attaching binary assets or publishing to PyPI are separate actions requiring explicit authorization.
 
 ## Open questions
 

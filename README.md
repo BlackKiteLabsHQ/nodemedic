@@ -2,7 +2,7 @@
 
 A local-first, read-only diagnostic tool for saved ComfyUI UI workflow JSON files.
 
-> **Project status:** v0.1.0 released. M1-M7 are complete. M8 distribution strategy is approved (GitHub-only; PyPI deferred) and its final CI close-out is tracked in [PR #8](https://github.com/BlackKiteLabsHQ/nodemedic/pull/8). M9-M10 remain proposed; see [docs/roadmap.md](docs/roadmap.md) for scope, prerequisites and completion gates.
+> **Project status:** v0.1.0 released. M1-M7 are complete. M8 is complete (GitHub-only distribution; PyPI deferred; packaging and CI gates passed) with its implementation recorded in [PR #8](https://github.com/BlackKiteLabsHQ/nodemedic/pull/8). M9-M10 remain proposed; see [docs/roadmap.md](docs/roadmap.md) for scope, prerequisites and completion gates.
 
 NodeMedic statically inspects workflow files without launching ComfyUI, loading models, importing custom-node code, or requiring a GPU. It identifies detectable graph-structure problems and produces actionable diagnostics before a workflow is used or shared.
 

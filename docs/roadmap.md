@@ -2,7 +2,7 @@
 
 **Current release:** v0.1.0
 **Baseline:** M1-M6 complete; PR #6 merged; the `v0.1.0` tag and published GitHub Release resolve to squash merge commit `b1a036d57fe0aa0774f91a8c84a0d442840521f43196c6687efd3c127bca6980`.
-**Status:** M7 complete. M8 implementation and distribution decision are approved; final current-head CI verification is the close-out gate on PR #8. M9 and M10 remain proposed. Recording proposed milestones does not authorise implementation, publication, or release actions.
+**Status:** M7 and M8 complete. M8 selected GitHub-only distribution, deferred PyPI, and passed packaging readiness and cross-platform CI verification. M9 and M10 remain proposed. Recording proposed milestones does not authorise implementation, publication, or release actions.
 
 This roadmap separates documentation close-out, distribution decisions, evidence-based validation, and future product planning. Keep the v0.1.0 implementation scope stable. Requirements in this roadmap are gates, not implied approval to perform the gated work.
 
@@ -11,7 +11,7 @@ This roadmap separates documentation close-out, distribution decisions, evidence
 | Milestone | Name | Intent | Entry status |
 |---|---|---|---|
 | M7 | Post-release documentation and planning | Correct stale pre-release statements and establish an accurate project record | Approved documentation work on `feature/m7-post-release-roadmap` |
-| M8 | Distribution decision and packaging readiness | Select and validate the GitHub-only distribution route | Approved; GitHub-only selected, PyPI deferred; final CI verification pending on PR #8 |
+| M8 | Distribution decision and packaging readiness | Select and validate the GitHub-only distribution route | Complete; GitHub-only approved, PyPI deferred; packaging and CI gates passed on PR #8 |
 | M9 | Representative workflow validation | Evaluate the released analyzer against suitably sanitised real-world workflows | Proposed; requires fixture governance and explicit scope approval |
 | M10 | v0.2 planning | Convert evidence from M8/M9 into a bounded, testable next-release plan | Proposed; requires M8/M9 findings and explicit planning approval |
 
@@ -246,4 +246,4 @@ These controls apply to M7-M10 and any follow-on work:
 
 ## Current execution boundary
 
-M7 is complete. M8 implementation is in PR #8; its completion is conditional on the final PR-head Tests and Packaging workflows passing and the final audit. M8 completion does not merge PR #8, attach binary assets to v0.1.0, publish to PyPI, or authorize M9/M10. M9 and M10 remain proposed and require their own explicit scope approval.
+M7 and M8 are complete. M8 implementation and verification are recorded in PR #8. PR #8 remains open and unmerged for the repository's normal merge decision; M8 completion does not merge the PR, attach binary assets to v0.1.0, publish to PyPI, or authorize M9/M10. M9 and M10 remain proposed and require their own explicit scope approval.
