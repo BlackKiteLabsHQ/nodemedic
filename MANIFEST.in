@@ -7,9 +7,10 @@ prune src/nodemedic.egg-info
 prune .git
 prune .github
 prune .hermes
-prune __pycache__
-prune *.pyc
 prune tests
+
+global-exclude *.py[cod]
+global-exclude __pycache__/
 
 exclude src/nodemedic.egg-info/*
 

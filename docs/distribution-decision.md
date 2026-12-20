@@ -71,10 +71,12 @@ Built from clean checkout at PR head commit `8273242` (M8 branch, M7 `6822bd7` m
 Toolchain: Python 3.14.6, pip 26.3.1, build 1.6.1.
 Build command: `python3 -m build --no-isolation --outdir dist .`
 
+**Build provenance:** Artifacts were built from commit `8273242`. The final PR head `b02e921` is documentation-only (updates to `docs/distribution-decision.md`) and does not change package inputs (source, pyproject.toml, MANIFEST.in) between `8273242` and `b02e921`. The SHA-256 hashes above correspond to the artifacts built from `8273242`. CI (`.github/workflows/packaging.yml`) rebuilds from the final PR head on every run and retains the resulting artifacts and hashes.
+
 | Artifact | SHA-256 |
 |---|---|
-| `dist/nodemedic-0.1.0-py3-none-any.whl` | `40e4fd4dfc8a58e355cbb3ea6396b7df8c07c6ddab8751856b1098f293cecc60` |
-| `dist/nodemedic-0.1.0.tar.gz` | `68f909dc651b89584618c78331e1598c91aad4329f64e192f0e2db523ca986bc` |
+| `dist/nodemedic-0.1.0-py3-none-any.whl` | `7dfb539aef30a84933f51318a5d89bba32d42264afd43b29fb8d199b734d152c` |
+| `dist/nodemedic-0.1.0.tar.gz` | `b2f67dbbb92d4fb4b868be308b422eea7e283d1539dfdc112c4a66d572aad70b` |
 
 ### Metadata consistency
 
