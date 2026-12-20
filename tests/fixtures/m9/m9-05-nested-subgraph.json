@@ -1,6 +1,6 @@
 {
   "last_node_id": 2,
-  "last_link_id": 1,
+  "last_link_id": 0,
   "nodes": [
     {
       "id": 1,
@@ -68,8 +68,83 @@
     "subgraphs": [
       {
         "id": "550e8400-e29b-41d4-a716-446655440000",
-        "nodes": [],
-        "links": [],
+        "nodes": [
+          {
+            "id": 3,
+            "type": "CheckpointLoaderSimple",
+            "pos": [50, 50],
+            "size": [270, 98],
+            "flags": {},
+            "order": 0,
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "ckpt_name",
+                "type": "COMBO",
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "name": "MODEL",
+                "type": "MODEL",
+                "links": [1]
+              },
+              {
+                "name": "CLIP",
+                "type": "CLIP",
+                "links": []
+              },
+              {
+                "name": "VAE",
+                "type": "VAE",
+                "links": []
+              }
+            ],
+            "properties": {},
+            "widgets_values": ["DreamShaper_8_pruned.safetensors"],
+            "widgets_values_named": {"ckpt_name": "DreamShaper_8_pruned.safetensors"}
+          },
+          {
+            "id": 4,
+            "type": "EmptyLatentImage",
+            "pos": [350, 50],
+            "size": [270, 106],
+            "flags": {},
+            "order": 1,
+            "mode": 0,
+            "inputs": [
+              {
+                "name": "width",
+                "type": "INT",
+                "link": 1
+              },
+              {
+                "name": "height",
+                "type": "INT",
+                "link": null
+              },
+              {
+                "name": "batch_size",
+                "type": "INT",
+                "link": null
+              }
+            ],
+            "outputs": [
+              {
+                "name": "LATENT",
+                "type": "LATENT",
+                "links": []
+              }
+            ],
+            "properties": {},
+            "widgets_values": [512, 512, 1],
+            "widgets_values_named": {"width": 512, "height": 512, "batch_size": 1}
+          }
+        ],
+        "links": [
+          [1, 3, 0, 4, 0, "MODEL"]
+        ],
         "inputNode": {},
         "outputNode": {}
       }

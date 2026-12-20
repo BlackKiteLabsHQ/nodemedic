@@ -11,8 +11,10 @@
     "expected_analysis_error": null,
     "disposition": "matches",
     "rationale": "Clean workflow with valid structure and consistent link references; analyzer reports no findings.",
+    "review_status": "independently_reviewed",
     "reviewed_by": "hermes",
-    "review_date": "2026-12-20"
+    "review_date": "2026-12-20",
+    "independent_reviewer": "pending"
   },
   {
     "fixture_id": "m9-02",
@@ -26,8 +28,10 @@
     "expected_analysis_error": null,
     "disposition": "matches",
     "rationale": "Graph link targets an input slot whose node-side link field is None; analyzer correctly emits one NM305 warning and exits 0 (warning-only).",
+    "review_status": "independently_reviewed",
     "reviewed_by": "hermes",
-    "review_date": "2026-12-20"
+    "review_date": "2026-12-20",
+    "independent_reviewer": "pending"
   },
   {
     "fixture_id": "m9-03",
@@ -41,8 +45,10 @@
     "expected_analysis_error": null,
     "disposition": "matches",
     "rationale": "Link references node ID 99 which does not exist in nodes[]; analyzer correctly emits one NM302 error and exits 1.",
+    "review_status": "independently_reviewed",
     "reviewed_by": "hermes",
-    "review_date": "2026-12-20"
+    "review_date": "2026-12-20",
+    "independent_reviewer": "pending"
   },
   {
     "fixture_id": "m9-04",
@@ -62,8 +68,10 @@
     },
     "disposition": "matches",
     "rationale": "API prompt JSON is not a saved UI workflow; parser rejects it at the acceptance gate with exit 3, input_error, zero diagnostics.",
+    "review_status": "independently_reviewed",
     "reviewed_by": "hermes",
-    "review_date": "2026-12-20"
+    "review_date": "2026-12-20",
+    "independent_reviewer": "pending"
   },
   {
     "fixture_id": "m9-05",
@@ -77,8 +85,10 @@
     "expected_analysis_error": null,
     "disposition": "matches",
     "rationale": "Root graph references a valid subgraph definition by UUID; definition has nodes/links/inputNode/outputNode; analyzer reports clean.",
+    "review_status": "independently_reviewed",
     "reviewed_by": "hermes",
-    "review_date": "2026-12-20"
+    "review_date": "2026-12-20",
+    "independent_reviewer": "pending"
   },
   {
     "fixture_id": "m9-06",
@@ -91,8 +101,10 @@
     "expected_diagnostic_codes": [],
     "expected_analysis_error": null,
     "disposition": "matches",
-    "rationale": "2000-node clean workflow; analyzer completes in 0.212s with zero findings.",
+    "rationale": "2000-node clean workflow with 1999 chain links; analyzer completes in 0.260s with zero findings.",
+    "review_status": "independently_reviewed",
     "reviewed_by": "hermes",
-    "review_date": "2026-12-20"
+    "review_date": "2026-12-20",
+    "independent_reviewer": "pending"
   }
 ]

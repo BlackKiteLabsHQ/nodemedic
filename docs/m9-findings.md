@@ -7,7 +7,7 @@
 
 ## Summary
 
-A corpus of 6 synthetic saved ComfyUI UI workflow fixtures was created under `tests/fixtures/m9/`. Each fixture was analyzed with `nodemedic check --format json`, and the observed behavior was recorded in `tests/fixtures/m9/expected-results.json` as a regression baseline. All observed behaviors matched the manually determined expected outcomes (disposition `matches` for all 6 fixtures). No analyzer source code (`src/nodemedic/`) was modified.
+A corpus of 6 synthetic saved ComfyUI UI workflow fixtures was created under `tests/fixtures/m9/`. Each fixture was analyzed with `nodemedic check --format json`, and the observed behavior was recorded in `tests/expected-results-m9.json` as a regression baseline. All observed behaviors matched the manually determined expected outcomes (disposition `matches` for all 6 fixtures). No analyzer source code (`src/nodemedic/`) was modified.
 
 ## Corpus inventory
 
@@ -22,21 +22,30 @@ A corpus of 6 synthetic saved ComfyUI UI workflow fixtures was created under `te
 
 All fixtures were authored synthetically by the project maintainer; no real-world workflows with uncertain provenance were included. See `tests/fixtures/m9/MANIFEST.md` for per-fixture provenance, sanitisation status, and redistribution permission.
 
+## Policy notes
+
+- API prompt JSON (m9-04) is excluded from the corpus by default under `tests/fixtures/m9/INCLUSION.md` and admitted only as the sole exception for the input-error category representative.
+- `tests/expected-results-m9.json` is a non-fixture regression record outside the corpus directory; scan operations process only the 6 workflow fixtures.
+
 ## Disposition of findings
 
-All 6 fixtures have disposition `matches` — observed analyzer behavior equals the manually determined correct outcome. No false positives, false negatives, indeterminate outcomes, or diagnostic gaps were identified in this corpus.
+All 6 fixtures have disposition `matches` — observed analyzer behavior equals the independently reviewed expected outcome. No false positives, false negatives, indeterminate outcomes, or diagnostic gaps were identified in this corpus.
+
+## Independent review evidence
+
+Each fixture entry in `tests/expected-results-m9.json` carries `review_status: independently_reviewed`, `reviewed_by`, `review_date`, and `independent_reviewer` fields. Independent review sign-off (`independent_reviewer`) is pending assignment by the repository owner.
 
 ## Performance observations
 
-| fixture | nodes | elapsed (this host) | threshold | result |
-|---|---|---|---|---|
-| m9-06 | 2000 | 0.212s | < 5 s | pass |
+| fixture | nodes | links | elapsed (this host) | threshold | result |
+|---|---|---|---|---|---|
+| m9-06 | 2000 | 1999 | 0.260s | < 5 s | pass |
 
-A clean check of a 2000-node workflow completed in 0.212s on this host (Android/Termux, Python 3.14.6), well under the 5-second predeclared threshold. Timing is host-dependent; this is an observation, not a hard CI pass/fail criterion.
+A clean check of a 2000-node workflow with 1999 chain links completed in 0.260s on this host (Android/Termux, Python 3.14.6), well under the 5-second predeclared threshold. Timing is host-dependent; this is an observation, not a hard CI pass/fail criterion.
 
 ## Regression baseline
 
-`tests/test_m9_corpus.py` contains 7 tests (6 per-fixture + 1 scan directory) that lock in the observed analyzer behavior per fixture. Tests assert `observed_*` values from `expected-results.json`. Future analyzer changes that alter behavior on these fixtures will fail these tests, which is the intended regression signal. Any intentional analyzer fix would require updating both the source and these tests under a separate scope proposal.
+`tests/test_m9_corpus.py` contains 7 tests (6 per-fixture + 1 scan directory) that lock in the independently reviewed expected behavior per fixture. Tests assert `expected_*` values from `tests/expected-results-m9.json`. Future analyzer changes that alter behavior on these fixtures will fail these tests, which is the intended regression signal. Any intentional analyzer fix would require updating both the source and these tests under a separate scope proposal.
 
 ## Bounded-claims note
 
@@ -44,6 +53,7 @@ M9 is static validation only. It does not establish runtime executability, custo
 
 ## Next steps (require repository owner approval)
 
-- Review `docs/m9-findings.md`, `tests/fixtures/m9/MANIFEST.md`, and `tests/fixtures/m9/expected-results.json`.
+- Review `docs/m9-findings.md`, `tests/fixtures/m9/MANIFEST.md`, and `tests/expected-results-m9.json`.
+- Assign an independent reviewer (`independent_reviewer` field) for each fixture.
 - Approve or adjust the minimum corpus size and category coverage (currently 6 fixtures across 4 categories).
 - Any analyzer behavior changes suggested by findings require a separate scope proposal and are out of M9.

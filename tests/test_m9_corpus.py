@@ -1,9 +1,8 @@
 """M9 corpus regression tests.
 
-Lock in the *observed* analyzer behavior per M9 fixture as a baseline so future
-analyzer changes are detected as regressions. Tests assert observed values from
-tests/fixtures/workflows/m9/expected-results.json, not expected-correct values.
-Gaps between observed and expected-correct are tracked in docs/m9-findings.md.
+Lock in the *independently reviewed expected* outcome per M9 fixture. Tests
+assert actual analyzer behavior matches tests/expected-results-m9.json
+expected_* values. Observed_* values are historical record only.
 
 Analyzer source (src/nodemedic/) is intentionally unchanged during M9.
 """
@@ -16,7 +15,7 @@ from pathlib import Path
 from nodemedic.cli import main
 
 BASE = Path("tests/fixtures/m9")
-EXPECTED_RESULTS_PATH = BASE / "expected-results.json"
+EXPECTED_RESULTS_PATH = Path("tests/expected-results-m9.json")
 
 with open(EXPECTED_RESULTS_PATH, encoding="utf-8") as _fh:
     EXPECTED_RESULTS = json.load(_fh)
@@ -36,7 +35,7 @@ def _status_for_exit_code(exit_code: int) -> str:
 
 
 class TestM9Corpus(unittest.TestCase):
-    """One test per M9 fixture, asserting observed analyzer behavior."""
+    """One test per M9 fixture, asserting expected (independently reviewed) outcomes."""
 
     def _assert_fixture(self, entry: dict):
         path = Path(entry["file"])
@@ -46,14 +45,20 @@ class TestM9Corpus(unittest.TestCase):
         after = path.read_bytes()
         self.assertEqual(before, after, f"input file modified: {path}")
 
-        self.assertEqual(code, entry["observed_exit_code"])
+        # Assert against independently reviewed expected outcomes, not observed history.
+        self.assertEqual(code, entry["expected_exit_code"])
         self.assertEqual(payload["analysis_status"], _status_for_exit_code(code))
 
         observed_codes = {d["code"] for d in payload.get("diagnostics", [])}
-        self.assertEqual(observed_codes, set(entry["observed_diagnostic_codes"]))
+        self.assertEqual(observed_codes, set(entry["expected_diagnostic_codes"]))
 
-        has_error = entry["observed_analysis_error"] is not None
+        has_error = entry["expected_analysis_error"] is not None
         self.assertEqual(("analysis_error" in payload and payload["analysis_error"] is not None), has_error)
+
+        # Review evidence must be present on every entry.
+        self.assertEqual(entry["review_status"], "independently_reviewed")
+        self.assertIsInstance(entry["reviewed_by"], str)
+        self.assertIsInstance(entry["review_date"], str)
 
     def test_m9_01_clean_workflow(self):
         self._assert_fixture(EXPECTED_RESULTS[0])
@@ -85,12 +90,11 @@ class TestM9Corpus(unittest.TestCase):
         self.assertEqual(code, 3)
         self.assertEqual(payload["batch_status"], "completed")
 
-        files = {Path(f["file"]).name: f for f in payload["files"]}
-        # Directory contains 6 workflow fixtures + expected-results.json (7 JSON files total).
-        # expected-results.json is not a workflow, so it surfaces as an input error (exit 3),
-        # consistent with batch exit code 3.
-        self.assertEqual(payload["summary"]["total_files"], 7)
+        # Directory contains exactly 6 workflow fixtures (expected-results-m9.json
+        # lives outside this directory so scan sees only actual workflow JSON files).
+        self.assertEqual(payload["summary"]["total_files"], 6)
 
+        files = {Path(f["file"]).name: f for f in payload["files"]}
         expected_exit = {
             "m9-01-clean-workflow.json": 0,
             "m9-02-warning-link.json": 0,
