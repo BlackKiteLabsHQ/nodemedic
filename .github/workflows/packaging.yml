@@ -36,7 +36,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ python-version }}
+          python-version: ${{ matrix.python-version }}
 
       - name: Install build tooling
         run: python -m pip install build wheel twine setuptools
@@ -50,7 +50,7 @@ jobs:
           python scripts/record_hashes.py | tee dist/SHA256SUMS.txt
 
       - name: Validate metadata with twine check
-        run: python -m twine check dist/*
+        run: python -m twine check dist/*.whl dist/*.tar.gz
 
       - name: Inspect artifact contents
         shell: bash

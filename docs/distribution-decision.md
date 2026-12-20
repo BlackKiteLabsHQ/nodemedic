@@ -75,8 +75,8 @@ Build command: `python3 -m build --no-isolation --outdir dist .`
 
 | Artifact | SHA-256 |
 |---|---|
-| `dist/nodemedic-0.1.0-py3-none-any.whl` | `7dfb539aef30a84933f51318a5d89bba32d42264afd43b29fb8d199b734d152c` |
-| `dist/nodemedic-0.1.0.tar.gz` | `b2f67dbbb92d4fb4b868be308b422eea7e283d1539dfdc112c4a66d572aad70b` |
+| `dist/nodemedic-0.1.0-py3-none-any.whl` | `4a8d225b74ddc95da95c20e73e85c10c77ae3d07cd9f3d40f04d41538c905f35` |
+| `dist/nodemedic-0.1.0.tar.gz` | `45705aa80ccd5976ad44cdaeb16ed724cfc082ab6af4f6ea93e4545549ca66cb` |
 
 ### Metadata consistency
 
