@@ -480,13 +480,20 @@ Acceptance criteria:
 
 ## 8. Post-release milestones (M7-M10)
 
-The detailed scope, prerequisites, acceptance criteria and go/no-go gates for M7-M10 are maintained in [docs/roadmap.md](docs/roadmap.md). These milestones are planning records, not permission to begin implementation. M7 is limited to correcting and validating project documentation. M8-M10 remain proposed and require their milestone-specific entry gates and explicit scope approval before implementation.
+The detailed scope, prerequisites, acceptance criteria and go/no-go gates for M7-M10 are maintained in [docs/roadmap.md](docs/roadmap.md). These milestones are planning records, not permission to begin implementation.
+
+- **M7 — Documentation close-out:** docs-only; validate internal Markdown links/anchors, Markdown style, release/version consistency and the documentation-only diff. Record the exact checks run and outcomes. No application code, tests, tag or release artifact changes are in scope.
+- **M8 — Distribution decision and packaging readiness:** proposed; compare GitHub-only and PyPI distribution, inspect clean wheel/sdist builds and contents, validate metadata rendering, test isolated installs, record artifact hashes, and define least-privilege publishing, provenance, ownership and recovery controls. No public upload without separate explicit authorisation.
+- **M9 — Representative workflow validation:** proposed; build a lawful, sanitised, version-noted fixture corpus with provenance/permission manifest, reviewed expected results, false-positive/negative classification, regression coverage and representative large-workflow performance observations.
+- **M10 — v0.2 planning:** proposed; rank candidate features using documented criteria, map dependencies, define data provenance/freshness/confidence semantics, specify compatibility/report-schema policy, and complete security/privacy/performance assessment before a bounded go/no-go decision.
+
+M8 and M9 may proceed as independent approved workstreams after M7. M10 depends on reviewed findings from both. None of these milestones authorises implementation, publication, issue/milestone creation or release scheduling by its mere presence in this plan.
 
 ---
 
 ## 9. Testing strategy
 
-Use synthetic fixtures and sanitised real-world saved workflow examples.
+Use synthetic fixtures and, only after M9 governance is approved, sanitised real-world saved workflow examples. Synthetic fixtures remain the primary deterministic basis for rule-level tests; real-world corpus tests supplement them and must not silently redefine expected behavior.
 
 Required test categories:
 
@@ -510,8 +517,13 @@ Required test categories:
 - Multiple workflow files.
 - Unreadable files.
 - Terminal and JSON output.
+- Regression cases for every new or changed diagnostic.
+- Cross-platform behavior on the supported Python/OS matrix.
+- Representative performance cases when parser, traversal or reporting behavior changes.
 
-Tests must verify both the diagnostic code and relevant context, not merely that an error was detected.
+For any M9 corpus fixture, retain a manifest entry recording source/provenance, redistribution permission or licence, original format/version where known, sanitisation status, expected-result review and associated regression test. Inspect for personal paths, usernames, tokens, private URLs, credentials and proprietary content before admission. Do not commit a fixture whose provenance, rights or sanitisation cannot be established.
+
+Tests must verify diagnostic code, severity and relevant context, not merely that an error was detected. For externally consumed JSON reports, test schema version, required fields, failure representation and compatibility. Record false positives, false negatives and indeterminate corpus outcomes with rationale; do not overstate what static analysis proves.
 
 ---
 
@@ -572,3 +584,21 @@ Implementation order:
 M1-M6 implementation, validation, PR #6 merge, `v0.1.0` tag verification and GitHub Release publication are complete. M7-M10 are proposed follow-on milestones documented in [docs/roadmap.md](docs/roadmap.md). M7 is documentation-only; M8-M10 must not begin until their stated prerequisites and approval gates are satisfied.
 
 **Scope protection:** Keep v0.1 focused on static analysis of saved UI workflow JSON. Do not introduce runtime execution, automatic repairs, API prompt support, or environment discovery into the first release.
+
+---
+
+## 13. Post-release engineering governance
+
+The following controls apply to M7-M10 and subsequent work. The detailed milestone-specific requirements are maintained in [docs/roadmap.md](docs/roadmap.md).
+
+- **Version and compatibility policy:** document supported Python versions, operating systems, workflow-format assumptions, diagnostic-code stability, JSON report schema compatibility and deprecation policy. Update the policy when support or externally visible behavior changes.
+- **Regression requirements:** every new diagnostic or changed behavior requires focused positive and negative tests. Preserve CLI exit-code and report contracts unless a versioned change is explicitly approved.
+- **Security and privacy gate:** new filesystem discovery, environment inventory, network access, remote metadata, telemetry, workflow uploads or third-party integrations require documented security/privacy review before implementation.
+- **Data-source quality:** external/local metadata sources require documented provenance, licensing constraints, freshness/update cadence, offline/cache behavior and explicit unknown/stale-data handling.
+- **Confidence semantics:** distinguish workflow references detected, identifiers inferred, local presence explicitly verified and compatibility verified. A name or metadata match alone is not proof of availability or compatibility.
+- **Performance controls:** evaluate parsing, traversal and reporting changes against representative large workflows; record baseline and observed file size, graph size, elapsed time and memory where measurable.
+- **Release/change history:** record user-visible behavior changes, compatibility changes, known limitations and release-specific verification.
+- **Artifact integrity:** for each release candidate, record source commit, build toolchain, artifact names and hashes, validation results and intended publication destination. Publish only the exact validated artifacts after explicit approval.
+- **Scope and evidence discipline:** milestone acceptance does not approve later work. Separate verified behavior from assumptions, inferred metadata and untested claims; checks not run must be recorded as not run, not passed.
+
+Global non-negotiables remain local-first, offline and read-only by default; no workflow execution or custom-node code execution; no automatic node installation, model download or workflow repair; no telemetry or remote workflow upload without separate review and approval.
