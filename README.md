@@ -2,7 +2,7 @@
 
 A local-first, read-only diagnostic tool for saved ComfyUI UI workflow JSON files.
 
-> **Project status:** v0.1.0 released. M1-M9 are complete. M8 records the approved GitHub-only distribution decision (PyPI deferred); M9's synthetic regression corpus and supplementary external validation are complete through [PR #9](https://github.com/BlackKiteLabsHQ/nodemedic/pull/9). M10 (v0.2 planning) is proposed and has not started implementation. See [docs/roadmap.md](docs/roadmap.md) and [docs/m10-plan.md](docs/m10-plan.md).
+> **Project status:** v0.1.0 released. M1-M9 are complete. M8 records the approved GitHub-only distribution decision (PyPI deferred); M9's synthetic regression corpus and supplementary external validation are complete through [PR #9](https://github.com/BlackKiteLabsHQ/nodemedic/pull/9). M10's v0.2 scope is approved: corrective fixes, improved ComfyUI workflow compatibility, conditional API prompt JSON support, and standalone offline Windows/Linux binaries. Implementation has not started. See [docs/roadmap.md](docs/roadmap.md) and [docs/m10-plan.md](docs/m10-plan.md).
 
 NodeMedic statically inspects workflow files without launching ComfyUI, loading models, importing custom-node code, or requiring a GPU. It identifies detectable graph-structure problems and produces actionable diagnostics before a workflow is used or shared.
 
@@ -18,7 +18,7 @@ NodeMedic statically inspects workflow files without launching ComfyUI, loading 
 - Run locally without network access or third-party runtime dependencies.
 - Leave inspected workflow files unchanged; report output paths that alias the input are rejected.
 
-API prompt JSON is a different format and is not supported.
+API prompt JSON is a different format and is not supported. This is the v0.1.0 capability boundary; M10 will assess API prompt JSON separately and include it in v0.2 only if it can be supported reliably under a distinct format contract.
 
 ## Requirements
 
@@ -82,6 +82,19 @@ Each file is analysed independently and results are sorted by path. A malformed,
 ## JSON report contract
 
 JSON reports use schema version 1.0. The top-level fields are schema_version, analysis_status, workflow_status, analysis_error, diagnostics, and summary. analysis_status is completed or failed; workflow_status is clean, issues_found, or not_analyzed. Warning-only findings are still reported as issues_found, but they do not change the process exit code from 0. Input failures populate analysis_error with type, message, and file, leave diagnostics empty, and preserve process exit code 3. Workflow findings are reported separately and retain exit codes 0 (no errors) or 1 (one or more errors).
+
+## Planned v0.2 direction
+
+The approved M10 scope is a corrective, ComfyUI compatibility and offline-distribution release:
+
+- Resolve accepted v0.1 findings with regression tests.
+- Improve compatibility with saved ComfyUI UI workflow JSON variations.
+- Evaluate API prompt JSON as a separate format; support is conditional on technical feasibility and reliable tests.
+- Provide standalone Windows and Linux binaries with the Python runtime and minimum NodeMedic runtime dependencies, so supported clean systems do not need Python or internet access to run analysis.
+- Preserve the existing JSON report and diagnostic contracts wherever practical.
+- Keep analysis local, offline and read-only. Do not bundle ComfyUI, models or custom nodes.
+
+The binaries' third-party components will require redistribution/licence review, notices, an SBOM, checksums and build provenance. GitHub Releases remain the approved distribution channel; v0.2 publication and asset upload require separate approval. See [the M10 implementation specification](docs/m10-plan.md).
 
 ## Development
 
