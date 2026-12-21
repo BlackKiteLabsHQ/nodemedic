@@ -11,7 +11,9 @@ remain outside the repository.
 import contextlib
 import io
 import json
+import re
 import unittest
+from datetime import datetime
 from pathlib import Path
 
 from nodemedic.cli import main
@@ -89,11 +91,10 @@ def _validate_baseline_schema(entry: dict):
     assert expected_error is None or isinstance(expected_error, dict), (
         "expected_analysis_error must be an object or None"
     )
-    if expected_error is not None:
-        for field in ("type", "message", "file"):
-            assert isinstance(expected_error.get(field), str), (
-                f"expected_analysis_error.{field} must be a string"
-            )
+    assert expected_error is None, (
+        "M9 corpus fixtures must be analyzable saved UI workflows; "
+        "analysis-error fixtures belong in a separate negative-input test"
+    )
 
     assert entry["review_status"] == "maintainer_authored"
     assert entry.get("independent_reviewer") == "pending"
@@ -102,52 +103,108 @@ def _validate_baseline_schema(entry: dict):
 
 
 def _validate_external_validation_schema(evidence: dict):
-    """Validate the external Comfyroll validation evidence metadata."""
+    """Validate external Comfyroll evidence metadata and aggregate consistency."""
     required_strings = (
         "source_repository", "source_branch", "source_commit_sha",
-        "retrieval_utc", "evidence_role",
+        "retrieval_timestamp", "evidence_role",
     )
     for field in required_strings:
         assert field in evidence, f"external validation missing required field: {field}"
-        assert isinstance(evidence[field], str), (
-            f"external validation field {field} must be str"
+        assert isinstance(evidence[field], str) and evidence[field].strip(), (
+            f"external validation field {field} must be a non-empty string"
         )
 
-    # Environment is a structured dict with version metadata.
-    assert "environment" in evidence, "external validation missing 'environment'"
-    assert isinstance(evidence["environment"], dict), "external validation 'environment' must be dict"
+    assert re.fullmatch(r"[0-9a-f]{40}", evidence["source_commit_sha"]), (
+        "source_commit_sha must be a 40-character lowercase hexadecimal SHA"
+    )
+    try:
+        timestamp = datetime.fromisoformat(evidence["retrieval_timestamp"])
+    except ValueError as exc:
+        raise AssertionError("retrieval_timestamp must be an ISO 8601 timestamp") from exc
+    assert timestamp.tzinfo is not None and timestamp.utcoffset() is not None, (
+        "retrieval_timestamp must include an explicit UTC offset"
+    )
 
-    int_fields = ("total_workflows", "successfully_analysed",
-                 "clean_workflows", "workflows_with_diagnostics",
-                 "parser_failures_or_crashes")
+    for field in ("contents_embedded", "redistributed"):
+        assert field in evidence, f"external validation missing required Boolean: {field}"
+        assert isinstance(evidence[field], bool), f"{field} must be Boolean"
+        assert evidence[field] is False, f"{field} must remain false for external workflows"
+
+    environment = evidence.get("environment")
+    assert isinstance(environment, dict), "external validation 'environment' must be an object"
+    for field in ("nodemedic_version", "python_version", "operating_system"):
+        value = environment.get(field)
+        assert isinstance(value, str) and value.strip(), (
+            f"environment.{field} must be a non-empty string"
+        )
+
+    int_fields = (
+        "total_workflows", "successfully_analysed", "clean_workflows",
+        "workflows_with_diagnostics", "parser_failures_or_crashes",
+    )
     for field in int_fields:
         value = evidence.get(field)
-        assert isinstance(value, int) and not isinstance(value, bool), (
-            f"external validation field {field} must be int"
+        assert isinstance(value, int) and not isinstance(value, bool) and value >= 0, (
+            f"external validation field {field} must be a non-negative integer"
         )
 
-    assert evidence["total_workflows"] == 6
-    assert evidence["successfully_analysed"] == 6
-    assert evidence["parser_failures_or_crashes"] == 0
-    assert evidence["clean_workflows"] == 4
-    assert evidence["workflows_with_diagnostics"] == 2
+    assert evidence["total_workflows"] == (
+        evidence["successfully_analysed"] + evidence["parser_failures_or_crashes"]
+    ), "total_workflows must reconcile with analysed workflows and parser failures"
 
     workflows = evidence.get("workflows")
-    assert isinstance(workflows, list) and len(workflows) == 6, (
-        "external validation must list 6 workflow entries"
+    assert isinstance(workflows, list) and len(workflows) == evidence["successfully_analysed"], (
+        "workflow entries must reconcile with successfully_analysed"
     )
+    filenames = []
+    clean_count = 0
+    diagnostic_workflow_count = 0
     for index, wf in enumerate(workflows):
         assert isinstance(wf, dict), f"workflows[{index}] must be an object"
-        for field in ("filename", "nodes", "links", "exit_code",
-                     "analysis_status", "diagnostic_count", "duration_seconds"):
+        required = (
+            "filename", "nodes", "links", "exit_code",
+            "analysis_status", "diagnostic_count", "duration_seconds",
+        )
+        for field in required:
             assert field in wf, f"workflows[{index}] missing field: {field}"
-        assert isinstance(wf["filename"], str)
-        assert isinstance(wf["nodes"], int)
-        assert isinstance(wf["links"], int)
-        assert isinstance(wf["exit_code"], int)
-        assert isinstance(wf["analysis_status"], str)
-        assert isinstance(wf["diagnostic_count"], int)
-        assert isinstance(wf["duration_seconds"], (int, float))
+
+        filename = wf["filename"]
+        assert isinstance(filename, str) and filename.strip(), (
+            f"workflows[{index}].filename must be a non-empty string"
+        )
+        filenames.append(filename)
+
+        for field in ("nodes", "links", "exit_code", "diagnostic_count"):
+            value = wf[field]
+            assert isinstance(value, int) and not isinstance(value, bool) and value >= 0, (
+                f"workflows[{index}].{field} must be a non-negative integer"
+            )
+        duration = wf["duration_seconds"]
+        assert isinstance(duration, (int, float)) and not isinstance(duration, bool) and duration >= 0, (
+            f"workflows[{index}].duration_seconds must be a non-negative number"
+        )
+
+        status = wf["analysis_status"]
+        assert status in ("clean", "issues_found"), (
+            f"workflows[{index}].analysis_status must be clean or issues_found"
+        )
+        if status == "clean":
+            clean_count += 1
+            assert wf["diagnostic_count"] == 0 and wf["exit_code"] == 0, (
+                f"workflows[{index}] clean status conflicts with diagnostics or exit code"
+            )
+        else:
+            diagnostic_workflow_count += 1
+            assert wf["diagnostic_count"] > 0 and wf["exit_code"] == 1, (
+                f"workflows[{index}] issues_found status conflicts with diagnostics or exit code"
+            )
+
+    assert len(filenames) == len(set(filenames)), "workflow filenames must be unique"
+    assert clean_count == evidence["clean_workflows"], "clean_workflows does not match per-workflow results"
+    assert diagnostic_workflow_count == evidence["workflows_with_diagnostics"], (
+        "workflows_with_diagnostics does not match per-workflow results"
+    )
+    assert clean_count + diagnostic_workflow_count == evidence["successfully_analysed"]
 
 
 class TestM9Corpus(unittest.TestCase):
@@ -193,15 +250,7 @@ class TestM9Corpus(unittest.TestCase):
         }
         self.assertEqual(summary, expected_counts, "diagnostic summary mismatch")
 
-        expected_error = entry["expected_analysis_error"]
-        observed_error = payload["analysis_error"]
-        if expected_error is None:
-            self.assertIsNone(observed_error)
-        else:
-            self.assertEqual(
-                {key: observed_error.get(key) for key in ("type", "message", "file")},
-                expected_error,
-            )
+        self.assertIsNone(payload["analysis_error"])
 
     def test_m9_01_clean_workflow(self):
         self._assert_fixture(EXPECTED_RESULTS[0])
@@ -301,10 +350,10 @@ class TestM9Corpus(unittest.TestCase):
 
         # Confirm the evidence is recorded as supplementary, not as a committed corpus.
         self.assertEqual(EXTERNAL_VALIDATION["evidence_role"], "supplementary")
-        self.assertFalse(EXTERNAL_VALIDATION.get("contents_embedded", True),
-                         "external validation must not embed workflow contents")
-        self.assertFalse(EXTERNAL_VALIDATION.get("redistributed", False),
-                         "external validation must not redistribute workflow contents")
+        self.assertIs(EXTERNAL_VALIDATION["contents_embedded"], False,
+                      "external validation must explicitly prohibit embedded workflow contents")
+        self.assertIs(EXTERNAL_VALIDATION["redistributed"], False,
+                      "external validation must explicitly prohibit redistribution")
 
 
 if __name__ == "__main__":
