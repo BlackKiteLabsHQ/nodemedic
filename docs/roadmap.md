@@ -2,7 +2,7 @@
 
 **Current release:** v0.1.0
 **Baseline:** M1-M8 complete; PR #6 and PR #8 merged; the `v0.1.0` tag and published GitHub Release resolve to squash merge commit `b1a036d57fe0aa0774f91a8c84a0d442840521f43196c6687efd3c127bca6980`. M8 merged via PR #8 at `bc57b5b2e011fc6080c0afc66865842458dd520293de171e2d1ff1ce845a0549`.
-**Status:** M7 and M8 complete. M8 selected GitHub-only distribution, deferred PyPI, and passed packaging readiness and cross-platform CI verification. M9 and M10 remain proposed. Recording proposed milestones does not authorise implementation, publication, or release actions.
+**Status:** M7 and M8 complete. M9 scope approved and implementation in progress on PR #9; M9 is not complete and remains subject to independent audit and separate completion approval. M10 remains proposed. Recording proposed milestones does not authorise implementation beyond the approved M9 scope, publication, or release actions.
 
 This roadmap separates documentation close-out, distribution decisions, evidence-based validation, and future product planning. Keep the v0.1.0 implementation scope stable. Requirements in this roadmap are gates, not implied approval to perform the gated work.
 
@@ -12,7 +12,7 @@ This roadmap separates documentation close-out, distribution decisions, evidence
 |---|---|---|---|
 | M7 | Post-release documentation and planning | Correct stale pre-release statements and establish an accurate project record | Approved documentation work on `feature/m7-post-release-roadmap` |
 | M8 | Distribution decision and packaging readiness | Select and validate the GitHub-only distribution route | Complete; GitHub-only approved, PyPI deferred; packaging and CI gates passed on PR #8 |
-| M9 | Representative workflow validation | Evaluate the released analyzer against suitably sanitised real-world workflows | Proposed; requires fixture governance and explicit scope approval |
+| M9 | Representative workflow validation | Validate a synthetic regression corpus, with external real-world workflows as supplementary evidence | Approved scope; implementation in progress on PR #9; audit and completion approval pending |
 | M10 | v0.2 planning | Convert evidence from M8/M9 into a bounded, testable next-release plan | Proposed; requires M8/M9 findings and explicit planning approval |
 
 ---
