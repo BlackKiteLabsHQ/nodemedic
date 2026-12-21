@@ -1,7 +1,7 @@
 # NodeMedic — Post-release Roadmap
 
 **Current release:** v0.1.0
-**Baseline:** M1-M8 complete; PR #6 and PR #8 merged; the `v0.1.0` tag and published GitHub Release resolve to squash merge commit `b1a036d57fe0aa0774f91a8c84a0d442840521f43196c6687efd3c127bca6980`. M8 merged via PR #8 at `bc57b5b2e011fc6080c0afc66865842458dd520293de171e2d1ff1ce845a0549`.
+**Baseline:** M1-M9 complete; PR #6 and PR #8 merged; the `v0.1.0` tag and published GitHub Release resolve to squash merge commit `b1a036d57fe0aa0774f91a8c84a0d442840521f43196c6687efd3c127bca6980`. M8 merged via PR #8 at `bc57b5b2e011fc6080c0afc66865842458dd520293de171e2d1ff1ce845a0549`.
 **Status:** M7, M8 and M9 complete. M9 closed through PR #9 after the approved AI-assisted audit corrections and successful final test and packaging CI. M10 planning documentation is underway on `feature/m10-v0.2-planning`; implementation remains unauthorised. Completion of M9 does not authorise publication or release actions.
 
 This roadmap separates documentation close-out, distribution decisions, evidence-based validation, and future product planning. Keep the v0.1.0 implementation scope stable. Requirements in this roadmap are gates, not implied approval to perform the gated work.
