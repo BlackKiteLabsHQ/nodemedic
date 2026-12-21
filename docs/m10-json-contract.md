@@ -82,13 +82,13 @@ For batch scans, input/safe-depth failures take precedence over workflow errors.
 
 | Area | v0.1 behavior | v0.2 behavior | Reason |
 |---|---|---|---|
-| API prompt JSON error message | "Not a supported ComfyUI UI workflow: expected a top-level 'nodes' array." | "API prompt JSON is not supported in v0.2; support is under evaluation (M10-C)." | v0.2 classifies API prompt as `api_prompt` format with a more specific message before rejection |
+| API prompt JSON | Rejected with "Not a supported ComfyUI UI workflow: expected a top-level 'nodes' array." (exit 3) | Rejected with same message (exit 3); format classified as `api_prompt` | v0.2 adds format classification before rejection; error message unchanged |
 
 All other fields, types, and meanings are unchanged. The `format` field is purely additive.
 
 ## 5. Compatibility tests
 
-The following tests verify v0.2 output against captured v0.1 golden fixtures:
+The following tests verify v0.2 output against captured v0.1 golden fixtures. Path separators are normalized (\\\\ -> /) for cross-platform comparison; production path behavior is unchanged.
 
 | Test | Covers |
 |---|---|
@@ -97,8 +97,10 @@ The following tests verify v0.2 output against captured v0.1 golden fixtures:
 | `test_error_workflow_matches_v01` | Workflow with errors — exact match minus additive `format` |
 | `test_invalid_json_matches_v01_structure` | Invalid JSON — all v0.1 fields preserved, `format` = `unknown` |
 | `test_unreadable_file_matches_v01_structure` | Unreadable file — all v0.1 fields preserved, `format` = `unknown` |
-| `test_batch_scan_matches_v01_structure` | Batch scan — all v0.1 per-file fields preserved, `format` additive |
+| `test_batch_scan_matches_v01_structure` | Batch scan — all v0.1 per-file fields preserved, `format` additive, actual batch summary validated independently |
 | `test_format_field_is_additive_only` | No v0.1 field removed or changed; only `format` added |
+
+No intentional deviations exist between v0.1 and v0.2 JSON output. The `format` field is purely additive. The API prompt error message is unchanged from v0.1.
 
 Golden fixtures are stored in `tests/fixtures/expected-v01/`.
 

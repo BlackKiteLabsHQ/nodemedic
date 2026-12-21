@@ -62,8 +62,7 @@ def load_workflow(path: str | Path) -> ParsedWorkflow:
 
     if workflow_format == "api_prompt":
         raise WorkflowInputError(
-            "API prompt JSON is not supported in v0.2; support is under "
-            "evaluation (M10-C).",
+            "Not a supported ComfyUI UI workflow: expected a top-level 'nodes' array.",
             format=workflow_format,
         )
     if workflow_format == "unknown":

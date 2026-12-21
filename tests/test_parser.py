@@ -94,7 +94,7 @@ class TestFormatDetectionPublicPath(unittest.TestCase):
             with self.assertRaises(WorkflowInputError) as ctx:
                 load_workflow(path)
         self.assertEqual(ctx.exception.format, "api_prompt")
-        self.assertIn("not supported in v0.2", str(ctx.exception))
+        self.assertIn("expected a top-level 'nodes' array", str(ctx.exception))
 
     def test_format_unknown_json_rejected_with_unknown_label(self):
         with tempfile.TemporaryDirectory() as directory:

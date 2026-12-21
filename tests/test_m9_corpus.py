@@ -384,8 +384,7 @@ class TestM9Corpus(unittest.TestCase):
             payload["analysis_error"],
             {
                 "type": "input_error",
-                "message": "API prompt JSON is not supported in v0.2; support is under "
-                           "evaluation (M10-C).",
+                "message": "Not a supported ComfyUI UI workflow: expected a top-level 'nodes' array.",
                 "file": str(API_PROMPT_NEGATIVE),
             },
         )
