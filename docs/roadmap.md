@@ -175,6 +175,8 @@ M9 is complete: the synthetic corpus and expected results are approved, external
 
 ## M10 — v0.2 planning
 
+**Status:** Proposed planning-only scope documented in [docs/m10-plan.md](m10-plan.md). No implementation has started or been authorised.
+
 **Goal:** Produce a prioritised, evidence-based v0.2 proposal without beginning implementation.
 
 ### Candidate priorities
@@ -206,6 +208,7 @@ M9 is complete: the synthetic corpus and expected results are approved, external
 - Define JSON report schema evolution, diagnostic-code stability, exit-code compatibility, deprecation policy and migration requirements before adding or changing externally consumed fields/codes.
 - Set measurable performance/resource targets for representative workflows and define how regressions will be detected.
 - Perform a security/privacy review for any capability that reads environment inventories, local filesystem state beyond explicit inputs, caches remote metadata or introduces network access.
+- Review CI trigger coverage: the packaging workflow currently names main and the historical M8 branch for push events; direct M10 feature-branch pushes are not covered by a general feature-branch pattern. Decide whether to adjust this in a separately approved change.
 - Produce a bounded v0.2 scope proposal and explicit go/no-go decision before implementation planning is converted into engineering work.
 
 ### Acceptance criteria
