@@ -164,6 +164,38 @@ class TestM9Corpus(unittest.TestCase):
     def test_m9_07_clean_multi_link(self):
         self._assert_fixture(EXPECTED_RESULTS[5])
 
+    def test_nested_subgraph_boundary_mapping(self):
+        """Guard the fixture's internal and root-level subgraph boundary wiring."""
+        with open(BASE / "m9-05-nested-subgraph.json", encoding="utf-8") as handle:
+            workflow = json.load(handle)
+
+        root_nodes = {node["id"]: node for node in workflow["nodes"]}
+        root_links = workflow["links"]
+        instance = root_nodes[2]
+        self.assertEqual(instance["type"], "550e8400-e29b-41d4-a716-446655440000")
+        self.assertEqual(instance["inputs"], [{"name": "model", "type": "MODEL", "link": 1}])
+        self.assertEqual(instance["outputs"], [{"name": "LATENT", "type": "LATENT", "links": [2]}])
+        self.assertIn([1, 1, 0, 2, 0, "MODEL"], root_links)
+        self.assertIn([2, 2, 0, 4, 0, "LATENT"], root_links)
+        self.assertIn([3, 3, 0, 4, 1, "VAE"], root_links)
+        self.assertEqual(root_nodes[4]["inputs"][0]["link"], 2)
+
+        definition = workflow["definitions"]["subgraphs"][0]
+        self.assertEqual(definition["inputs"], [{"name": "model", "type": "MODEL", "linkIds": [1]}])
+        self.assertEqual(definition["outputs"], [{"name": "latent", "type": "LATENT", "linkIds": [2]}])
+        self.assertEqual(definition["inputNode"]["id"], -10)
+        self.assertEqual(definition["inputNode"]["outputs"][0]["links"], [1])
+        self.assertEqual(definition["outputNode"]["id"], -20)
+        self.assertEqual(definition["outputNode"]["inputs"][0]["link"], 2)
+        self.assertEqual(definition["links"], [
+            [1, -10, 0, 5, 0, "MODEL"],
+            [2, 5, 0, -20, 0, "LATENT"],
+        ])
+        internal_node = definition["nodes"][0]
+        self.assertEqual(internal_node["type"], "KSampler")
+        self.assertEqual(internal_node["inputs"][0]["link"], 1)
+        self.assertEqual(internal_node["outputs"][0]["links"], [2])
+
     def test_api_prompt_negative_input(self):
         """API prompt JSON is rejected as a non-saved-UI-workflow input error."""
         self.assertTrue(API_PROMPT_NEGATIVE.exists())
