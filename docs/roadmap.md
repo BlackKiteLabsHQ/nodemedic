@@ -2,7 +2,7 @@
 
 **Current release:** v0.1.0
 **Baseline:** M1-M9 complete; PR #6 and PR #8 merged; the `v0.1.0` tag and published GitHub Release resolve to squash merge commit `b1a036d57fe0aa0774f91a8c84a0d442840521f43196c6687efd3c127bca6980`. M8 merged via PR #8 at `bc57b5b2e011fc6080c0afc66865842458dd520293de171e2d1ff1ce845a0549`.
-**Status:** M7, M8 and M9 complete. M9 closed through PR #9 after the approved AI-assisted audit corrections and successful final test and packaging CI. M10 planning documentation is underway on `feature/m10-v0.2-planning`; implementation remains unauthorised. Completion of M9 does not authorise publication or release actions.
+**Status:** M7, M8 and M9 complete. M10 v0.2 scope is approved as a corrective, ComfyUI compatibility and offline-distribution milestone. The detailed plan is recorded in [docs/m10-plan.md](m10-plan.md). Implementation is not yet started; it requires the owner's explicit handoff/authorisation. Completion of M9 does not authorise publication or release actions.
 
 This roadmap separates documentation close-out, distribution decisions, evidence-based validation, and future product planning. Keep the v0.1.0 implementation scope stable. Requirements in this roadmap are gates, not implied approval to perform the gated work.
 
@@ -13,7 +13,7 @@ This roadmap separates documentation close-out, distribution decisions, evidence
 | M7 | Post-release documentation and planning | Correct stale pre-release statements and establish an accurate project record | Approved documentation work on `feature/m7-post-release-roadmap` |
 | M8 | Distribution decision and packaging readiness | Select and validate the GitHub-only distribution route | Complete; GitHub-only approved, PyPI deferred; packaging and CI gates passed on PR #8 |
 | M9 | Representative workflow validation | Validate a synthetic regression corpus, with external real-world workflows as supplementary evidence | Complete; six synthetic fixtures, supplementary external evidence, audit corrections, and final CI/packaging gates passed; PR #9 squash-merged |
-| M10 | v0.2 planning | Convert evidence from M8/M9 into a bounded, testable next-release plan | Planning documentation underway; implementation requires separate approval |
+| M10 | v0.2 corrective, compatibility and offline distribution | Correct accepted v0.1 findings, improve ComfyUI UI workflow compatibility, conditionally support API prompt JSON, and deliver standalone Windows/Linux binaries | Scope approved; implementation pending explicit handoff and separate release approval |
 
 ---
 
@@ -173,57 +173,101 @@ M9 is complete: the synthetic corpus and expected results are approved, external
 
 ---
 
-## M10 — v0.2 planning
+## M10 — v0.2 corrective, compatibility and offline distribution
 
-**Status:** Planning-only scope documented in [docs/m10-plan.md](m10-plan.md) on `feature/m10-v0.2-planning`. Planning documentation is in progress; no implementation has started or been authorised.
+**Goal:** Deliver a corrective v0.2 release that resolves accepted v0.1 findings, improves compatibility with ComfyUI workflow formats, and provides practical standalone offline installation through Windows and Linux binaries.
 
-**Goal:** Produce a prioritised, evidence-based v0.2 proposal without beginning implementation.
+**Approved product direction:** The three defining outcomes are more reliable analysis, better ComfyUI format compatibility, and easier offline deployment. Saved UI workflow JSON remains the primary format. API prompt JSON is conditional on a feasibility/design gate and must not be treated as equivalent to UI workflow JSON without evidence.
 
-### Candidate priorities
+### Scope
 
-1. **Model dependency extraction:** identify model references that can be reliably inferred from workflow metadata; distinguish detected references from verified local availability.
-2. **Custom-node inventory:** identify node class/type references and map them only to reliable, maintained metadata sources; never execute arbitrary custom-node code.
-3. **Portability checks:** flag machine-specific paths, environment assumptions and dependencies that can be established from workflow data.
-4. **Potential supporting work:** API prompt JSON analysis, HTML reports, installed-environment comparison, compatibility profiles and CI examples remain candidates, not commitments.
+- Audit and correct accepted v0.1 findings with traceable regression tests.
+- Improve support for ComfyUI saved UI workflow JSON variations and schema evolution.
+- Investigate API prompt JSON and support it only if a separate parser/validation contract can be implemented reliably.
+- Preserve the v0.1 JSON report contract throughout v0.2 wherever practical; keep diagnostic IDs and meanings stable.
+- Build standalone Windows and Linux binaries containing the Python runtime and minimum NodeMedic runtime dependencies.
+- Validate binaries on clean supported systems without Python or runtime dependency downloads.
+- Strengthen parser resilience, resource limits, security/privacy and independent validation.
+- Keep ordinary analysis local, offline and read-only.
 
-### Requirements before work
+### Explicit non-goals
 
-- M8 distribution findings and M9 validation findings are available and reviewed.
-- Each candidate has a user problem statement, evidence, expected benefit, technical approach and maintenance cost.
-- Define data sources, freshness expectations, offline behaviour and confidence levels for model/custom-node detection.
-- Define false-positive handling and explicit "unknown/not verifiable" outcomes.
-- Preserve local-first, read-only and no-arbitrary-code-execution principles unless a separately reviewed proposal changes them.
-- Assess diagnostic-code and JSON-report schema compatibility before proposing breaking changes.
-- No candidate is treated as committed scope solely because it appears in this roadmap.
+- Bundling ComfyUI, models, custom nodes or unrelated third-party software.
+- Workflow execution, custom-node import/execution, automatic repair or installation.
+- Model downloads, external metadata services, remote compatibility databases or mandatory network access.
+- Telemetry, hosted analysis or workflow uploads.
+- Unrestricted filesystem discovery. Any future local inventory must be opt-in and limited to directories explicitly selected by the user; defer it if not essential.
+- Broad workflow portability/dependency management or environment remediation.
+- macOS binaries unless separately justified and approved.
+- PyPI publication or changing the approved GitHub-only distribution decision.
 
-### Feature assessment and design gates
+### Work packages and priority
 
-- Score candidate work against documented criteria: user value, evidence of demand, technical feasibility, diagnostic reliability, security/privacy risk, offline compatibility, performance impact, implementation complexity and ongoing maintenance burden.
-- Record weights and scoring rationale before ranking candidates; do not present subjective scores as measured facts.
-- Map dependencies between candidate features and identify which can be delivered independently.
-- For every external or local data source, document provenance, licensing/usage constraints, update cadence, freshness failure behaviour, offline/cache policy and how stale or unavailable data affects confidence.
-- Define confidence semantics that distinguish at least: reference detected in workflow data; identifier/name inferred; local presence explicitly verified; compatibility verified. Do not collapse these into a single "available" claim.
-- For custom-node identification, define source precedence and ambiguity handling. Class/type names or community metadata are clues, not proof of installed code or runtime compatibility.
-- For portability checks, distinguish deterministic findings from warnings that require human verification.
-- Define JSON report schema evolution, diagnostic-code stability, exit-code compatibility, deprecation policy and migration requirements before adding or changing externally consumed fields/codes.
-- Set measurable performance/resource targets for representative workflows and define how regressions will be detected.
-- Perform a security/privacy review for any capability that reads environment inventories, local filesystem state beyond explicit inputs, caches remote metadata or introduces network access.
-- Review CI trigger coverage: the packaging workflow currently names main and the historical M8 branch for push events; direct M10 feature-branch pushes are not covered by a general feature-branch pattern. Decide whether to adjust this in a separately approved change.
-- Produce a bounded v0.2 scope proposal and explicit go/no-go decision before implementation planning is converted into engineering work.
+| Work package | Priority | Required outcome |
+|---|---|---|
+| M10-A — v0.1 corrective audit | P0 | Accepted findings fixed, tested or explicitly deferred with rationale |
+| M10-B — ComfyUI UI compatibility | P0 | Supported format variations documented and covered by regression tests |
+| M10-C — API prompt JSON | P1 / conditional | Feasibility decision; support only with distinct, reliable format handling |
+| M10-D — standalone binaries | P0 | Windows/Linux binaries run offline on clean systems without Python |
+| M10-E — report/diagnostic compatibility | P0 | Existing JSON consumer contract and diagnostic meanings preserved wherever practical |
+| M10-F — security, privacy and resilience | P0 | Bounded parsing, adversarial-input tests, offline/read-only guarantees |
+| M10-G — independent validation | P1 | Human review and representative, permission-cleared real-world workflow evidence |
+| M10-H — CI/performance/release readiness | P1 | Platform build/test automation, performance evidence and complete release materials |
+
+### Distribution and licensing gates
+
+- Package NodeMedic only: Python runtime plus the minimum required runtime dependencies.
+- Do not bundle ComfyUI, models, custom nodes or their dependencies.
+- Compare and prove the selected packaging approach on both operating systems before finalising it.
+- Declare CPU architecture and minimum OS/runtime baseline; Linux support must not be described as universal without evidence.
+- Test on clean Windows and Linux systems/VMs with no Python, pip or development environment installed.
+- Prove that normal analysis works with networking disabled and does not download dependencies.
+- Review redistribution rights and obligations for every bundled component. The NodeMedic MIT licence does not automatically grant redistribution rights for third-party components.
+- Include licence notices, an SBOM, checksums, source commit/build provenance, build instructions and clean-system validation results.
+- GitHub Releases remain the approved distribution channel. Publishing/attaching v0.2 assets requires separate explicit approval.
+
+### Compatibility, evidence and security gates
+
+- Keep UI workflow JSON and API prompt JSON as separate formats with explicit detection/selection and distinct validation rules where required.
+- Tolerate unknown/optional fields; malformed or ambiguous input must fail safely rather than be silently accepted.
+- Preserve JSON report fields/types/meanings and existing diagnostic-code meanings. Prefer additive changes; document and obtain approval for unavoidable breaking changes.
+- Retain the six M9 synthetic fixtures. Add real-world samples only with provenance, redistribution permission/licence, sanitisation and reviewed expected results.
+- Require an independent human reviewer before stronger analyzer-accuracy claims. Distinguish format compatibility, static-analysis correctness and runtime compatibility.
+- Ordinary analysis must be offline and read-only. No telemetry, external metadata dependency or hidden network call.
+- Any future local inventory must require explicit user-selected directories and must not execute custom-node code.
+- Establish measured limits for file size, JSON nesting, graph size, subgraph depth and processing resources; test pathological inputs.
+- Set performance targets from representative workflow evidence, not invented thresholds.
+
+### Implementation sequence
+
+1. Trace and reproduce accepted v0.1 findings; establish regression baselines.
+2. Research and specify ComfyUI UI format variations; investigate API prompt feasibility.
+3. Freeze report/diagnostic compatibility and input-format contracts.
+4. Implement corrective fixes and UI compatibility in small tested slices.
+5. Add parser resource limits, adversarial-input tests and offline/privacy verification.
+6. Prove the Windows/Linux packaging approach early on clean systems.
+7. Automate reproducible builds, licence/SBOM/provenance generation and clean-system tests.
+8. Expand validation corpus and obtain independent human review.
+9. Complete platform CI, performance checks, documentation and release checklist.
+10. Submit evidence and request explicit owner review. Merge/release actions remain separately gated.
 
 ### Acceptance criteria
 
-- A v0.2 proposal ranks features by user value, reliability, complexity, security/privacy risk and maintenance burden, with scoring rationale.
-- Dependencies and sequencing among selected candidates are documented.
-- Each selected feature has functional requirements, non-goals, data-source requirements, test strategy and acceptance criteria.
-- Data provenance, freshness and confidence semantics are specified for dependency and custom-node detection.
-- Backward-compatibility, report-schema and diagnostic-code impacts are documented.
-- Security, privacy, offline operation and performance implications are reviewed.
-- Explicit go/no-go decision identifies what enters v0.2 and what remains deferred.
+- Every accepted v0.1 finding is fixed or explicitly deferred with evidence and rationale.
+- Supported saved UI workflow variations pass regression tests.
+- API prompt JSON is either reliably supported under its own contract or explicitly deferred with a feasibility record.
+- Existing JSON report consumers remain compatible, or approved changes have migration notes and compatibility tests.
+- Existing diagnostic codes retain their meanings; additions/changes are documented and tested.
+- Windows and Linux binaries run on clean supported systems without installed Python or development tools.
+- Normal analysis requires no network access or runtime dependency downloads.
+- No ComfyUI, models or custom nodes are bundled.
+- All bundled components pass licence review; notices, SBOM, checksums and build provenance are included.
+- Parser/resource limits and adversarial-input tests pass.
+- Independent validation findings are dispositioned and claims are bounded by evidence.
+- Performance results, support matrix, installation instructions and known limitations are documented.
+- Required CI jobs pass on the final candidate commit.
 
-### Completion gate
-
-M10 produces an approved v0.2 specification and implementation sequence. Coding, issue creation, milestone creation and release scheduling require separate explicit approval.
+**Completion gate:** M10 implementation is ready for owner review only when the applicable criteria are evidenced. M10 completion does not authorise merge, tag, publication, binary upload or release announcement. Those actions require separate explicit approval. The complete implementation specification and agent guardrails are maintained in [docs/m10-plan.md](m10-plan.md).
 
 ---
 
