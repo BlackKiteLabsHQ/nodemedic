@@ -1,0 +1,110 @@
+[
+  {
+    "fixture_id": "m9-01",
+    "file": "tests/fixtures/m9/m9-01-clean-workflow.json",
+    "category": "clean",
+    "expected_exit_code": 0,
+    "expected_workflow_status": "clean",
+    "expected_diagnostic_codes": [],
+    "expected_diagnostics": [],
+    "expected_analysis_error": null,
+    "disposition": "matches",
+    "rationale": "Clean workflow with valid structure and consistent link references; MODEL output connected to compatible MODEL input; analyzer reports no findings.",
+    "review_status": "maintainer_authored",
+    "independent_reviewer": "pending"
+  },
+  {
+    "fixture_id": "m9-02",
+    "file": "tests/fixtures/m9/m9-02-warning-link.json",
+    "category": "warning-only",
+    "expected_exit_code": 0,
+    "expected_workflow_status": "issues_found",
+    "expected_diagnostic_codes": [
+      "NM305"
+    ],
+    "expected_diagnostics": [
+      {
+        "code": "NM305",
+        "severity": "warning",
+        "title": "Inconsistent node input link reference",
+        "message": "Graph link 1 targets node 2 input slot 0, but that slot references None.",
+        "json_path": "$.nodes[1].inputs[0].link",
+        "node_id": 2,
+        "link_id": 1
+      }
+    ],
+    "expected_analysis_error": null,
+    "disposition": "matches",
+    "rationale": "Graph link targets an input slot whose node-side link field is None; analyzer emits one NM305 warning and exits 0 (warning-only).",
+    "review_status": "maintainer_authored",
+    "independent_reviewer": "pending"
+  },
+  {
+    "fixture_id": "m9-03",
+    "file": "tests/fixtures/m9/m9-03-missing-node.json",
+    "category": "structural-error",
+    "expected_exit_code": 1,
+    "expected_workflow_status": "issues_found",
+    "expected_diagnostic_codes": [
+      "NM302"
+    ],
+    "expected_diagnostics": [
+      {
+        "code": "NM302",
+        "severity": "error",
+        "title": "Missing target node",
+        "message": "Link 1 references missing target node 99.",
+        "json_path": "$.links[0][3]",
+        "node_id": null,
+        "link_id": 1
+      }
+    ],
+    "expected_analysis_error": null,
+    "disposition": "matches",
+    "rationale": "Link references node ID 99 which does not exist in nodes[]; analyzer emits one NM302 error and exits 1.",
+    "review_status": "maintainer_authored",
+    "independent_reviewer": "pending"
+  },
+  {
+    "fixture_id": "m9-05",
+    "file": "tests/fixtures/m9/m9-05-nested-subgraph.json",
+    "category": "nested-subgraph",
+    "expected_exit_code": 0,
+    "expected_workflow_status": "clean",
+    "expected_diagnostic_codes": [],
+    "expected_diagnostics": [],
+    "expected_analysis_error": null,
+    "disposition": "matches",
+    "rationale": "Root graph connects a MODEL source into a subgraph instance and its LATENT output into VAEDecode; the subgraph definition maps GraphInput (-10) to KSampler.model and KSampler.LATENT to GraphOutput (-20). This exercises explicit boundary mappings and connected root-level inputs/outputs; it does not establish runtime executability.",
+    "review_status": "maintainer_authored",
+    "independent_reviewer": "pending"
+  },
+  {
+    "fixture_id": "m9-06",
+    "file": "tests/fixtures/m9/m9-06-large-workflow.json",
+    "category": "large-workflow",
+    "expected_exit_code": 0,
+    "expected_workflow_status": "clean",
+    "expected_diagnostic_codes": [],
+    "expected_diagnostics": [],
+    "expected_analysis_error": null,
+    "disposition": "matches",
+    "rationale": "2000-node workflow with branching, multiple connection types and 1999 links; synthetic structural stress fixture, not a claim of real-world representativeness.",
+    "review_status": "maintainer_authored",
+    "independent_reviewer": "pending"
+  },
+  {
+    "fixture_id": "m9-07",
+    "file": "tests/fixtures/m9/m9-07-clean-multi-link.json",
+    "category": "clean",
+    "expected_exit_code": 0,
+    "expected_workflow_status": "clean",
+    "expected_diagnostic_codes": [],
+    "expected_diagnostics": [],
+    "expected_analysis_error": null,
+    "disposition": "matches",
+    "rationale": "Clean workflow with multiple output types (MODEL, CLIP, VAE) from CheckpointLoaderSimple fanning out to multiple consumers; valid structure and consistent link references; analyzer reports no findings.",
+    "review_status": "maintainer_authored",
+    "independent_reviewer": "pending"
+  }
+]
