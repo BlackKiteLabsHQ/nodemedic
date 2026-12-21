@@ -416,6 +416,7 @@ class TestM9Corpus(unittest.TestCase):
     def test_external_validation_evidence_schema(self):
         """Verify the recorded external Comfyroll validation evidence metadata."""
         _validate_external_validation_schema(EXTERNAL_VALIDATION)
+        _validate_visual_and_structural_evidence(EXTERNAL_VALIDATION)
 
         # Confirm the evidence is recorded as supplementary, not as a committed corpus.
         self.assertEqual(EXTERNAL_VALIDATION["evidence_role"], "supplementary")
