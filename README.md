@@ -2,7 +2,7 @@
 
 A local-first, read-only diagnostic tool for saved ComfyUI UI workflow JSON files.
 
-> **Project status:** v0.1.0 released. M1-M7 are complete. M8 is complete (GitHub-only distribution; PyPI deferred; packaging and CI gates passed) with its implementation recorded in [PR #8](https://github.com/BlackKiteLabsHQ/nodemedic/pull/8). M9-M10 remain proposed; see [docs/roadmap.md](docs/roadmap.md) for scope, prerequisites and completion gates.
+> **Project status:** v0.1.0 released. M1-M9 are complete. M8 records the approved GitHub-only distribution decision (PyPI deferred); M9's synthetic regression corpus and supplementary external validation are complete through [PR #9](https://github.com/BlackKiteLabsHQ/nodemedic/pull/9). M10 (v0.2 planning) is proposed and has not started implementation. See [docs/roadmap.md](docs/roadmap.md) and [docs/m10-plan.md](docs/m10-plan.md).
 
 NodeMedic statically inspects workflow files without launching ComfyUI, loading models, importing custom-node code, or requiring a GPU. It identifies detectable graph-structure problems and produces actionable diagnostics before a workflow is used or shared.
 
@@ -117,7 +117,7 @@ Static analysis cannot guarantee runtime execution. Dynamic node behavior, custo
 NM001 (Invalid JSON) and NM501 (Missing or incomplete workflow metadata) are not
 implemented in v0.1; invalid JSON is reported as an input error (exit code 3).
 
-See [docs/architecture.md](docs/architecture.md) for the component/data-flow overview, [docs/diagnostics.md](docs/diagnostics.md) for the implemented diagnostic reference, [docs/roadmap.md](docs/roadmap.md) for proposed post-release milestones, and PLAN.md for the technical design and implementation history.
+See [docs/architecture.md](docs/architecture.md) for the component/data-flow overview, [docs/diagnostics.md](docs/diagnostics.md) for the implemented diagnostic reference, [docs/roadmap.md](docs/roadmap.md) for milestone status, [docs/m10-plan.md](docs/m10-plan.md) for the v0.2 planning proposal, and PLAN.md for the technical design and implementation history.
 
 ## License
 
