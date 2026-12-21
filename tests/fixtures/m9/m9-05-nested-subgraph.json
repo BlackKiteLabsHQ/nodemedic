@@ -1,65 +1,76 @@
 {
   "last_node_id": 4,
-  "last_link_id": 2,
+  "last_link_id": 3,
   "nodes": [
     {
       "id": 1,
-      "type": "550e8400-e29b-41d4-a716-446655440000",
+      "type": "CheckpointLoaderSimple",
       "pos": [100, 100],
       "size": [270, 98],
       "flags": {},
       "order": 0,
       "mode": 0,
-      "inputs": [],
+      "inputs": [{"name": "ckpt_name", "type": "COMBO", "link": null}],
       "outputs": [
-        {
-          "name": "LATENT",
-          "type": "LATENT",
-          "links": []
-        }
+        {"name": "MODEL", "type": "MODEL", "links": [1]},
+        {"name": "CLIP", "type": "CLIP", "links": []},
+        {"name": "VAE", "type": "VAE", "links": []}
       ],
+      "properties": {},
+      "widgets_values": ["DreamShaper_8_pruned.safetensors"],
+      "widgets_values_named": {"ckpt_name": "DreamShaper_8_pruned.safetensors"}
+    },
+    {
+      "id": 2,
+      "type": "550e8400-e29b-41d4-a716-446655440000",
+      "pos": [420, 100],
+      "size": [270, 120],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [{"name": "model", "type": "MODEL", "link": 1}],
+      "outputs": [{"name": "LATENT", "type": "LATENT", "links": [2]}],
       "properties": {},
       "widgets_values": [],
       "widgets_values_named": {}
     },
     {
-      "id": 2,
-      "type": "CheckpointLoaderSimple",
-      "pos": [400, 100],
+      "id": 3,
+      "type": "VAELoader",
+      "pos": [420, 350],
       "size": [270, 98],
       "flags": {},
-      "order": 1,
+      "order": 2,
+      "mode": 0,
+      "inputs": [{"name": "vae_name", "type": "COMBO", "link": null}],
+      "outputs": [{"name": "VAE", "type": "VAE", "links": [3]}],
+      "properties": {},
+      "widgets_values": ["vae-ft-mse-840000-ema-pruned.safetensors"],
+      "widgets_values_named": {"vae_name": "vae-ft-mse-840000-ema-pruned.safetensors"}
+    },
+    {
+      "id": 4,
+      "type": "VAEDecode",
+      "pos": [760, 180],
+      "size": [270, 98],
+      "flags": {},
+      "order": 3,
       "mode": 0,
       "inputs": [
-        {
-          "name": "ckpt_name",
-          "type": "COMBO",
-          "link": null
-        }
+        {"name": "samples", "type": "LATENT", "link": 2},
+        {"name": "vae", "type": "VAE", "link": 3}
       ],
-      "outputs": [
-        {
-          "name": "MODEL",
-          "type": "MODEL",
-          "links": []
-        },
-        {
-          "name": "CLIP",
-          "type": "CLIP",
-          "links": []
-        },
-        {
-          "name": "VAE",
-          "type": "VAE",
-          "links": []
-        }
-      ],
+      "outputs": [{"name": "IMAGE", "type": "IMAGE", "links": []}],
       "properties": {},
-      "widgets_values": ["DreamShaper_8_pruned.safetensors"],
-      "widgets_values_named": {"ckpt_name": "DreamShaper_8_pruned.safetensors"}
+      "widgets_values": [],
+      "widgets_values_named": {}
     }
   ],
-  "links": [],
+  "links": [
+    [1, 1, 0, 2, 0, "MODEL"],
+    [2, 2, 0, 4, 0, "LATENT"],
+    [3, 3, 0, 4, 1, "VAE"]
+  ],
   "groups": [],
   "config": {},
   "extra": {},
@@ -68,105 +79,64 @@
     "subgraphs": [
       {
         "id": "550e8400-e29b-41d4-a716-446655440000",
+        "name": "Model to Latent",
+        "inputs": [{"name": "model", "type": "MODEL", "linkIds": [1]}],
+        "outputs": [{"name": "latent", "type": "LATENT", "linkIds": [2]}],
         "nodes": [
           {
-            "id": 3,
-            "type": "CheckpointLoaderSimple",
-            "pos": [50, 50],
-            "size": [270, 98],
-            "flags": {},
-            "order": 0,
-            "mode": 0,
-            "inputs": [
-              {
-                "name": "ckpt_name",
-                "type": "COMBO",
-                "link": null
-              }
-            ],
-            "outputs": [
-              {
-                "name": "MODEL",
-                "type": "MODEL",
-                "links": [1]
-              },
-              {
-                "name": "CLIP",
-                "type": "CLIP",
-                "links": []
-              },
-              {
-                "name": "VAE",
-                "type": "VAE",
-                "links": []
-              }
-            ],
-            "properties": {},
-            "widgets_values": ["DreamShaper_8_pruned.safetensors"],
-            "widgets_values_named": {"ckpt_name": "DreamShaper_8_pruned.safetensors"}
-          },
-          {
-            "id": 4,
+            "id": 5,
             "type": "KSampler",
             "pos": [350, 50],
             "size": [270, 262],
             "flags": {},
-            "order": 1,
+            "order": 0,
             "mode": 0,
             "inputs": [
-              {
-                "name": "model",
-                "type": "MODEL",
-                "link": 1
-              },
-              {
-                "name": "seed",
-                "type": "INT",
-                "link": null
-              },
-              {
-                "name": "steps",
-                "type": "INT",
-                "link": null
-              },
-              {
-                "name": "cfg",
-                "type": "FLOAT",
-                "link": null
-              },
-              {
-                "name": "sampler_name",
-                "type": "COMBO",
-                "link": null
-              },
-              {
-                "name": "scheduler",
-                "type": "COMBO",
-                "link": null
-              },
-              {
-                "name": "denoise",
-                "type": "FLOAT",
-                "link": null
-              }
+              {"name": "model", "type": "MODEL", "link": 1},
+              {"name": "positive", "type": "CONDITIONING", "link": null},
+              {"name": "negative", "type": "CONDITIONING", "link": null},
+              {"name": "latent_image", "type": "LATENT", "link": null},
+              {"name": "seed", "type": "INT", "link": null},
+              {"name": "steps", "type": "INT", "link": null},
+              {"name": "cfg", "type": "FLOAT", "link": null},
+              {"name": "sampler_name", "type": "COMBO", "link": null},
+              {"name": "scheduler", "type": "COMBO", "link": null},
+              {"name": "denoise", "type": "FLOAT", "link": null}
             ],
-            "outputs": [
-              {
-                "name": "LATENT",
-                "type": "LATENT",
-                "links": []
-              }
-            ],
+            "outputs": [{"name": "LATENT", "type": "LATENT", "links": [2]}],
             "properties": {},
             "widgets_values": [891847539096612, "randomize", 25, 6, "dpmpp_2m", "karras", 1],
             "widgets_values_named": {"seed": 891847539096612, "steps": 25, "cfg": 6, "sampler_name": "dpmpp_2m", "scheduler": "karras", "denoise": 1}
           }
         ],
         "links": [
-          [1, 3, 0, 4, 0, "MODEL"]
+          [1, -10, 0, 5, 0, "MODEL"],
+          [2, 5, 0, -20, 0, "LATENT"]
         ],
-        "inputNode": {},
-        "outputNode": {}
+        "inputNode": {
+          "id": -10,
+          "type": "GraphInput",
+          "pos": [0, 100],
+          "size": [140, 60],
+          "flags": {},
+          "order": 0,
+          "mode": 0,
+          "inputs": [],
+          "outputs": [{"name": "model", "type": "MODEL", "links": [1]}],
+          "properties": {}
+        },
+        "outputNode": {
+          "id": -20,
+          "type": "GraphOutput",
+          "pos": [700, 100],
+          "size": [140, 60],
+          "flags": {},
+          "order": 1,
+          "mode": 0,
+          "inputs": [{"name": "latent", "type": "LATENT", "link": 2}],
+          "outputs": [],
+          "properties": {}
+        }
       }
     ]
   }
