@@ -2,7 +2,7 @@
 
 **Current release:** v0.1.0
 **Baseline:** M1-M8 complete; PR #6 and PR #8 merged; the `v0.1.0` tag and published GitHub Release resolve to squash merge commit `b1a036d57fe0aa0774f91a8c84a0d442840521f43196c6687efd3c127bca6980`. M8 merged via PR #8 at `bc57b5b2e011fc6080c0afc66865842458dd520293de171e2d1ff1ce845a0549`.
-**Status:** M7, M8 and M9 complete. M9 closed through PR #9 after the approved AI-assisted audit corrections and successful final test and packaging CI. M10 remains proposed and requires separate planning approval. Completion of M9 does not authorise publication or release actions.
+**Status:** M7, M8 and M9 complete. M9 closed through PR #9 after the approved AI-assisted audit corrections and successful final test and packaging CI. M10 planning documentation is underway on `feature/m10-v0.2-planning`; implementation remains unauthorised. Completion of M9 does not authorise publication or release actions.
 
 This roadmap separates documentation close-out, distribution decisions, evidence-based validation, and future product planning. Keep the v0.1.0 implementation scope stable. Requirements in this roadmap are gates, not implied approval to perform the gated work.
 
@@ -13,7 +13,7 @@ This roadmap separates documentation close-out, distribution decisions, evidence
 | M7 | Post-release documentation and planning | Correct stale pre-release statements and establish an accurate project record | Approved documentation work on `feature/m7-post-release-roadmap` |
 | M8 | Distribution decision and packaging readiness | Select and validate the GitHub-only distribution route | Complete; GitHub-only approved, PyPI deferred; packaging and CI gates passed on PR #8 |
 | M9 | Representative workflow validation | Validate a synthetic regression corpus, with external real-world workflows as supplementary evidence | Complete; six synthetic fixtures, supplementary external evidence, audit corrections, and final CI/packaging gates passed; PR #9 squash-merged |
-| M10 | v0.2 planning | Convert evidence from M8/M9 into a bounded, testable next-release plan | Proposed; requires M8/M9 findings and explicit planning approval |
+| M10 | v0.2 planning | Convert evidence from M8/M9 into a bounded, testable next-release plan | Planning documentation underway; implementation requires separate approval |
 
 ---
 
@@ -175,7 +175,7 @@ M9 is complete: the synthetic corpus and expected results are approved, external
 
 ## M10 — v0.2 planning
 
-**Status:** Proposed planning-only scope documented in [docs/m10-plan.md](m10-plan.md). No implementation has started or been authorised.
+**Status:** Planning-only scope documented in [docs/m10-plan.md](m10-plan.md) on `feature/m10-v0.2-planning`. Planning documentation is in progress; no implementation has started or been authorised.
 
 **Goal:** Produce a prioritised, evidence-based v0.2 proposal without beginning implementation.
 
@@ -252,4 +252,4 @@ These controls apply to M7-M10 and any follow-on work:
 
 ## Current execution boundary
 
-M7 and M8 are complete. M8 implementation and verification are recorded in merged PR #8 (squash merge `bc57b5b2e011fc6080c0afc66865842458dd520293de171e2d1ff1ce845a0549`). M8 completion does not authorize attaching binary assets to v0.1.0 or publishing to PyPI. M9 is complete; M10 remains proposed and requires its own explicit planning approval.
+M7 and M8 are complete. M8 implementation and verification are recorded in merged PR #8 (squash merge `bc57b5b2e011fc6080c0afc66865842458dd520293de171e2d1ff1ce845a0549`). M8 completion does not authorize attaching binary assets to v0.1.0 or publishing to PyPI. M9 is complete. M10 planning documentation is underway on `feature/m10-v0.2-planning`; implementation requires separate explicit approval.
