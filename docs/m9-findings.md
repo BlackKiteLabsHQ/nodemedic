@@ -39,7 +39,7 @@ The following external validation was performed as supplementary evidence. It is
 - Repository: https://github.com/Suzie1/Comfyroll-Workflow-Templates
 - Source branch: `main`
 - Source commit: `d08ac834df18f1348a29539d196d7b9b67bc2138`
-- Retrieval: `2026-12-21T07:09:15 SAST`
+- Retrieval: `2026-12-21T07:09:15+02:00`
 - Environment: NodeMedic 0.1.0, Python 3.14.6, Android 15 / aarch64 / Termux
 
 **Results (6 of 6 workflows downloaded and analysed successfully):**
@@ -61,6 +61,10 @@ The following external validation was performed as supplementary evidence. It is
 - Analysis times were approximately 0.20 seconds per workflow on the test host.
 - No ground-truth oracle was available to establish diagnostic false-positive or false-negative rates.
 - External workflow contents remain outside the NodeMedic repository.
+
+**ComfyUI visual-open validation (repository-owner observation):**
+
+On 2026-12-21, the repository owner imported all six templates listed above into ComfyUI. All six opened with the expected layout and grouping, and no visual errors were observed. The ComfyUI version was not recorded. This is a user-performed visual-open/display check only; it does not establish workflow execution, node availability, model availability, or semantic correctness. The result is also recorded in `tests/m9-external-validation.json`.
 
 This section records external validation evidence only. It does not constitute a committed regression corpus, does not demonstrate runtime executability, and does not establish a full ComfyUI runtime compatibility profile.
 
