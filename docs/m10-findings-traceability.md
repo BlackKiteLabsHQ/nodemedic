@@ -17,7 +17,7 @@ No `src/nodemedic/` changes are made unless a confirmed defect requires one. Cor
 | # | Finding | Evidence | Severity | Reproduced | Classification | Correction | Regression test | Status |
 |---|---|---|---|---|---|---|---|---|
 | F-001 | NM501 (missing/incomplete workflow metadata) not implemented | docs/diagnostics.md line 49-50; README.md line 130-131; PLAN.md deferred features table | Low | N/A | Deferred feature | Defer to post-v0.2; document in M10 known limitations | N/A | Deferred |
-| F-002 | API prompt JSON not supported | PLAN.md line 36 (v0.1 non-goal); docs/architecture.md line 93; docs/diagnostics.md line 42 | Medium | N/A | Known limitation (by design) | M10-C conditional feasibility investigation; do not implement without evidence | N/A | Deferred to M10-C |
+| F-002 | API prompt JSON not supported | PLAN.md line 36 (v0.1 non-goal); docs/architecture.md line 93; docs/diagnostics.md line 42 | Medium | N/A | Known limitation (by design) | M10-C feasibility investigation completed; support deferred for v0.2 | docs/m10-api-json-feasibility.md | Deferred (documented) |
 | F-003 | No standalone Windows/Linux binaries | docs/m10-plan.md section 3.5; PLAN.md deferred features | High | N/A | Missing feature (by design for v0.1) | M10-D packaging proof of concept and clean-system validation | N/A | In progress (M10-D) |
 | F-004 | No explicit input size / node-count / link-count limits | docs/m10-plan.md section 5 (M10-F); parser.py has no byte-size guard | Medium | N/A | Known limitation | M10-F: measured limits with controlled failure behavior | N/A | Deferred to M10-F |
 | F-005 | Python 3.12 not in CI matrix | docs/distribution-decision.md line 74-77 (tested locally, not CI-validated) | Low | N/A | CI gap | M10-H: consider adding 3.12 to matrix if justified | N/A | Deferred to M10-H |
@@ -73,4 +73,4 @@ All 142 tests run, 141 pass, 1 skipped (hard links unsupported on Android/Termux
 
 ## Next step
 
-Proceed to Phase 2 — M10-B: ComfyUI saved UI workflow compatibility.
+Phase 3 (M10-C — API prompt JSON feasibility) is complete: support deferred for v0.2 with a documented feasibility decision in docs/m10-api-json-feasibility.md. Proceed to Phase 4 (M10-E — JSON report and diagnostic stability, already documented in docs/m10-json-contract.md) or Phase 5 (M10-F — Security, privacy and parser resilience).
