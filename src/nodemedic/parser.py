@@ -8,7 +8,15 @@ from nodemedic.models import ParsedWorkflow, WorkflowLink, WorkflowNode
 
 
 class WorkflowInputError(Exception):
-    """Raised when a file cannot be read or is not a supported workflow."""
+    """Raised when a file cannot be read or is not a supported workflow.
+
+    Carries the detected format so callers can report it even when the
+    document is rejected.
+    """
+
+    def __init__(self, message: str, format: str = "unknown"):
+        super().__init__(message)
+        self.format = format
 
 
 def _is_identifier(value: Any) -> bool:
@@ -19,8 +27,9 @@ def load_workflow(path: str | Path) -> ParsedWorkflow:
     """Load a saved UI workflow without modifying the source file.
 
     This is the hard acceptance gate of the parser/engine boundary (CLI exit 3).
-    It rejects documents that are not even a workflow: root must be a dict,
-    'nodes' must be a list, 'links' must be a list or null. A missing or null
+    Classification happens *before* format-specific acceptance checks so that
+    API-prompt-shaped and otherwise unclassified documents are identified with
+    their correct format value even though they are rejected. A missing or null
     top-level 'links' value defaults to an empty list. Anything it returns has
     passed this gate; per-problem diagnostics are the engine's job
     (analyze_workflow, CLI exit 1).
@@ -29,32 +38,58 @@ def load_workflow(path: str | Path) -> ParsedWorkflow:
     try:
         text = file_path.read_text(encoding="utf-8")
     except (OSError, UnicodeError) as exc:
-        raise WorkflowInputError(f"Could not read '{file_path}': {exc}") from exc
+        raise WorkflowInputError(
+            f"Could not read '{file_path}': {exc}", format="unknown"
+        ) from exc
 
     try:
         document = json.loads(text)
     except json.JSONDecodeError as exc:
         raise WorkflowInputError(
             f"Invalid JSON in '{file_path}' at line {exc.lineno}, "
-            f"column {exc.colno}: {exc.msg}"
+            f"column {exc.colno}: {exc.msg}",
+            format="unknown",
         ) from exc
     except RecursionError as exc:
         raise WorkflowInputError(
-            f"JSON nesting exceeds the parser's safe depth in '{file_path}'."
+            f"JSON nesting exceeds the parser's safe depth in '{file_path}'.",
+            format="unknown",
         ) from exc
 
+    # Classification BEFORE acceptance checks: identify the format first,
+    # then decide whether to accept or reject.
+    workflow_format = _detect_format(document)
+
+    if workflow_format == "api_prompt":
+        raise WorkflowInputError(
+            "API prompt JSON is not supported in v0.2; support is under "
+            "evaluation (M10-C).",
+            format=workflow_format,
+        )
+    if workflow_format == "unknown":
+        raise WorkflowInputError(
+            "Unrecognized workflow format: not a saved ComfyUI UI workflow "
+            "or API prompt JSON.",
+            format=workflow_format,
+        )
+
+    # Acceptance checks for saved_ui_workflow documents.
     if not isinstance(document, dict):
-        raise WorkflowInputError("The JSON root must be an object.")
+        raise WorkflowInputError("The JSON root must be an object.", format="unknown")
     if "nodes" not in document or not isinstance(document["nodes"], list):
         raise WorkflowInputError(
-            "Not a supported ComfyUI UI workflow: expected a top-level 'nodes' array."
+            "Not a supported ComfyUI UI workflow: expected a top-level 'nodes' array.",
+            format="saved_ui_workflow",
         )
 
     raw_links = document.get("links", [])
     if raw_links is None:
         raw_links = []
     if not isinstance(raw_links, list):
-        raise WorkflowInputError("The top-level 'links' value must be an array.")
+        raise WorkflowInputError(
+            "The top-level 'links' value must be an array.",
+            format="saved_ui_workflow",
+        )
 
     nodes: list[WorkflowNode] = []
     for index, raw_node in enumerate(document["nodes"]):
@@ -107,30 +142,46 @@ def load_workflow(path: str | Path) -> ParsedWorkflow:
 def _detect_format(document: dict[str, Any]) -> str:
     """Detect the ComfyUI workflow format from the parsed JSON document.
 
-    Returns ``saved_ui_workflow`` for documents with a top-level ``nodes``
-    array (the editable graph format). Returns ``api_prompt`` for documents
-    that look like execution-oriented API prompt JSON (string-keyed nodes
-    with ``class_type``). Returns ``unknown`` otherwise.
+    Classification happens before acceptance checks so that API-prompt-shaped
+    and otherwise unclassified documents are identified with their correct
+    format value even though they are rejected.
+
+    Returns ``api_prompt`` for documents that look like execution-oriented API
+    prompt JSON (string-keyed node objects with ``class_type`` and a
+    mapping-valued ``inputs``). Returns ``saved_ui_workflow`` for documents
+    with a top-level ``nodes`` array (the editable graph format). Returns
+    ``unknown`` otherwise.
     """
     if not isinstance(document, dict):
         return "unknown"
-    if isinstance(document.get("nodes"), list):
-        return "saved_ui_workflow"
     if _looks_like_api_prompt(document):
         return "api_prompt"
+    if isinstance(document.get("nodes"), list):
+        return "saved_ui_workflow"
     return "unknown"
 
 
 def _looks_like_api_prompt(document: dict[str, Any]) -> bool:
-    """Heuristic: API prompt JSON uses string keys mapping to node objects
-    that each contain a ``class_type`` field and an ``inputs`` mapping."""
-    if not document:
+    """Validate a credible API prompt structure.
+
+    API prompt JSON is execution-oriented: every top-level entry is a
+    string-keyed node object containing ``class_type`` (a non-empty string)
+    and ``inputs`` (a mapping/dict). Empty documents, non-dict values,
+    missing or non-string ``class_type``, missing or non-mapping ``inputs``,
+    and mixed metadata with non-string keys are all handled conservatively
+    and return False.
+    """
+    if not isinstance(document, dict) or not document:
         return False
     for key, value in document.items():
         if not isinstance(key, str):
             return False
         if not isinstance(value, dict):
             return False
-        if "class_type" not in value:
+        class_type = value.get("class_type")
+        if not isinstance(class_type, str) or not class_type:
+            return False
+        inputs = value.get("inputs")
+        if not isinstance(inputs, dict):
             return False
     return True

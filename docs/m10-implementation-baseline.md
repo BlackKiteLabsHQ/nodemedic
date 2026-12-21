@@ -191,16 +191,16 @@
 
 | Python version | Tests run | Passed | Failed | Skipped | Result |
 |---|---|---|---|---|---|
-| 3.14.6 | 112 | 111 | 0 | 1 | OK |
-| 3.10.15 | 112 | 111 | 0 | 1 | OK |
+| 3.14.6 | 142 | 141 | 0 | 1 | OK |
+| 3.10.15 | 142 | 141 | 0 | 1 | OK |
 
 **Skip reason:** `test_scan_output_protects_hardlink_alias` — `os.link` not available on Android/Termux
 
 **Test breakdown by file:**
-- test_cli.py: 25 tests (all pass)
+- test_cli.py: 48 tests (all pass)
 - test_engine.py: 44 tests (all pass)
 - test_m9_corpus.py: 10 tests (all pass)
-- test_parser.py: 6 tests (all pass)
+- test_parser.py: 13 tests (all pass)
 - test_reporters.py: 27 tests (all pass)
 
 ## 13. Known implementation limitations
@@ -233,7 +233,7 @@
 
 ## 15. Phase 0 exit criteria
 
-- [x] Existing tests pass (112 pass, 1 skipped on both Python 3.10 and 3.14)
+- [x] Existing tests pass (141 pass, 1 skipped on both Python 3.10 and 3.14; 142 run)
 - [x] Current implementation architecture understood (layered CLI→Parser→Models→Engine→Reporters)
 - [x] No application code changed (src/nodemedic/ untouched)
 - [x] Baseline documentation committed and pushed (this file)

@@ -11,24 +11,26 @@
 |---|---|
 | Primary format | Saved ComfyUI UI workflow JSON |
 | Format identifier | `saved_ui_workflow` |
-| Detection heuristic | Top-level `nodes` key is a list |
+| Detection order | `api_prompt` checked first, then `saved_ui_workflow`, then `unknown` |
 | Parser acceptance gate | Root must be a dict; `nodes` must be a list; `links` must be a list or null |
 | Parser rejection | Non-dict root, missing/non-list `nodes`, non-list `links` (exit code 3) |
-| API prompt JSON | Rejected as unsupported input (exit code 3), tested as negative input |
+| API prompt JSON | Rejected as unsupported input (exit code 3), classified as `api_prompt`, tested as negative input |
 
 ## 2. Format detection
 
-NodeMedic detects the input format during parsing and reports it:
+NodeMedic classifies the input format during parsing, *before* acceptance checks, and reports it in the JSON report:
 
-- **`saved_ui_workflow`** — document has a top-level `nodes` array. Accepted and analyzed.
-- **`api_prompt`** — document has string-keyed entries each containing `class_type` (heuristic). Rejected as unsupported input.
-- **`unknown`** — document does not match either pattern. Rejected as unsupported input.
+- **`api_prompt`** — document has string-keyed entries where each value is a dict with non-empty string `class_type` and dict `inputs`. Rejected as unsupported input until M10-C explicitly implements support.
+- **`saved_ui_workflow`** — document has a top-level `nodes` array (and is not `api_prompt`). Accepted and analyzed.
+- **`unknown`** — document matches neither pattern. Rejected as unsupported input.
 
-The format is reported in the JSON report as an additive `format` field at the top level of single-file reports and per-file in batch reports. This does not change the existing JSON report contract — it is additive only.
+The format is reported as an additive `format` field at the top level of single-file reports and per-file in batch reports. This does not change the existing JSON report contract — it is additive only.
 
-## 3. Supported UI workflow structures
+## 3. Supported UI workflow structures (synthetic coverage only)
 
-The parser tolerates the full ComfyUI saved UI workflow schema, including fields it does not interpret. Only `nodes`, `links`, and `definitions` are read; all other root-level fields are ignored safely.
+The following structures are handled by the parser and engine. Coverage is based on **seven synthetic fixtures** created for M10-B; no independently exported ComfyUI workflows from specific ComfyUI versions have been verified. Do not interpret this section as a claim of broad ComfyUI-version compatibility.
+
+The parser reads only `nodes`, `links`, and `definitions`. All other root-level fields are ignored safely.
 
 ### Node structure
 
@@ -121,7 +123,9 @@ Unknown fields at any level (root, node, input slot, output slot, link) are tole
 | Model/asset verification | NodeMedic does not check for model file existence or availability. |
 | Universal ComfyUI-version compatibility | Supported structures are documented; no claim is made about all ComfyUI versions. |
 
-## 7. Regression fixtures
+## 7. Regression fixtures (synthetic)
+
+All fixtures below are **synthetic**, created for M10-B regression testing. They are not exported from any specific ComfyUI version and do not constitute independent verification of ComfyUI compatibility.
 
 | Fixture | Category | Exit code | Expected diagnostics |
 |---|---|---|---|
@@ -143,10 +147,12 @@ All six M9 synthetic fixtures remain part of the regression corpus:
 
 ## 8. Limitations
 
-- Format detection is heuristic-based (API prompt detection uses a simple `class_type` check). It does not guarantee correct classification of all edge cases.
+- Format detection is heuristic-based (API prompt detection validates `class_type` as a non-empty string and `inputs` as a dict). It does not guarantee correct classification of all edge cases.
 - No format version is extracted from the `version` field (tolerated but not interpreted).
 - Widget values are tolerated but not validated against node type expectations.
 - Slot bounds are only checked when the saved workflow contains the corresponding node slot metadata.
+- **Coverage basis:** All M10-B compatibility claims rest on seven synthetic fixtures. No independently exported ComfyUI workflows from any specific ComfyUI version have been tested. Do not claim broad schema support based only on these fixtures.
+- **No version verification:** No ComfyUI version has been identified as supported. The parser tolerates unknown fields but does not verify version-specific behavior.
 
 ## 9. Related documents
 

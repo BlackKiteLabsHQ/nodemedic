@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "analysis_status": "completed",
+  "workflow_status": "clean",
+  "analysis_error": null,
+  "diagnostics": [],
+  "summary": {
+    "total": 0,
+    "errors": 0,
+    "warnings": 0,
+    "info": 0
+  }
+}

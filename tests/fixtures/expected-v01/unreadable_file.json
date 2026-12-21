@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "analysis_status": "failed",
+  "workflow_status": "not_analyzed",
+  "analysis_error": {
+    "type": "input_error",
+    "message": "Could not read 'tests/fixtures/workflows/nonexistent.json': [Errno 2] No such file or directory: 'tests/fixtures/workflows/nonexistent.json'",
+    "file": "tests/fixtures/workflows/nonexistent.json"
+  },
+  "diagnostics": [],
+  "summary": {
+    "total": 0,
+    "errors": 0,
+    "warnings": 0,
+    "info": 0
+  }
+}

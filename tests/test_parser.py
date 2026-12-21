@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 from nodemedic.parser import WorkflowInputError, load_workflow
@@ -65,6 +66,105 @@ class ParserTests(unittest.TestCase):
             bad_nodes.write_text(json.dumps({"nodes": {}, "links": []}), encoding="utf-8")
             with self.assertRaises(WorkflowInputError):
                 load_workflow(bad_nodes)
+
+
+class TestFormatDetectionPublicPath(unittest.TestCase):
+    """Format detection exercised through the public load_workflow() path."""
+
+    def _write(self, directory: str, name: str, content: Any) -> Path:
+        path = Path(directory) / name
+        if isinstance(content, str):
+            path.write_text(content, encoding="utf-8")
+        else:
+            path.write_text(json.dumps(content), encoding="utf-8")
+        return path
+
+    def test_format_saved_ui_workflow_via_public_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = self._write(directory, "workflow.json", {"nodes": [], "links": []})
+            workflow = load_workflow(path)
+        self.assertEqual(workflow.format, "saved_ui_workflow")
+
+    def test_format_api_prompt_rejected_with_api_prompt_label(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = self._write(
+                directory, "prompt.json",
+                {"1": {"class_type": "KSampler", "inputs": {}}},
+            )
+            with self.assertRaises(WorkflowInputError) as ctx:
+                load_workflow(path)
+        self.assertEqual(ctx.exception.format, "api_prompt")
+        self.assertIn("not supported in v0.2", str(ctx.exception))
+
+    def test_format_unknown_json_rejected_with_unknown_label(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = self._write(directory, "unknown.json", {"foo": "bar"})
+            with self.assertRaises(WorkflowInputError) as ctx:
+                load_workflow(path)
+        self.assertEqual(ctx.exception.format, "unknown")
+
+    def test_format_malformed_json_rejected_with_unknown_label(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = self._write(directory, "broken.json", "{")
+            with self.assertRaises(WorkflowInputError) as ctx:
+                load_workflow(path)
+        self.assertEqual(ctx.exception.format, "unknown")
+
+    def test_format_non_dict_root_rejected_with_unknown_label(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = self._write(directory, "array.json", [1, 2, 3])
+            with self.assertRaises(WorkflowInputError) as ctx:
+                load_workflow(path)
+        self.assertEqual(ctx.exception.format, "unknown")
+
+    def test_format_empty_object_rejected_with_unknown_label(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = self._write(directory, "empty.json", {})
+            with self.assertRaises(WorkflowInputError) as ctx:
+                load_workflow(path)
+        self.assertEqual(ctx.exception.format, "unknown")
+
+    def test_api_prompt_requires_class_type_and_inputs(self):
+        """Positive and negative API prompt detection via public path.
+
+        Credible API prompt: every entry is string-keyed, each value is a dict
+        with non-empty string class_type and dict inputs.
+        """
+        cases = [
+            # (content, expected_format)
+            ({"1": {"class_type": "KSampler", "inputs": {}}}, "api_prompt"),
+            ({"2": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "model.safetensors"}}}, "api_prompt"),
+            # Empty object — not API prompt
+            ({}, "unknown"),
+            # Value is not a dict
+            ({"1": "not-a-node"}, "unknown"),
+            # Missing class_type
+            ({"1": {"inputs": {}}}, "unknown"),
+            # class_type is not a string
+            ({"1": {"class_type": 123, "inputs": {}}}, "unknown"),
+            # class_type is empty string
+            ({"1": {"class_type": "", "inputs": {}}}, "unknown"),
+            # Missing inputs
+            ({"1": {"class_type": "KSampler"}}, "unknown"),
+            # inputs is not a dict
+            ({"1": {"class_type": "KSampler", "inputs": []}}, "unknown"),
+            # inputs is a string
+            ({"1": {"class_type": "KSampler", "inputs": "not-a-mapping"}}, "unknown"),
+            # Mixed metadata — one entry is not a node object
+            ({"1": {"class_type": "KSampler", "inputs": {}}, "meta": "not-a-node"}, "unknown"),
+        ]
+        for content, expected_format in cases:
+            with tempfile.TemporaryDirectory() as directory:
+                path = self._write(directory, f"case.json", content)
+                try:
+                    workflow = load_workflow(path)
+                    actual_format = workflow.format
+                except WorkflowInputError as exc:
+                    actual_format = exc.format
+            self.assertEqual(
+                actual_format, expected_format,
+                f"Content {content!r}: expected format {expected_format}, got {actual_format}"
+            )
 
 
 if __name__ == "__main__":

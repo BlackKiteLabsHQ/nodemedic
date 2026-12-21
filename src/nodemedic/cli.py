@@ -35,7 +35,7 @@ def _same_file(input_path: Path, output_path: Path) -> bool:
     except OSError:
         return True
 
-def _render_report(output_format: str, diagnostics: list, analysis_error: dict[str, Any] | None = None, workflow_format: str = "saved_ui_workflow") -> str:
+def _render_report(output_format: str, diagnostics: list, analysis_error: dict[str, Any] | None = None, workflow_format: str = "unknown") -> str:
     if output_format == "json":
         return json_report.render(diagnostics, analysis_error=analysis_error, workflow_format=workflow_format)
     return terminal.render(diagnostics, analysis_error=analysis_error)
@@ -65,7 +65,7 @@ def main(argv: list[str] | None = None) -> int:
             message = "report output must not refer to the input workflow file"
             if args.format == "json":
                 error = {"type": "output_path_error", "message": message, "file": str(args.workflow)}
-                print(_render_report("json", [], error))
+                print(_render_report("json", [], error, workflow_format="unknown"))
             else:
                 print(f"nodemedic: {message}", file=sys.stderr)
             return 3
@@ -73,7 +73,7 @@ def main(argv: list[str] | None = None) -> int:
             workflow = load_workflow(args.workflow)
         except WorkflowInputError as exc:
             error = {"type": "input_error", "message": str(exc), "file": str(args.workflow)}
-            report = _render_report(args.format, [], error)
+            report = _render_report(args.format, [], error, workflow_format=getattr(exc, "format", "unknown"))
             _write_or_print_report(report, args.output)
             return 3
         try:
@@ -101,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
                     "message": message,
                     "file": str(args.directory),
                 }
-                print(_render_report("json", [], error))
+                print(_render_report("json", [], error, workflow_format="unknown"))
             else:
                 print(f"nodemedic: {message}", file=sys.stderr)
             return 3
@@ -114,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
                     message = "report output must not refer to an input workflow file"
                     if args.format == "json":
                         error = {"type": "output_path_error", "message": message, "file": str(args.output)}
-                        print(_render_report("json", [], error))
+                        print(_render_report("json", [], error, workflow_format="unknown"))
                     else:
                         print(f"nodemedic: {message}", file=sys.stderr)
                     return 3

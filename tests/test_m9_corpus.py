@@ -379,11 +379,13 @@ class TestM9Corpus(unittest.TestCase):
         self.assertEqual(payload["analysis_status"], "failed")
         self.assertEqual(payload["workflow_status"], "not_analyzed")
         self.assertEqual(payload["diagnostics"], [])
+        self.assertEqual(payload["format"], "api_prompt")
         self.assertEqual(
             payload["analysis_error"],
             {
                 "type": "input_error",
-                "message": "Not a supported ComfyUI UI workflow: expected a top-level 'nodes' array.",
+                "message": "API prompt JSON is not supported in v0.2; support is under "
+                           "evaluation (M10-C).",
                 "file": str(API_PROMPT_NEGATIVE),
             },
         )

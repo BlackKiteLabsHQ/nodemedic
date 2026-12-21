@@ -55,12 +55,12 @@ No corrections applied in this phase. All findings are either:
 
 No new regression tests added in this phase. Existing test coverage:
 - test_engine.py: 44 tests covering all diagnostic codes, edge cases, malformed inputs
-- test_parser.py: 6 tests covering parser acceptance gate
-- test_cli.py: 25 tests covering CLI behavior, exit codes, scan isolation
+- test_parser.py: 13 tests covering parser acceptance gate and format detection
+- test_cli.py: 48 tests covering CLI behavior, exit codes, scan isolation, format consistency, and JSON compatibility
 - test_reporters.py: 27 tests covering terminal and JSON report contracts
 - test_m9_corpus.py: 10 tests covering M9 regression corpus
 
-All 112 tests pass (1 skipped — hard links unsupported on Android/Termux).
+All 142 tests run, 141 pass, 1 skipped (hard links unsupported on Android/Termux).
 
 ## Exit criteria check
 
@@ -68,7 +68,7 @@ All 112 tests pass (1 skipped — hard links unsupported on Android/Termux).
 |---|---|
 | Every accepted finding is fixed, tested, or explicitly deferred | Complete — all 13 findings classified |
 | Each correction has a regression test | N/A — no corrections required; existing tests cover by-design behaviors |
-| Existing tests remain passing | Complete — 112 pass, 1 skipped |
+| Existing tests remain passing | Complete — 141 pass, 1 skipped (142 run) |
 | Traceability documentation is current | Complete — this document |
 
 ## Next step

@@ -40,6 +40,7 @@ def scan_directory(directory_path: str, recursive: bool = False) -> list[ScanRes
                         "file": str(path),
                     },
                     exit_code=3,
+                    format=getattr(exc, "format", "unknown"),
                 )
             )
             continue
