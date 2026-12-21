@@ -181,8 +181,8 @@ class TestM9Corpus(unittest.TestCase):
         self.assertEqual(root_nodes[4]["inputs"][0]["link"], 2)
 
         definition = workflow["definitions"]["subgraphs"][0]
-        self.assertEqual(definition["inputs"], [{"name": "model", "type": "MODEL", "linkIds": [1]}])
-        self.assertEqual(definition["outputs"], [{"name": "latent", "type": "LATENT", "linkIds": [2]}])
+        self.assertEqual(definition["inputs"], [{"name": "model", "type": "MODEL", "linkIds": [4]}])
+        self.assertEqual(definition["outputs"], [{"name": "latent", "type": "LATENT", "linkIds": [5]}])
         self.assertEqual(definition["inputNode"]["id"], -10)
         self.assertEqual(definition["inputNode"]["outputs"][0]["links"], [4])
         self.assertEqual(definition["outputNode"]["id"], -20)
