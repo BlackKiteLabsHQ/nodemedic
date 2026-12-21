@@ -123,9 +123,9 @@ Future analyzer changes that alter these outcomes will fail the regression tests
 ## Completion record
 
 - Repository-owner approval to complete M9 and squash-merge PR #9 was explicitly provided on 2026-12-21.
-- Final corrected head: `74eed7cfad9885660c2d334d018d740f34681e2c642f5353d28ed7be53a83e18`.
-- PR test matrix run `50752419019`: all four Ubuntu/Windows × Python 3.10/3.14 jobs passed.
-- PR packaging matrix run `50752418899`: all four Ubuntu/Windows × Python 3.10/3.14 jobs passed, including wheel/sdist builds, metadata checks, artifact inspection, and clean-install smoke tests.
+- Final corrected implementation and documentation head: `5156b120ddd9dd373d51901cc786c6d609f1ad2f03b644091b6c0b777ac7c93d`.
+- Final PR test matrix run `50752778952`: all four Ubuntu/Windows × Python 3.10/3.14 jobs passed.
+- Final PR packaging matrix run `50752779077`: all four Ubuntu/Windows × Python 3.10/3.14 jobs passed, including wheel/sdist builds, metadata checks, artifact inspection, and clean-install smoke tests.
 - The three P2 audit recommendations were implemented. No P0/P1 blocking defect was identified in the reviewed M9 changes.
 - Human independent review remains unassigned; maintainer-authored baselines and the AI-assisted audit are not represented as human sign-off.
 - Analyzer behavior remains frozen; external Comfyroll workflow contents remain outside the repository.
