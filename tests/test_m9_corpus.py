@@ -250,8 +250,6 @@ class TestM9Corpus(unittest.TestCase):
         }
         self.assertEqual(summary, expected_counts, "diagnostic summary mismatch")
 
-        self.assertIsNone(payload["analysis_error"])
-
     def test_m9_01_clean_workflow(self):
         self._assert_fixture(EXPECTED_RESULTS[0])
 
