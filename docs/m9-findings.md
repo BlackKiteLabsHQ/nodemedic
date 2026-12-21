@@ -68,6 +68,23 @@ On 2026-12-21, the repository owner imported all six templates listed above into
 
 This section records external validation evidence only. It does not constitute a committed regression corpus, does not demonstrate runtime executability, and does not establish a full ComfyUI runtime compatibility profile.
 
+
+
+**Direct structural investigation of the two Modular templates:**
+
+The two external JSON files were retrieved independently from the pinned source commit and their serialized node/link records were inspected directly. Both files contain the same two stale link records, which account for the three `NM302` missing-node diagnostics per workflow:
+
+| Link ID | Serialized record | Structural observation |
+|---|---|---|
+| 578 | `[578, 39, 0, 223, 1, "LATENT"]` | Source node 39 is absent. Target node 223 exists, but its `latent2` input refers to link 2698, not 578. The active serialized connection is `[2698, 964, 0, 223, 1, "LATENT"]`. Link 578 is therefore stale connection metadata, not the connection currently referenced by that target socket. |
+| 1839 | `[1839, 615, 0, 631, 1, "PIPE_LINE"]` | Both endpoint nodes 615 and 631 are absent. No surviving node input or output references link 1839. It is an orphaned serialized link record; the original author intent cannot be established from the file. |
+
+The two files each contain 191/178 nodes and 248/235 links respectively. The missing-endpoint findings are genuine under NodeMedic's strict serialized-graph integrity rule: every link endpoint must resolve to a node. This explains the analyzer output; it does not establish that either workflow's visible graph is unusable.
+
+The repository owner separately imported all six templates into ComfyUI and observed that both Modular templates, like the other four, opened with the expected layout and grouping and showed no visual errors. These observations are compatible: stale/orphaned serialized link records can coexist with a visually intact graph when the surviving node sockets do not reference those records. This is an interpretation of the inspected JSON plus the visual observation, not a claim about undocumented ComfyUI internals.
+
+**Disposition:** retain the `NM302` findings as structural-integrity diagnostics. Do not label them false positives, suppress them, or infer that the workflows fail to open. Documentation and user-facing explanations must distinguish serialized structural inconsistency from visual-open success. No external workflow content is committed or reproduced here beyond the minimal link-record evidence needed to explain the finding.
+
 ## Corpus scope and limitations
 
 - The committed corpus consists of 6 synthetic maintainer-authored fixtures across 5 categories (clean, warning-only, structural-error, nested-subgraph, large-workflow). This is the approved M9 committed regression corpus.
