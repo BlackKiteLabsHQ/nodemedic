@@ -207,6 +207,77 @@ def _validate_external_validation_schema(evidence: dict):
     assert clean_count + diagnostic_workflow_count == evidence["successfully_analysed"]
 
 
+def _validate_visual_and_structural_evidence(evidence: dict):
+    """Validate the supplementary visual-open and Modular structural evidence."""
+    source_sha = evidence["source_commit_sha"]
+    workflows = evidence["workflows"]
+    workflow_names = {item["filename"] for item in workflows}
+
+    visual = evidence.get("comfyui_visual_validation")
+    assert isinstance(visual, dict), "comfyui_visual_validation must be an object"
+    assert visual.get("performed_by") == "repository_owner"
+    assert visual.get("date") == "2026-12-21"
+    assert visual.get("source_commit_sha") == source_sha
+    assert visual.get("workflow_count") == evidence["total_workflows"] == 6
+    assert isinstance(visual.get("method"), str) and visual["method"].strip()
+    assert isinstance(visual.get("result"), str) and visual["result"].strip()
+    assert visual.get("comfyui_version") == "not_recorded"
+    assert visual.get("execution_tested") is False
+    assert workflow_names == {
+        "Comfyroll_Advanced_Template_v2.json",
+        "Comfyroll_Intermediate_Template_v2.json",
+        "Comfyroll_Modular_Template.json",
+        "Comfyroll_Modular_Template_v2.json",
+        "Comfyroll_Pro_Template.json",
+        "Comfyroll_Simple_Template_v2.json",
+    }, "visual-open evidence must cover the six recorded external workflows"
+
+    investigation = evidence.get("modular_workflow_structural_investigation")
+    assert isinstance(investigation, dict), (
+        "modular_workflow_structural_investigation must be an object"
+    )
+    assert investigation.get("source_commit_sha") == source_sha
+    assert investigation.get("files") == [
+        "Comfyroll_Modular_Template.json",
+        "Comfyroll_Modular_Template_v2.json",
+    ]
+    findings = investigation.get("common_findings")
+    assert isinstance(findings, list) and len(findings) == 2
+    by_id = {item.get("link_id"): item for item in findings if isinstance(item, dict)}
+    assert set(by_id) == {578, 1839}, "both diagnosed serialized link IDs are required"
+
+    stale = by_id[578]
+    assert stale.get("serialized_record") == [578, 39, 0, 223, 1, "LATENT"]
+    assert stale.get("missing_endpoint_node_ids") == [39]
+    assert stale.get("target_node_id") == 223
+    assert stale.get("target_socket") == "latent2"
+    assert stale.get("target_socket_references_link_id") == 2698
+    assert stale.get("active_connection_record") == [2698, 964, 0, 223, 1, "LATENT"]
+    assert isinstance(stale.get("interpretation"), str) and stale["interpretation"].strip()
+
+    orphan = by_id[1839]
+    assert orphan.get("serialized_record") == [1839, 615, 0, 631, 1, "PIPE_LINE"]
+    assert orphan.get("missing_endpoint_node_ids") == [615, 631]
+    assert orphan.get("surviving_socket_references") is False
+    assert isinstance(orphan.get("interpretation"), str) and orphan["interpretation"].strip()
+
+    for field in ("diagnostic_interpretation", "visual_open_observation", "disposition"):
+        assert isinstance(investigation.get(field), str) and investigation[field].strip(), (
+            f"modular structural investigation requires {field}"
+        )
+    assert investigation.get("execution_tested") is False
+    assert investigation.get("external_workflow_contents_embedded") is False
+    assert investigation.get("external_workflow_contents_redistributed") is False
+
+    # The structural review is supplementary evidence about the same pinned
+    # source; it must not silently become a corpus or execution claim.
+    assert evidence["evidence_role"] == "supplementary"
+    assert evidence["contents_embedded"] is False
+    assert evidence["redistributed"] is False
+    assert visual["execution_tested"] is False
+    assert investigation["execution_tested"] is False
+
+
 class TestM9Corpus(unittest.TestCase):
     """Exact regression assertions for each maintainer-authored fixture."""
 
