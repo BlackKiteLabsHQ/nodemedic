@@ -2,7 +2,7 @@
 
 **Current release:** v0.1.0
 **Baseline:** M1-M8 complete; PR #6 and PR #8 merged; the `v0.1.0` tag and published GitHub Release resolve to squash merge commit `b1a036d57fe0aa0774f91a8c84a0d442840521f43196c6687efd3c127bca6980`. M8 merged via PR #8 at `bc57b5b2e011fc6080c0afc66865842458dd520293de171e2d1ff1ce845a0549`.
-**Status:** M7 and M8 complete. M9 scope approved and implementation in progress on PR #9; M9 is not complete and remains subject to independent audit and separate completion approval. M10 remains proposed. Recording proposed milestones does not authorise implementation beyond the approved M9 scope, publication, or release actions.
+**Status:** M7, M8 and M9 complete. M9 closed through PR #9 after the approved AI-assisted audit corrections and successful final test and packaging CI. M10 remains proposed and requires separate planning approval. Completion of M9 does not authorise publication or release actions.
 
 This roadmap separates documentation close-out, distribution decisions, evidence-based validation, and future product planning. Keep the v0.1.0 implementation scope stable. Requirements in this roadmap are gates, not implied approval to perform the gated work.
 
@@ -12,7 +12,7 @@ This roadmap separates documentation close-out, distribution decisions, evidence
 |---|---|---|---|
 | M7 | Post-release documentation and planning | Correct stale pre-release statements and establish an accurate project record | Approved documentation work on `feature/m7-post-release-roadmap` |
 | M8 | Distribution decision and packaging readiness | Select and validate the GitHub-only distribution route | Complete; GitHub-only approved, PyPI deferred; packaging and CI gates passed on PR #8 |
-| M9 | Representative workflow validation | Validate a synthetic regression corpus, with external real-world workflows as supplementary evidence | Approved scope; implementation in progress on PR #9; audit and completion approval pending |
+| M9 | Representative workflow validation | Validate a synthetic regression corpus, with external real-world workflows as supplementary evidence | Complete; six synthetic fixtures, supplementary external evidence, audit corrections, and final CI/packaging gates passed; PR #9 squash-merged |
 | M10 | v0.2 planning | Convert evidence from M8/M9 into a bounded, testable next-release plan | Proposed; requires M8/M9 findings and explicit planning approval |
 
 ---
@@ -119,7 +119,7 @@ M8 closes with an approved distribution decision and verified packaging procedur
 
 ## M9 — Representative workflow validation
 
-**Status:** Approved synthetic-corpus scope. Six maintainer-authored synthetic fixtures form the committed regression corpus. External real-world Comfyroll validation (source commit `d08ac834df18f1348a29539d196d7b9b67bc2138`, retrieved 2026-12-21T07:09:15 SAST) is supplementary evidence only, not a committed regression corpus. Independent AI-assisted audit pending. No analyzer source changes.
+**Status:** Complete. Six maintainer-authored synthetic fixtures form the committed regression corpus. External real-world Comfyroll validation (source commit `d08ac834df18f1348a29539d196d7b9b67bc2138`, retrieved 2026-12-21T07:09:15+02:00) is supplementary evidence only, not a committed regression corpus. The AI-assisted read-only audit was completed; its three P2 recommendations were implemented and verified. No analyzer source changes.
 
 **Goal:** Establish how well the v0.1 static analyzer behaves on a committed synthetic regression corpus and on representative external ComfyUI UI workflow files as supplementary evidence.
 
@@ -164,12 +164,12 @@ M8 closes with an approved distribution decision and verified packaging procedur
 - Existing unit tests and cross-platform CI remain green.
 - No sensitive or unlicensed external workflow data is committed.
 - Claims remain bounded: static validation does not establish runtime executability, custom-node installation, model availability or semantic correctness.
-- Independent AI-assisted audit is pending; it is not human sign-off and has not been performed.
-- Repository-owner milestone approval is required before M9 can be closed.
+- The AI-assisted read-only audit was completed; its three P2 recommendations were implemented and the corrected head passed CI. This is not human independent review or proof of analyzer accuracy.
+- The repository owner approved M9 completion after the final verification gates passed.
 
 ### Completion gate
 
-M9 closes when the synthetic corpus and expected results are approved, external validation evidence is recorded as supplementary only, regression tests pass, CI and packaging checks are green on the final commit, and the repository owner provides milestone completion approval. Any feature expansion discovered during validation must be separately scoped and approved; it does not silently enter M9.
+M9 is complete: the synthetic corpus and expected results are approved, external validation evidence is recorded as supplementary only, regression tests pass, CI and packaging checks are green on the final commit, and the repository owner approved milestone completion. Any feature expansion discovered during validation remains separately scoped and approved; it does not silently enter M9.
 
 ---
 
@@ -249,4 +249,4 @@ These controls apply to M7-M10 and any follow-on work:
 
 ## Current execution boundary
 
-M7 and M8 are complete. M8 implementation and verification are recorded in merged PR #8 (squash merge `bc57b5b2e011fc6080c0afc66865842458dd520293de171e2d1ff1ce845a0549`). M8 completion does not authorize attaching binary assets to v0.1.0, publishing to PyPI, or starting M9/M10. M9 and M10 remain proposed and require their own explicit scope approval.
+M7 and M8 are complete. M8 implementation and verification are recorded in merged PR #8 (squash merge `bc57b5b2e011fc6080c0afc66865842458dd520293de171e2d1ff1ce845a0549`). M8 completion does not authorize attaching binary assets to v0.1.0 or publishing to PyPI. M9 is complete; M10 remains proposed and requires its own explicit planning approval.
