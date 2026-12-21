@@ -2,7 +2,7 @@
 
 **Milestone:** M9 — Representative workflow validation  
 **Branch:** `feature/m9-representative-workflow-validation`  
-**Status:** Approved synthetic-corpus scope; external validation evidence recorded; independent AI-assisted audit pending
+**Status:** Complete; approved synthetic-corpus scope, supplementary external validation, audit corrections and final CI/packaging verification passed
 **Date:** 2026-12-21
 
 ## Summary
@@ -104,7 +104,7 @@ The external Comfyroll validation produced NM302 diagnostics on two Modular work
 
 Each fixture entry in `tests/expected-results-m9.json` carries `review_status: maintainer_authored` and `independent_reviewer: pending`. No independent reviewer, approval, review date, or sign-off has been assigned. Maintainer-authored expected results are not independent review and must not be represented as such.
 
-A separate AI-assisted review is planned. That review is not human sign-off and has not yet been completed. It is recorded as `independent_review_pending` / AI-assisted review pending.
+An AI-assisted read-only audit was completed against the pre-correction PR head on 2026-12-21. It found no P0/P1 blocking implementation defect and identified three P2 recommendations: validate the visual-open and Modular structural evidence schema, remove redundant `observed_*` baseline fields, and normalize timestamp formatting. All three recommendations were implemented on the final PR head and verified by the final CI matrices. This AI-assisted audit is not human independent review or human sign-off. The per-fixture `independent_reviewer: pending` metadata remains accurate.
 
 ## Performance observations
 
@@ -120,11 +120,14 @@ No predeclared performance threshold has been approved. Any timing recorded outs
 
 Future analyzer changes that alter these outcomes will fail the regression tests. Any intentional analyzer fix requires a separate scope proposal; M9 does not authorize changes to `src/nodemedic/`.
 
-## Next steps
+## Completion record
 
-1. A separate AI-assisted review is required (ChatGPT). That review is not human sign-off and has not been performed.
-2. The repository owner must complete milestone approval if M9 is to be closed. Closing M9 requires separate explicit authorization.
-3. Keep analyzer behavior changes out of M9; any such changes require a separate scope proposal.
-4. External Comfyroll validation remains supplementary evidence only. External workflow contents must remain outside the NodeMedic repository.
+- Repository-owner approval to complete M9 and squash-merge PR #9 was explicitly provided on 2026-12-21.
+- Final corrected head: `74eed7cfad9885660c2d334d018d740f34681e2c642f5353d28ed7be53a83e18`.
+- PR test matrix run `50752419019`: all four Ubuntu/Windows × Python 3.10/3.14 jobs passed.
+- PR packaging matrix run `50752418899`: all four Ubuntu/Windows × Python 3.10/3.14 jobs passed, including wheel/sdist builds, metadata checks, artifact inspection, and clean-install smoke tests.
+- The three P2 audit recommendations were implemented. No P0/P1 blocking defect was identified in the reviewed M9 changes.
+- Human independent review remains unassigned; maintainer-authored baselines and the AI-assisted audit are not represented as human sign-off.
+- Analyzer behavior remains frozen; external Comfyroll workflow contents remain outside the repository.
 
-Until these decisions are resolved, M9 remains incomplete and this PR is not a request to merge or mark the milestone complete.
+M9 is complete. Any analyzer behavior changes require a separate scope proposal. External Comfyroll validation remains supplementary evidence only.
