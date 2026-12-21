@@ -3,6 +3,10 @@
 The baseline is maintainer-authored and is not an independent accuracy
 assessment. Assertions compare exact stable diagnostic fields rather than
 only codes or counts. Analyzer source (src/nodemedic/) remains frozen.
+
+M9 committed corpus: six synthetic maintainer-authored fixtures.
+External Comfyroll validation is supplementary evidence only; its contents
+remain outside the repository.
 """
 import contextlib
 import io
@@ -14,6 +18,7 @@ from nodemedic.cli import main
 
 BASE = Path("tests/fixtures/m9")
 EXPECTED_RESULTS_PATH = Path("tests/expected-results-m9.json")
+EXTERNAL_VALIDATION_PATH = Path("tests/m9-external-validation.json")
 API_PROMPT_NEGATIVE = Path("tests/fixtures/workflows/unsupported/api_format.json")
 DIAGNOSTIC_FIELDS = (
     "code", "severity", "title", "message", "json_path", "node_id", "link_id"
@@ -21,6 +26,9 @@ DIAGNOSTIC_FIELDS = (
 
 with open(EXPECTED_RESULTS_PATH, encoding="utf-8") as _fh:
     EXPECTED_RESULTS = json.load(_fh)
+
+with open(EXTERNAL_VALIDATION_PATH, encoding="utf-8") as _fh:
+    EXTERNAL_VALIDATION = json.load(_fh)
 
 
 def _run_check(fixture_path: Path):
@@ -91,6 +99,55 @@ def _validate_baseline_schema(entry: dict):
     assert entry.get("independent_reviewer") == "pending"
     assert "reviewed_by" not in entry
     assert "review_date" not in entry
+
+
+def _validate_external_validation_schema(evidence: dict):
+    """Validate the external Comfyroll validation evidence metadata."""
+    required_strings = (
+        "source_repository", "source_branch", "source_commit_sha",
+        "retrieval_utc", "evidence_role",
+    )
+    for field in required_strings:
+        assert field in evidence, f"external validation missing required field: {field}"
+        assert isinstance(evidence[field], str), (
+            f"external validation field {field} must be str"
+        )
+
+    # Environment is a structured dict with version metadata.
+    assert "environment" in evidence, "external validation missing 'environment'"
+    assert isinstance(evidence["environment"], dict), "external validation 'environment' must be dict"
+
+    int_fields = ("total_workflows", "successfully_analysed",
+                 "clean_workflows", "workflows_with_diagnostics",
+                 "parser_failures_or_crashes")
+    for field in int_fields:
+        value = evidence.get(field)
+        assert isinstance(value, int) and not isinstance(value, bool), (
+            f"external validation field {field} must be int"
+        )
+
+    assert evidence["total_workflows"] == 6
+    assert evidence["successfully_analysed"] == 6
+    assert evidence["parser_failures_or_crashes"] == 0
+    assert evidence["clean_workflows"] == 4
+    assert evidence["workflows_with_diagnostics"] == 2
+
+    workflows = evidence.get("workflows")
+    assert isinstance(workflows, list) and len(workflows) == 6, (
+        "external validation must list 6 workflow entries"
+    )
+    for index, wf in enumerate(workflows):
+        assert isinstance(wf, dict), f"workflows[{index}] must be an object"
+        for field in ("filename", "nodes", "links", "exit_code",
+                     "analysis_status", "diagnostic_count", "duration_seconds"):
+            assert field in wf, f"workflows[{index}] missing field: {field}"
+        assert isinstance(wf["filename"], str)
+        assert isinstance(wf["nodes"], int)
+        assert isinstance(wf["links"], int)
+        assert isinstance(wf["exit_code"], int)
+        assert isinstance(wf["analysis_status"], str)
+        assert isinstance(wf["diagnostic_count"], int)
+        assert isinstance(wf["duration_seconds"], (int, float))
 
 
 class TestM9Corpus(unittest.TestCase):
@@ -237,6 +294,17 @@ class TestM9Corpus(unittest.TestCase):
         self.assertEqual(set(files), set(expected_exit))
         for name, expected_code in expected_exit.items():
             self.assertEqual(files[name]["exit_code"], expected_code, name)
+
+    def test_external_validation_evidence_schema(self):
+        """Verify the recorded external Comfyroll validation evidence metadata."""
+        _validate_external_validation_schema(EXTERNAL_VALIDATION)
+
+        # Confirm the evidence is recorded as supplementary, not as a committed corpus.
+        self.assertEqual(EXTERNAL_VALIDATION["evidence_role"], "supplementary")
+        self.assertFalse(EXTERNAL_VALIDATION.get("contents_embedded", True),
+                         "external validation must not embed workflow contents")
+        self.assertFalse(EXTERNAL_VALIDATION.get("redistributed", False),
+                         "external validation must not redistribute workflow contents")
 
 
 if __name__ == "__main__":

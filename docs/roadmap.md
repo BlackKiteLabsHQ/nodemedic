@@ -117,56 +117,59 @@ M8 closes with an approved distribution decision and verified packaging procedur
 
 ---
 
-## M9 — Representative real-world workflow validation
+## M9 — Representative workflow validation
 
-**Goal:** Establish how well the v0.1 static analyzer behaves on representative ComfyUI UI workflow files beyond synthetic fixtures.
+**Status:** Approved synthetic-corpus scope. Six maintainer-authored synthetic fixtures form the committed regression corpus. External real-world Comfyroll validation (source commit `d08ac834df18f1348a29539d196d7b9b67bc2138`, retrieved 2026-12-21T07:09:15 SAST) is supplementary evidence only, not a committed regression corpus. Independent AI-assisted audit pending. No analyzer source changes.
 
-### Scope
+**Goal:** Establish how well the v0.1 static analyzer behaves on a committed synthetic regression corpus and on representative external ComfyUI UI workflow files as supplementary evidence.
 
-- Assemble a small, diverse corpus of saved UI workflow JSON.
-- Include workflows with ordinary graphs, nested subgraphs, custom-node references, model/widget metadata, large graphs and version variation where available.
-- Compare NodeMedic output with manually reviewed expected structural findings.
-- Record unsupported or ambiguous patterns as limitations or candidate issues, not as assumed defects.
-- Use findings to identify false positives, false negatives and gaps in diagnostics.
+### Scope (approved)
+
+- Committed regression corpus: six synthetic, maintainer-authored saved ComfyUI UI-format workflow fixtures (m9-01, m9-02, m9-03, m9-05, m9-06, m9-07) across five categories.
+- Maintainer-authored expected baselines in `tests/expected-results-m9.json`; tests compare actual results against explicit baselines.
+- A baseline `matches` result is not proof of diagnostic accuracy.
+- Supplementary external validation: six Comfyroll workflow templates downloaded from `https://github.com/Suzie1/Comfyroll-Workflow-Templates` at commit `d08ac834df18f1348a29539d196d7b9b67bc2138` (branch `main`, retrieved 2026-12-21T07:09:15 SAST). All six were valid saved UI-format JSON workflows; no parser failures or crashes; four clean; two Modular workflows produced three NM302 missing-node diagnostics each; ~0.20s per workflow. External contents remain outside the repository.
+- Redistribution of external workflows is not an M9 completion requirement. Publicly accessible external workflows may serve as test inputs, but redistribution permission is not claimed and their contents must not be added to the repository.
+- The analyzer implementation is frozen for M9. No files under `src/nodemedic/` are modified.
 
 ### Requirements before work
 
 - M7 is complete.
-- Each workflow has a lawful and documented source/provenance basis and permission or licence suitable for test-fixture use.
-- Remove personal paths, usernames, tokens, private URLs, credentials, proprietary workflow content and other sensitive data before committing fixtures. Treat workflow metadata and embedded values as untrusted until inspected.
+- Each committed fixture is synthetic and maintainer-authored, with documented provenance in `MANIFEST.md`. No external workflow content is committed.
 - Confirm fixtures are saved UI workflow JSON, not API prompt JSON.
-- Establish a review rubric and expected-result record before using corpus results to change analyzer behaviour.
+- Establish expected-result baselines before using corpus results to change analyzer behaviour.
 - Do not execute workflows, import custom-node code, load models or access remote services as part of static validation.
 - Define corpus inclusion, exclusion, retention and removal procedures before collecting files.
-- Do not use a fixture if provenance, redistribution rights or sanitisation status is uncertain.
+- External Comfyroll validation uses publicly accessible templates as supplementary evidence only; no redistribution claim is made and their contents must not be committed.
 
 ### Corpus coverage and review method
 
-- Maintain a corpus manifest for every fixture: stable fixture ID, source/provenance, permission or licence basis, original format/version when known, sanitisation status, expected-result review status and associated regression test.
-- Cover, where legally available: minimal and typical graphs; connected and disconnected nodes; valid and malformed links; subgraph-free and nested-subgraph workflows; custom-node references; model and widget metadata; unknown fields; and large workflows.
-- Include more than one ComfyUI/frontend workflow version when available and record the version evidence. Do not claim broad version coverage from a single sample.
-- Set an explicit minimum corpus size and category coverage before collection begins. The milestone owner must justify any category that cannot be represented rather than silently treating it as covered.
-- Have expected findings reviewed independently of the analyzer output where practical; record reviewer, rationale and unresolved ambiguity.
-- Classify each observed result as true positive, false positive, true negative, false negative or indeterminate, with the classification rationale.
-- Record analyzer/runtime versions, command-line options, platform and Python version used for each corpus run.
-- Define representative large-file/large-graph performance cases and record file size, node/link counts, elapsed time and peak-memory observations where measurable. Set a performance acceptance threshold before interpreting results as pass/fail.
-- Treat the corpus as a regression set, not as a complete specification of all ComfyUI workflow variants.
+- Maintain a corpus manifest for every committed fixture: stable fixture ID, source/provenance, permission or licence basis, original format/version when known, sanitisation status, expected-result review status and associated regression test.
+- The six committed synthetic fixtures cover: minimal/clean graphs (m9-01, m9-07), a warning-only inconsistent link (m9-02), a structural missing-node error (m9-03), a nested-subgraph with boundary definitions (m9-05), and a large synthetic stress fixture with branching (m9-06).
+- External Comfyroll validation provides additional coverage beyond the committed corpus: real-world templates with custom-node types, reroutes, notes, large graphs and model/conditioning/latent/VAE connections.
+- Set an explicit minimum corpus size (six committed fixtures across five categories) before collection begins.
+- External validation has no independent ground-truth oracle; diagnostic classifications beyond structural observation remain indeterminate.
+- Record analyzer/runtime versions, command-line options, platform and Python version for each run.
+- Define representative large-file/large-graph performance cases and record file size, node/link counts and elapsed time. No predeclared performance threshold is approved.
+- Treat the corpus as a regression set, not a complete specification of all ComfyUI workflow variants.
 
 ### Acceptance criteria
 
-- Corpus inventory records provenance, format/version notes, sanitisation status and redistribution permission for every fixture.
-- Corpus has an explicitly approved minimum size and category coverage, with justified exceptions documented.
-- Each fixture has a reviewed expected outcome and rationale.
+- Committed corpus: six synthetic maintainer-authored fixtures across five categories, with manifest provenance and maintainer-authored expected results.
+- Expected results are maintainer-authored baselines; a `matches` disposition is not an independent accuracy assessment.
 - Regression tests link each admitted fixture to its expected results.
 - False positives, false negatives, indeterminate outcomes and unsupported cases are recorded and dispositioned.
-- Performance observations for the agreed representative large-workflow cases are recorded against predeclared criteria.
+- Performance observations are recorded; no predeclared threshold is claimed.
+- External Comfyroll validation is recorded as supplementary evidence with source provenance and retrieval metadata.
 - Existing unit tests and cross-platform CI remain green.
-- No sensitive or unlicensed workflow data is committed.
+- No sensitive or unlicensed external workflow data is committed.
 - Claims remain bounded: static validation does not establish runtime executability, custom-node installation, model availability or semantic correctness.
+- Independent AI-assisted audit is pending; it is not human sign-off and has not been performed.
+- Repository-owner milestone approval is required before M9 can be closed.
 
 ### Completion gate
 
-M9 closes when the corpus is legally and safely usable, the agreed coverage is met or exceptions are justified, expected results are reviewed, regression tests are added, performance observations are recorded, and findings are documented. Any feature expansion discovered during validation must be separately scoped and approved; it does not silently enter M9.
+M9 closes when the synthetic corpus and expected results are approved, external validation evidence is recorded as supplementary only, regression tests pass, CI and packaging checks are green on the final commit, and the repository owner provides milestone completion approval. Any feature expansion discovered during validation must be separately scoped and approved; it does not silently enter M9.
 
 ---
 

@@ -2,14 +2,20 @@
 
 **Milestone:** M9 — Representative workflow validation  
 **Branch:** `feature/m9-representative-workflow-validation`  
-**Status:** Evaluation in progress; repository-owner decisions outstanding  
+**Status:** Approved synthetic-corpus scope; external validation evidence recorded; independent AI-assisted audit pending
 **Date:** 2026-12-21
 
 ## Summary
 
-The current corpus contains 6 synthetic saved ComfyUI UI workflow fixtures under `tests/fixtures/m9/`. Each fixture was analyzed with `nodemedic check --format json`; maintainer-authored expected outcomes are recorded in `tests/expected-results-m9.json`. The regression suite compares exact stable diagnostic fields (code, severity, title, message, JSON path, node ID and link ID), ordered diagnostic counts/codes, workflow status, summary counts, and analysis-error details. No analyzer source code (`src/nodemedic/`) was modified.
+The M9 committed regression corpus contains 6 synthetic saved ComfyUI UI workflow fixtures under `tests/fixtures/m9/`. Each fixture was analyzed with `nodemedic check --format json`; maintainer-authored expected outcomes are recorded in `tests/expected-results-m9.json`. The regression suite compares exact stable diagnostic fields (code, severity, title, message, JSON path, node ID and link ID), ordered diagnostic counts/codes, workflow status, summary counts, and analysis-error details. No analyzer source code (`src/nodemedic/`) was modified.
 
 A `matches` disposition means only that the current analyzer output matches the maintainer-authored expected baseline. It is not an independent assessment that the analyzer's result is correct.
+
+The repository owner approved the following scope model on 2026-12-21:
+
+- The six maintainer-authored synthetic fixtures are the committed regression corpus.
+- External real-world ComfyUI workflow validation (Comfyroll templates) is supplementary evidence only, not a committed regression corpus and not a full ComfyUI runtime compatibility test.
+- External workflow contents remain outside the NodeMedic repository.
 
 ## Corpus inventory
 
@@ -22,23 +28,62 @@ A `matches` disposition means only that the current analyzer output matches the 
 | m9-06 | `tests/fixtures/m9/m9-06-large-workflow.json` | large-workflow | 0 | none | matches |
 | m9-07 | `tests/fixtures/m9/m9-07-clean-multi-link.json` | clean | 0 | none | matches |
 
-All 6 fixtures were authored synthetically by the project maintainer. No real-world workflows with documented provenance and redistribution permission are included. See `tests/fixtures/m9/MANIFEST.md` for fixture provenance and review status.
+All 6 fixtures were authored synthetically by the project maintainer. No real-world workflows are included in the committed corpus. See `tests/fixtures/m9/MANIFEST.md` for fixture provenance and review status.
+
+## External real-world validation (supplementary evidence)
+
+The following external validation was performed as supplementary evidence. It is not a committed regression corpus, does not establish runtime compatibility, and does not replace the synthetic fixtures.
+
+**Source information:**
+
+- Repository: https://github.com/Suzie1/Comfyroll-Workflow-Templates
+- Source branch: `main`
+- Source commit: `d08ac834df18f1348a29539d196d7b9b67bc2138`
+- Retrieval: `2026-12-21T07:09:15 SAST`
+- Environment: NodeMedic 0.1.0, Python 3.14.6, Android 15 / aarch64 / Termux
+
+**Results (6 of 6 workflows downloaded and analysed successfully):**
+
+| Workflow | Nodes | Links | Exit Code | Status | Diagnostics | Duration |
+|---|---|---|---|---|---|---|
+| Comfyroll_Advanced_Template_v2.json | 127 | 152 | 0 | clean | 0 | ~0.20s |
+| Comfyroll_Intermediate_Template_v2.json | 95 | 116 | 0 | clean | 0 | ~0.20s |
+| Comfyroll_Modular_Template.json | 191 | 248 | 1 | issues_found | 3 NM302 | ~0.21s |
+| Comfyroll_Modular_Template_v2.json | 178 | 235 | 1 | issues_found | 3 NM302 | ~0.21s |
+| Comfyroll_Pro_Template.json | 174 | 201 | 0 | clean | 0 | ~0.21s |
+| Comfyroll_Simple_Template_v2.json | 44 | 53 | 0 | clean | 0 | ~0.20s |
+
+**Observations:**
+
+- All six were valid saved ComfyUI UI-format JSON workflows. No parser failures or analysis crashes occurred.
+- Four workflows completed cleanly with zero diagnostics.
+- Two Modular workflows produced three `NM302` missing-node diagnostics each. The missing nodes (39, 615, 631) were confirmed structurally absent from the workflow files, but workflow author intent was not established.
+- Analysis times were approximately 0.20 seconds per workflow on the test host.
+- No ground-truth oracle was available to establish diagnostic false-positive or false-negative rates.
+- External workflow contents remain outside the NodeMedic repository.
+
+This section records external validation evidence only. It does not constitute a committed regression corpus, does not demonstrate runtime executability, and does not establish a full ComfyUI runtime compatibility profile.
 
 ## Corpus scope and limitations
 
-- The corpus meets its synthetic fixture count/category floor (6 fixtures across 5 categories), but it does **not** meet the M9 roadmap requirement for suitably sanitised real-world workflows.
+- The committed corpus consists of 6 synthetic maintainer-authored fixtures across 5 categories (clean, warning-only, structural-error, nested-subgraph, large-workflow). This is the approved M9 committed regression corpus.
 - The 2000-node fixture is a synthetic structural stress fixture with branching and multiple connection types. It is not evidence of representative real-world workflow performance or topology.
-- The nested-subgraph fixture now includes explicit `inputs`/`outputs` metadata, GraphInput (-10) and GraphOutput (-20) boundary nodes, internal links, and connected root-level inputs and outputs. A dedicated test guards those relationships. This tests fixture structure and the analyzer's current static traversal; it does not establish that the workflow can execute in ComfyUI.
+- The nested-subgraph fixture includes explicit `inputs`/`outputs` metadata, GraphInput (-10) and GraphOutput (-20) boundary nodes, internal links, and connected root-level inputs and outputs. A dedicated test guards those relationships. This tests fixture structure and the analyzer's current static traversal; it does not establish that the workflow can execute in ComfyUI.
 - M9 is static validation only. It does not establish runtime executability, custom-node installation, model availability, node-class compatibility, or semantic correctness.
 - API prompt JSON is excluded from the saved UI workflow corpus and remains a separate negative-input test at `tests/fixtures/workflows/unsupported/api_format.json`.
+- External real-world validation is supplementary evidence. It is not a committed regression corpus and does not establish runtime compatibility.
 
 ## Disposition and accuracy claims
 
-All 6 fixtures currently have disposition `matches`: observed analyzer output equals the maintainer-authored expected baseline. **No independent false-positive or false-negative assessment has been performed.** The corpus is too small and synthetic to support claims about analyzer accuracy, sensitivity, specificity, or absence of diagnostic gaps. No such accuracy claim is made by this evaluation.
+All 6 committed fixtures currently have disposition `matches`: observed analyzer output equals the maintainer-authored expected baseline. **No independent false-positive or false-negative assessment has been performed.** The corpus is too small and synthetic to support claims about analyzer accuracy, sensitivity, specificity, or absence of diagnostic gaps. No such accuracy claim is made by this evaluation.
+
+The external Comfyroll validation produced NM302 diagnostics on two Modular workflows, but without a ground-truth oracle these cannot be classified as true positives or false positives. The missing-node references were confirmed structurally, but author intent was not established.
 
 ## Independent review evidence
 
 Each fixture entry in `tests/expected-results-m9.json` carries `review_status: maintainer_authored` and `independent_reviewer: pending`. No independent reviewer, approval, review date, or sign-off has been assigned. Maintainer-authored expected results are not independent review and must not be represented as such.
+
+A separate AI-assisted review is planned. That review is not human sign-off and has not yet been completed. It is recorded as `independent_review_pending` / AI-assisted review pending.
 
 ## Performance observations
 
@@ -54,11 +99,11 @@ No predeclared performance threshold has been approved. Any timing recorded outs
 
 Future analyzer changes that alter these outcomes will fail the regression tests. Any intentional analyzer fix requires a separate scope proposal; M9 does not authorize changes to `src/nodemedic/`.
 
-## Next steps — repository owner decision required
+## Next steps
 
-1. Decide whether to accept a synthetic-only corpus as a revised M9 acceptance criterion, or defer M9 until suitably sanitised real-world workflows with documented provenance and redistribution permission are available.
-2. Assign an independent reviewer if independent validation is required. The review fields must remain pending until genuine review occurs.
-3. Review the corpus size/category coverage and the bounded claims in this document.
-4. Keep analyzer behavior changes out of M9; any such changes require a separate scope proposal.
+1. A separate AI-assisted review is required (ChatGPT). That review is not human sign-off and has not been performed.
+2. The repository owner must complete milestone approval if M9 is to be closed. Closing M9 requires separate explicit authorization.
+3. Keep analyzer behavior changes out of M9; any such changes require a separate scope proposal.
+4. External Comfyroll validation remains supplementary evidence only. External workflow contents must remain outside the NodeMedic repository.
 
 Until these decisions are resolved, M9 remains incomplete and this PR is not a request to merge or mark the milestone complete.

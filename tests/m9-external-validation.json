@@ -1,0 +1,79 @@
+{
+  "evidence_role": "supplementary",
+  "description": "Supplementary external real-world validation using Comfyroll workflow templates. This is NOT a committed regression corpus. Contents remain outside the NodeMedic repository. Not a full ComfyUI runtime compatibility test.",
+  "source_repository": "https://github.com/Suzie1/Comfyroll-Workflow-Templates",
+  "source_branch": "main",
+  "source_commit_sha": "d08ac834df18f1348a29539d196d7b9b67bc2138",
+  "retrieval_utc": "2026-12-21T07:09:15 SAST (UTC+02:00)",
+  "environment": {
+    "nodemedic_version": "0.1.0",
+    "python_version": "3.14.6",
+    "operating_system": "Android 15 / aarch64 / Termux"
+  },
+  "total_workflows": 6,
+  "successfully_analysed": 6,
+  "clean_workflows": 4,
+  "workflows_with_diagnostics": 2,
+  "parser_failures_or_crashes": 0,
+  "duration_observation": "~0.20s per workflow on test host; host-dependent",
+  "ground_truth_oracle": "none available",
+  "diagnostic_classification": "NM302 missing-node references confirmed structurally; author intent not established; cannot be classified as true positive or false positive without ground truth",
+  "contents_embedded": false,
+  "redistributed": false,
+  "workflows": [
+    {
+      "filename": "Comfyroll_Advanced_Template_v2.json",
+      "nodes": 127,
+      "links": 152,
+      "exit_code": 0,
+      "analysis_status": "clean",
+      "diagnostic_count": 0,
+      "duration_seconds": 0.2042
+    },
+    {
+      "filename": "Comfyroll_Intermediate_Template_v2.json",
+      "nodes": 95,
+      "links": 116,
+      "exit_code": 0,
+      "analysis_status": "clean",
+      "diagnostic_count": 0,
+      "duration_seconds": 0.1962
+    },
+    {
+      "filename": "Comfyroll_Modular_Template.json",
+      "nodes": 191,
+      "links": 248,
+      "exit_code": 1,
+      "analysis_status": "issues_found",
+      "diagnostic_count": 3,
+      "duration_seconds": 0.2092
+    },
+    {
+      "filename": "Comfyroll_Modular_Template_v2.json",
+      "nodes": 178,
+      "links": 235,
+      "exit_code": 1,
+      "analysis_status": "issues_found",
+      "diagnostic_count": 3,
+      "duration_seconds": 0.2066
+    },
+    {
+      "filename": "Comfyroll_Pro_Template.json",
+      "nodes": 174,
+      "links": 201,
+      "exit_code": 0,
+      "analysis_status": "clean",
+      "diagnostic_count": 0,
+      "duration_seconds": 0.2067
+    },
+    {
+      "filename": "Comfyroll_Simple_Template_v2.json",
+      "nodes": 44,
+      "links": 53,
+      "exit_code": 0,
+      "analysis_status": "clean",
+      "diagnostic_count": 0,
+      "duration_seconds": 0.1966
+    }
+  ]
+}
