@@ -85,5 +85,63 @@
     "result": "All six opened with correct layout and grouping; no visual errors were observed.",
     "comfyui_version": "not_recorded",
     "execution_tested": false
+  },
+  "modular_workflow_structural_investigation": {
+    "source_commit_sha": "d08ac834df18f1348a29539d196d7b9b67bc2138",
+    "files": [
+      "Comfyroll_Modular_Template.json",
+      "Comfyroll_Modular_Template_v2.json"
+    ],
+    "common_findings": [
+      {
+        "link_id": 578,
+        "serialized_record": [
+          578,
+          39,
+          0,
+          223,
+          1,
+          "LATENT"
+        ],
+        "missing_endpoint_node_ids": [
+          39
+        ],
+        "target_node_id": 223,
+        "target_socket": "latent2",
+        "target_socket_references_link_id": 2698,
+        "active_connection_record": [
+          2698,
+          964,
+          0,
+          223,
+          1,
+          "LATENT"
+        ],
+        "interpretation": "Stale serialized link record; target socket references a different active link."
+      },
+      {
+        "link_id": 1839,
+        "serialized_record": [
+          1839,
+          615,
+          0,
+          631,
+          1,
+          "PIPE_LINE"
+        ],
+        "missing_endpoint_node_ids": [
+          615,
+          631
+        ],
+        "surviving_socket_references": false,
+        "interpretation": "Orphaned serialized link record; author intent unknown."
+      }
+    ],
+    "diagnostic_interpretation": "Three NM302 missing-endpoint findings per Modular workflow: link 578 has one missing endpoint; link 1839 has two. Both records violate strict serialized-link endpoint integrity.",
+    "visual_open_observation": "Repository owner imported all six pinned templates; both Modular templates opened with expected layout/grouping and no visual errors.",
+    "disposition": "Retain NM302 as a structural-integrity finding. Do not classify as false positive or infer visual-open failure. Visual-open success does not establish execution or semantic correctness.",
+    "execution_tested": false,
+    "external_workflow_contents_embedded": false,
+    "external_workflow_contents_redistributed": false
   }
 }
