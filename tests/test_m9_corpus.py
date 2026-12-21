@@ -184,17 +184,17 @@ class TestM9Corpus(unittest.TestCase):
         self.assertEqual(definition["inputs"], [{"name": "model", "type": "MODEL", "linkIds": [1]}])
         self.assertEqual(definition["outputs"], [{"name": "latent", "type": "LATENT", "linkIds": [2]}])
         self.assertEqual(definition["inputNode"]["id"], -10)
-        self.assertEqual(definition["inputNode"]["outputs"][0]["links"], [1])
+        self.assertEqual(definition["inputNode"]["outputs"][0]["links"], [4])
         self.assertEqual(definition["outputNode"]["id"], -20)
-        self.assertEqual(definition["outputNode"]["inputs"][0]["link"], 2)
+        self.assertEqual(definition["outputNode"]["inputs"][0]["link"], 5)
         self.assertEqual(definition["links"], [
-            [1, -10, 0, 5, 0, "MODEL"],
-            [2, 5, 0, -20, 0, "LATENT"],
+            [4, -10, 0, 5, 0, "MODEL"],
+            [5, 5, 0, -20, 0, "LATENT"],
         ])
         internal_node = definition["nodes"][0]
         self.assertEqual(internal_node["type"], "KSampler")
-        self.assertEqual(internal_node["inputs"][0]["link"], 1)
-        self.assertEqual(internal_node["outputs"][0]["links"], [2])
+        self.assertEqual(internal_node["inputs"][0]["link"], 4)
+        self.assertEqual(internal_node["outputs"][0]["links"], [5])
 
     def test_api_prompt_negative_input(self):
         """API prompt JSON is rejected as a non-saved-UI-workflow input error."""
