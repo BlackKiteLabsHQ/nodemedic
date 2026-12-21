@@ -3,9 +3,6 @@
     "fixture_id": "m9-01",
     "file": "tests/fixtures/m9/m9-01-clean-workflow.json",
     "category": "clean",
-    "observed_exit_code": 0,
-    "observed_diagnostic_codes": [],
-    "observed_analysis_error": null,
     "expected_exit_code": 0,
     "expected_workflow_status": "clean",
     "expected_diagnostic_codes": [],
@@ -20,11 +17,6 @@
     "fixture_id": "m9-02",
     "file": "tests/fixtures/m9/m9-02-warning-link.json",
     "category": "warning-only",
-    "observed_exit_code": 0,
-    "observed_diagnostic_codes": [
-      "NM305"
-    ],
-    "observed_analysis_error": null,
     "expected_exit_code": 0,
     "expected_workflow_status": "issues_found",
     "expected_diagnostic_codes": [
@@ -51,11 +43,6 @@
     "fixture_id": "m9-03",
     "file": "tests/fixtures/m9/m9-03-missing-node.json",
     "category": "structural-error",
-    "observed_exit_code": 1,
-    "observed_diagnostic_codes": [
-      "NM302"
-    ],
-    "observed_analysis_error": null,
     "expected_exit_code": 1,
     "expected_workflow_status": "issues_found",
     "expected_diagnostic_codes": [
@@ -82,9 +69,6 @@
     "fixture_id": "m9-05",
     "file": "tests/fixtures/m9/m9-05-nested-subgraph.json",
     "category": "nested-subgraph",
-    "observed_exit_code": 0,
-    "observed_diagnostic_codes": [],
-    "observed_analysis_error": null,
     "expected_exit_code": 0,
     "expected_workflow_status": "clean",
     "expected_diagnostic_codes": [],
@@ -99,9 +83,6 @@
     "fixture_id": "m9-06",
     "file": "tests/fixtures/m9/m9-06-large-workflow.json",
     "category": "large-workflow",
-    "observed_exit_code": 0,
-    "observed_diagnostic_codes": [],
-    "observed_analysis_error": null,
     "expected_exit_code": 0,
     "expected_workflow_status": "clean",
     "expected_diagnostic_codes": [],
@@ -116,9 +97,6 @@
     "fixture_id": "m9-07",
     "file": "tests/fixtures/m9/m9-07-clean-multi-link.json",
     "category": "clean",
-    "observed_exit_code": 0,
-    "observed_diagnostic_codes": [],
-    "observed_analysis_error": null,
     "expected_exit_code": 0,
     "expected_workflow_status": "clean",
     "expected_diagnostic_codes": [],
