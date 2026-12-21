@@ -56,6 +56,7 @@ def scan_directory(directory_path: str, recursive: bool = False) -> list[ScanRes
                         "file": str(path),
                     },
                     exit_code=3,
+                    format=workflow.format,
                 )
             )
             continue
@@ -66,6 +67,7 @@ def scan_directory(directory_path: str, recursive: bool = False) -> list[ScanRes
                 file_path=str(path),
                 diagnostics=tuple(diagnostics),
                 exit_code=exit_code,
+                format=workflow.format,
             )
         )
 

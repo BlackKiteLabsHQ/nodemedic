@@ -1,0 +1,32 @@
+{
+  "nodes": [
+    {
+      "id": 1,
+      "type": "CheckpointLoaderSimple",
+      "inputs": [
+        {"name": "ckpt_name", "type": "COMBO", "link": null}
+      ],
+      "outputs": [
+        {"name": "MODEL", "type": "MODEL", "links": []},
+        {"name": "CLIP", "type": "CLIP", "links": []},
+        {"name": "VAE", "type": "VAE", "links": []}
+      ],
+      "widgets_values": ["model.safetensors"],
+      "widgets_values_named": {"ckpt_name": "model.safetensors"}
+    },
+    {
+      "id": 2,
+      "type": "KSampler",
+      "inputs": [
+        {"name": "model", "type": "MODEL", "link": null},
+        {"name": "seed", "type": "INT", "link": null},
+        {"name": "steps", "type": "INT", "link": null},
+        {"name": "cfg", "type": "FLOAT", "link": null}
+      ],
+      "outputs": [{"name": "LATENT", "type": "LATENT", "links": []}],
+      "widgets_values": [891847539096612, "fixed", 30, 8.5],
+      "widgets_values_named": {"seed": 891847539096612, "steps": 30, "cfg": 8.5}
+    }
+  ],
+  "links": []
+}

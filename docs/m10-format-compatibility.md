@@ -1,0 +1,157 @@
+# NodeMedic M10-B — ComfyUI Saved UI Workflow Format Compatibility
+
+**Milestone:** M10 — v0.2 corrective, compatibility and offline distribution
+**Work package:** M10-B (P0) — ComfyUI saved UI workflow compatibility
+**Branch:** feature/m10-v0.2-planning
+**Status:** Complete — format detection added, regression fixtures added, documentation recorded
+
+## 1. Supported format
+
+| Item | Value |
+|---|---|
+| Primary format | Saved ComfyUI UI workflow JSON |
+| Format identifier | `saved_ui_workflow` |
+| Detection heuristic | Top-level `nodes` key is a list |
+| Parser acceptance gate | Root must be a dict; `nodes` must be a list; `links` must be a list or null |
+| Parser rejection | Non-dict root, missing/non-list `nodes`, non-list `links` (exit code 3) |
+| API prompt JSON | Rejected as unsupported input (exit code 3), tested as negative input |
+
+## 2. Format detection
+
+NodeMedic detects the input format during parsing and reports it:
+
+- **`saved_ui_workflow`** — document has a top-level `nodes` array. Accepted and analyzed.
+- **`api_prompt`** — document has string-keyed entries each containing `class_type` (heuristic). Rejected as unsupported input.
+- **`unknown`** — document does not match either pattern. Rejected as unsupported input.
+
+The format is reported in the JSON report as an additive `format` field at the top level of single-file reports and per-file in batch reports. This does not change the existing JSON report contract — it is additive only.
+
+## 3. Supported UI workflow structures
+
+The parser tolerates the full ComfyUI saved UI workflow schema, including fields it does not interpret. Only `nodes`, `links`, and `definitions` are read; all other root-level fields are ignored safely.
+
+### Node structure
+
+| Field | Type | Required | Handling |
+|---|---|---|---|
+| `id` | string or int | Yes | Validated as identifier; invalid → NM203 |
+| `type` | string | No (warning if missing) | Validated as non-empty string; missing → NM202 warning |
+| `pos` | any | No | Tolerated, not validated |
+| `size` | any | No | Tolerated, not validated |
+| `flags` | any | No | Tolerated, not validated |
+| `order` | any | No | Tolerated, not validated |
+| `mode` | any | No | Tolerated, not validated |
+| `inputs` | array | No | Must be array if present; invalid → NM103 |
+| `outputs` | array | No | Must be array if present; invalid → NM103 |
+| `widgets_values` | any | No | Tolerated, not validated |
+| `widgets_values_named` | any | No | Tolerated, not validated |
+| `properties` | any | No | Tolerated, not validated |
+| Unknown fields | any | No | Tolerated, not validated |
+
+### Link structure
+
+ComfyUI link format: `[id, origin_id, origin_slot, target_id, target_slot, link_type]`
+
+| Index | Field | Type | Required | Handling |
+|---|---|---|---|---|
+| 0 | `id` | string or int | Yes | Validated; invalid → NM301 |
+| 1 | `origin_id` | string or int | Yes | Must exist in nodes; missing → NM302 |
+| 2 | `origin_slot` | int | Yes | Must be non-negative int; invalid → NM303 warning |
+| 3 | `target_id` | string or int | Yes | Must exist in nodes; missing → NM302 |
+| 4 | `target_slot` | int | Yes | Must be non-negative int; invalid → NM303 warning |
+| 5 | `link_type` | string or null | No | Must be string or null; non-string → NM301 |
+
+Links that do not match this 6-element structure are skipped by the parser (tolerated) and re-validated by the engine (diagnosed).
+
+### Node-side link references
+
+Node input slots may contain a `link` field referencing a link ID. Node output slots may contain a `links` array referencing link IDs. The engine cross-checks these against the graph link collection:
+
+- Mismatched references → NM305 warning
+- Malformed link IDs → NM301 error
+- Missing output link references → NM305 warning
+
+### Subgraphs
+
+| Structure | Handling |
+|---|---|
+| `definitions.subgraphs` array | Indexed by UUID `id` |
+| Subgraph instance node (`type` is a UUID matching a definition) | Resolved and recursively validated |
+| Missing definition (root graph) | NM401 error |
+| Missing definition (nested subgraph) | NM403 error |
+| Recursive subgraph reference | NM404 error |
+| Malformed subgraph definition | NM402 error |
+| GraphInput boundary node (-10) | Valid link endpoint in subgraph scope |
+| GraphOutput boundary node (-20) | Valid link endpoint in subgraph scope |
+| Unreferenced subgraph definitions | Still validated independently |
+
+### Groups and visual metadata
+
+| Field | Handling |
+|---|---|
+| `groups` array | Tolerated, not validated |
+| Node `pos`/`size`/`flags`/`order`/`mode` | Tolerated, not validated |
+| Root `config`, `extra`, `version`, `revision` | Tolerated, not validated |
+| Root `id`, `last_node_id`, `last_link_id` | Tolerated, not validated |
+
+## 4. Unknown-field handling
+
+Unknown fields at any level (root, node, input slot, output slot, link) are tolerated. The parser reads only `nodes`, `links`, and `definitions`. Unknown fields are preserved in the source document but not interpreted. This accommodates ComfyUI schema evolution and frontend-added metadata.
+
+## 5. Optional vs absent vs malformed
+
+| Condition | Parser behavior | Engine behavior |
+|---|---|---|
+| Missing `links` key | Defaults to `[]` | No diagnostics |
+| `links: null` | Defaults to `[]` | No diagnostics |
+| `links: "not-a-list"` | Input error (exit 3) | N/A |
+| Missing node `type` | Accepted (type=None) | NM202 warning |
+| Node `inputs: "not-a-list"` | Accepted (stored as-is) | NM103 error |
+| Link 6th field non-string | Accepted by parser | NM301 error |
+| Non-dict node entry | Skipped by parser | NM101 error |
+| Malformed link entry | Skipped by parser | NM301 error |
+
+## 6. What is explicitly NOT supported
+
+| Item | Reason |
+|---|---|
+| API prompt JSON | Different representation (execution-oriented vs editable graph). Rejected as input error. See M10-C for conditional investigation. |
+| Runtime execution | NodeMedic is a static analyzer; it does not launch ComfyUI or execute workflows. |
+| Custom-node execution | Custom-node code is never imported or executed. |
+| Model/asset verification | NodeMedic does not check for model file existence or availability. |
+| Universal ComfyUI-version compatibility | Supported structures are documented; no claim is made about all ComfyUI versions. |
+
+## 7. Regression fixtures
+
+| Fixture | Category | Exit code | Expected diagnostics |
+|---|---|---|---|
+| `tests/fixtures/workflows/ui/minimal.json` | Minimal valid UI workflow | 0 | None |
+| `tests/fixtures/workflows/ui/with_unknown_fields.json` | Extra unknown root and node fields | 0 | None |
+| `tests/fixtures/workflows/ui/with_groups.json` | Groups and visual metadata | 0 | None |
+| `tests/fixtures/workflows/ui/unknown_node_types.json` | Unknown custom node types | 0 | None |
+| `tests/fixtures/workflows/ui/with_widget_variants.json` | Mixed widget value types | 0 | None |
+| `tests/fixtures/workflows/ui/missing_optional_fields.json` | Optional fields absent | 0 | None |
+| `tests/fixtures/workflows/ui/invalid_field_types.json` | Non-array inputs, non-string link type | 1 | NM103, NM301 |
+
+All six M9 synthetic fixtures remain part of the regression corpus:
+- `m9-01-clean-workflow.json` → exit 0, clean
+- `m9-02-warning-link.json` → exit 0, NM305 warning
+- `m9-03-missing-node.json` → exit 1, NM302 error
+- `m9-05-nested-subgraph.json` → exit 0, clean
+- `m9-06-large-workflow.json` → exit 0, clean
+- `m9-07-clean-multi-link.json` → exit 0, clean
+
+## 8. Limitations
+
+- Format detection is heuristic-based (API prompt detection uses a simple `class_type` check). It does not guarantee correct classification of all edge cases.
+- No format version is extracted from the `version` field (tolerated but not interpreted).
+- Widget values are tolerated but not validated against node type expectations.
+- Slot bounds are only checked when the saved workflow contains the corresponding node slot metadata.
+
+## 9. Related documents
+
+- `docs/m10-plan.md` — M10 specification and work package definitions
+- `docs/m10-findings-traceability.md` — v0.1 corrective audit findings
+- `docs/m10-json-contract.md` — JSON report and diagnostic compatibility (M10-E)
+- `docs/diagnostics.md` — NM101–NM404 diagnostic reference
+- `docs/architecture.md` — Component and data-flow overview

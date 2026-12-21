@@ -35,9 +35,9 @@ def _same_file(input_path: Path, output_path: Path) -> bool:
     except OSError:
         return True
 
-def _render_report(output_format: str, diagnostics: list, analysis_error: dict[str, Any] | None = None) -> str:
+def _render_report(output_format: str, diagnostics: list, analysis_error: dict[str, Any] | None = None, workflow_format: str = "saved_ui_workflow") -> str:
     if output_format == "json":
-        return json_report.render(diagnostics, analysis_error=analysis_error)
+        return json_report.render(diagnostics, analysis_error=analysis_error, workflow_format=workflow_format)
     return terminal.render(diagnostics, analysis_error=analysis_error)
 
 def _write_or_print_report(report: str, output_path: Path | None) -> bool:
@@ -84,11 +84,11 @@ def main(argv: list[str] | None = None) -> int:
                 "message": "Workflow nesting exceeds the analyzer's safe depth.",
                 "file": str(args.workflow),
             }
-            report = _render_report(args.format, [], error)
+            report = _render_report(args.format, [], error, workflow_format=workflow.format)
             if not _write_or_print_report(report, args.output):
                 return 3
             return 3
-        report = _render_report(args.format, diagnostics)
+        report = _render_report(args.format, diagnostics, workflow_format=workflow.format)
         if not _write_or_print_report(report, args.output):
             return 3
         return 1 if any(item.severity.value == "error" for item in diagnostics) else 0

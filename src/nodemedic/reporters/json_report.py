@@ -5,7 +5,7 @@ from nodemedic.models import Diagnostic, Severity, ScanResult
 
 SCHEMA_VERSION = "1.0"
 
-def render(diagnostics: list[Diagnostic], *, analysis_error: dict[str, Any] | None = None) -> str:
+def render(diagnostics: list[Diagnostic], *, analysis_error: dict[str, Any] | None = None, workflow_format: str = "saved_ui_workflow") -> str:
     """Serialize workflow findings separately from analysis failures."""
     errors = sum(item.severity.value == "error" for item in diagnostics)
     warnings = sum(item.severity.value == "warning" for item in diagnostics)
@@ -13,6 +13,7 @@ def render(diagnostics: list[Diagnostic], *, analysis_error: dict[str, Any] | No
     failed = analysis_error is not None
     payload = {
         "schema_version": SCHEMA_VERSION,
+        "format": workflow_format,
         "analysis_status": "failed" if failed else "completed",
         "workflow_status": "not_analyzed" if failed else ("issues_found" if diagnostics else "clean"),
         "analysis_error": analysis_error,
@@ -39,7 +40,7 @@ def render_batch(results: list[ScanResult]) -> str:
     total_info = 0
 
     for result in results:
-        file_payload: dict[str, Any] = {"file": result.file_path, "exit_code": result.exit_code}
+        file_payload: dict[str, Any] = {"file": result.file_path, "exit_code": result.exit_code, "format": result.format if hasattr(result, 'format') else "saved_ui_workflow"}
         if result.analysis_error is not None:
             error_files += 1
             file_payload["analysis_error"] = result.analysis_error

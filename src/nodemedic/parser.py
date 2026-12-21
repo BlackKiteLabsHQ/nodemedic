@@ -92,10 +92,45 @@ def load_workflow(path: str | Path) -> ParsedWorkflow:
     if not isinstance(definitions, dict):
         definitions = {}
 
+    workflow_format = _detect_format(document)
+
     return ParsedWorkflow(
         file_path=file_path,
         source=document,
         nodes=tuple(nodes),
         links=tuple(links),
         definitions=definitions,
+        format=workflow_format,
     )
+
+
+def _detect_format(document: dict[str, Any]) -> str:
+    """Detect the ComfyUI workflow format from the parsed JSON document.
+
+    Returns ``saved_ui_workflow`` for documents with a top-level ``nodes``
+    array (the editable graph format). Returns ``api_prompt`` for documents
+    that look like execution-oriented API prompt JSON (string-keyed nodes
+    with ``class_type``). Returns ``unknown`` otherwise.
+    """
+    if not isinstance(document, dict):
+        return "unknown"
+    if isinstance(document.get("nodes"), list):
+        return "saved_ui_workflow"
+    if _looks_like_api_prompt(document):
+        return "api_prompt"
+    return "unknown"
+
+
+def _looks_like_api_prompt(document: dict[str, Any]) -> bool:
+    """Heuristic: API prompt JSON uses string keys mapping to node objects
+    that each contain a ``class_type`` field and an ``inputs`` mapping."""
+    if not document:
+        return False
+    for key, value in document.items():
+        if not isinstance(key, str):
+            return False
+        if not isinstance(value, dict):
+            return False
+        if "class_type" not in value:
+            return False
+    return True

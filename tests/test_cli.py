@@ -181,12 +181,23 @@ class CliTests(unittest.TestCase):
     def test_scan_directory_all_fixtures(self):
         from nodemedic.scanner import scan_directory
         results = scan_directory("tests/fixtures/workflows", recursive=True)
-        self.assertEqual(len(results), 4)
+        self.assertEqual(len(results), 11)
         by_path = {Path(r.file_path).as_posix(): r for r in results}
         self.assertEqual(by_path["tests/fixtures/workflows/valid/known_working.json"].exit_code, 0)
         self.assertEqual(by_path["tests/fixtures/workflows/warnings/broken_connections.json"].exit_code, 0)
         self.assertEqual(by_path["tests/fixtures/workflows/realworld/example_workflow.json"].exit_code, 0)
         self.assertEqual(by_path["tests/fixtures/workflows/unsupported/api_format.json"].exit_code, 3)
+        # New M10-B UI compatibility fixtures all pass (clean, exit 0)
+        for ui_name in ("minimal.json", "with_unknown_fields.json", "with_groups.json",
+                        "unknown_node_types.json", "with_widget_variants.json",
+                        "missing_optional_fields.json"):
+            key = f"tests/fixtures/workflows/ui/{ui_name}"
+            self.assertIn(key, by_path)
+            self.assertEqual(by_path[key].exit_code, 0, f"{ui_name} should be clean")
+        # invalid_field_types.json has NM103 + NM301 errors -> exit 1
+        self.assertEqual(
+            by_path["tests/fixtures/workflows/ui/invalid_field_types.json"].exit_code, 1
+        )
 
     def test_scan_directory_with_all_fixture_types(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -368,6 +379,100 @@ class CliTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             code = main(["check", str(path)])
         self.assertEqual(code, 0)
+
+
+class TestM10BUiCompatibility(unittest.TestCase):
+    """ComfyUI saved UI workflow compatibility tests (M10-B)."""
+
+    UI_DIR = Path("tests/fixtures/workflows/ui")
+
+    def _check(self, name: str):
+        path = self.UI_DIR / name
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout):
+            code = main(["check", str(path), "--format", "json"])
+        return code, json.loads(stdout.getvalue())
+
+    def test_minimal_ui_workflow_is_clean(self):
+        code, payload = self._check("minimal.json")
+        self.assertEqual(code, 0)
+        self.assertEqual(payload["analysis_status"], "completed")
+        self.assertEqual(payload["workflow_status"], "clean")
+        self.assertEqual(payload["format"], "saved_ui_workflow")
+        self.assertEqual(payload["diagnostics"], [])
+
+    def test_ui_workflow_with_unknown_fields_tolerated(self):
+        code, payload = self._check("with_unknown_fields.json")
+        self.assertEqual(code, 0)
+        self.assertEqual(payload["workflow_status"], "clean")
+        self.assertEqual(payload["format"], "saved_ui_workflow")
+        self.assertEqual(payload["diagnostics"], [])
+
+    def test_ui_workflow_with_groups_tolerated(self):
+        code, payload = self._check("with_groups.json")
+        self.assertEqual(code, 0)
+        self.assertEqual(payload["workflow_status"], "clean")
+        self.assertEqual(payload["format"], "saved_ui_workflow")
+        self.assertEqual(payload["diagnostics"], [])
+
+    def test_ui_workflow_with_unknown_node_types_tolerated(self):
+        code, payload = self._check("unknown_node_types.json")
+        self.assertEqual(code, 0)
+        self.assertEqual(payload["workflow_status"], "clean")
+        self.assertEqual(payload["format"], "saved_ui_workflow")
+        self.assertEqual(payload["diagnostics"], [])
+
+    def test_ui_workflow_with_widget_variants_clean(self):
+        code, payload = self._check("with_widget_variants.json")
+        self.assertEqual(code, 0)
+        self.assertEqual(payload["workflow_status"], "clean")
+        self.assertEqual(payload["format"], "saved_ui_workflow")
+        self.assertEqual(payload["diagnostics"], [])
+
+    def test_ui_workflow_with_missing_optional_fields_clean(self):
+        code, payload = self._check("missing_optional_fields.json")
+        self.assertEqual(code, 0)
+        self.assertEqual(payload["workflow_status"], "clean")
+        self.assertEqual(payload["format"], "saved_ui_workflow")
+        self.assertEqual(payload["diagnostics"], [])
+
+    def test_ui_workflow_with_invalid_field_types_reports_errors(self):
+        code, payload = self._check("invalid_field_types.json")
+        self.assertEqual(code, 1)
+        self.assertEqual(payload["workflow_status"], "issues_found")
+        self.assertEqual(payload["format"], "saved_ui_workflow")
+        codes = [d["code"] for d in payload["diagnostics"]]
+        self.assertIn("NM103", codes)
+        self.assertIn("NM301", codes)
+
+    def test_format_field_present_in_json_report(self):
+        """Format field is additive and present in all JSON reports."""
+        path = Path("tests/fixtures/workflows/valid/known_working.json")
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout):
+            code = main(["check", str(path), "--format", "json"])
+        payload = json.loads(stdout.getvalue())
+        self.assertIn("format", payload)
+        self.assertEqual(payload["format"], "saved_ui_workflow")
+
+    def test_m9_fixtures_still_pass_after_format_change(self):
+        """Regression guard: all six M9 fixtures remain valid after format detection added."""
+        from nodemedic.cli import main as check_main
+        m9_dir = Path("tests/fixtures/m9")
+        expected = {
+            "m9-01-clean-workflow.json": 0,
+            "m9-02-warning-link.json": 0,
+            "m9-03-missing-node.json": 1,
+            "m9-05-nested-subgraph.json": 0,
+            "m9-06-large-workflow.json": 0,
+            "m9-07-clean-multi-link.json": 0,
+        }
+        for name, expected_code in expected.items():
+            path = m9_dir / name
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                code = check_main(["check", str(path), "--format", "json"])
+            self.assertEqual(code, expected_code, f"{name} exit code changed after format detection")
 
 
 if __name__ == "__main__":

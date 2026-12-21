@@ -1,0 +1,57 @@
+{
+  "nodes": [
+    {
+      "id": 1,
+      "type": "CheckpointLoaderSimple",
+      "inputs": [
+        {"name": "ckpt_name", "type": "COMBO", "link": null}
+      ],
+      "outputs": [
+        {"name": "MODEL", "type": "MODEL", "links": []},
+        {"name": "CLIP", "type": "CLIP", "links": []},
+        {"name": "VAE", "type": "VAE", "links": []}
+      ],
+      "widgets_values": ["model.safetensors"],
+      "widgets_values_named": {"ckpt_name": "model.safetensors"}
+    },
+    {
+      "id": 2,
+      "type": "EmptyLatentImage",
+      "inputs": [
+        {"name": "width", "type": "INT", "link": null},
+        {"name": "height", "type": "INT", "link": null},
+        {"name": "batch_size", "type": "INT", "link": null}
+      ],
+      "outputs": [{"name": "LATENT", "type": "LATENT", "links": []}],
+      "widgets_values": [512, 512, 1],
+      "widgets_values_named": {"width": 512, "height": 512, "batch_size": 1}
+    },
+    {
+      "id": 3,
+      "type": "KSampler",
+      "inputs": [
+        {"name": "model", "type": "MODEL", "link": null},
+        {"name": "positive", "type": "CONDITIONING", "link": null},
+        {"name": "negative", "type": "CONDITIONING", "link": null},
+        {"name": "latent_image", "type": "LATENT", "link": null},
+        {"name": "seed", "type": "INT", "link": null}
+      ],
+      "outputs": [{"name": "LATENT", "type": "LATENT", "links": []}],
+      "widgets_values": [1, "randomize", 20, 7, "euler", "normal", 1],
+      "widgets_values_named": {"seed": 1, "steps": 20, "cfg": 7}
+    }
+  ],
+  "links": [],
+  "groups": [
+    {
+      "id": "group-1",
+      "title": "Load and sample",
+      "bounding_box": [50, 50, 600, 400],
+      "color": "#808080",
+      "nodes": [1, 2, 3]
+    }
+  ],
+  "config": {},
+  "extra": {},
+  "version": 0.4
+}
