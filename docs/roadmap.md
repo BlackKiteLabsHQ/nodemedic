@@ -197,7 +197,7 @@ Each candidate needs its own v0.3 scope, design, acceptance criteria and owner a
 
 **Goal:** Deliver a corrective v0.2 release that resolves accepted v0.1 findings, improves compatibility with ComfyUI workflow formats, and provides practical standalone offline installation through Windows and Linux binaries.
 
-**Approved product direction:** The three defining outcomes are more reliable analysis, better ComfyUI format compatibility, and easier offline deployment. Saved UI workflow JSON remains the primary format. API prompt JSON is conditional on a feasibility/design gate and must not be treated as equivalent to UI workflow JSON without evidence.
+**Approved product direction:** The three defining outcomes are more reliable analysis, better saved UI workflow compatibility, and easier offline deployment. Saved UI workflow JSON remains the supported input format for v0.2. API prompt JSON analysis is deferred to the v0.3 backlog; the current parser only heuristically classifies and rejects API-shaped input.
 
 ### Scope
 
@@ -227,7 +227,7 @@ Each candidate needs its own v0.3 scope, design, acceptance criteria and owner a
 |---|---|---|
 | M10-A — v0.1 corrective audit | P0 | Accepted findings fixed, tested or explicitly deferred with rationale |
 | M10-B — ComfyUI UI compatibility | P0 | Supported format variations documented and covered by regression tests |
-| M10-C — API prompt JSON | P1 / conditional | Feasibility decision; support only with distinct, reliable format handling |
+| M10-C — API prompt JSON | P1 / conditional | Complete — feasibility decision recorded; analysis deferred to v0.3 |
 | M10-D — standalone binaries | P0 | Windows/Linux binaries run offline on clean systems without Python |
 | M10-E — report/diagnostic compatibility | P0 | Existing JSON consumer contract and diagnostic meanings preserved wherever practical |
 | M10-F — security, privacy and resilience | P0 | Bounded parsing, adversarial-input tests, offline/read-only guarantees |
