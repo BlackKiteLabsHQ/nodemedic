@@ -2,7 +2,7 @@
 
 **Repository:** BlackKiteLabsHQ/nodemedic
 **Target release:** v0.1.0
-**Status:** M1-M6 implementation and validation complete; PR #6 merged; tag `v0.1.0` and the published GitHub Release point to the final squash merge commit `b1a036d57fe0aa0774f91a8c84a0d442840521f43196c6687efd3c127bca6980`. M7-M9 are complete; M10 v0.2 scope is approved as a corrective, ComfyUI compatibility and offline-distribution milestone; implementation has not started. See [docs/roadmap.md](docs/roadmap.md) and [docs/m10-plan.md](docs/m10-plan.md).
+**Status:** M1-M6 implementation and validation complete; PR #6 merged; tag `v0.1.0` and the published GitHub Release point to the final squash merge commit `b1a036d57fe0aa0774f91a8c84a0d442840521f43196c6687efd3c127bca6980`. M7-M9 are complete. M10 v0.2 implementation has started on `feature/m10-v0.2-planning`; it is not accepted or release-ready. See [docs/roadmap.md](docs/roadmap.md), [docs/m10-plan.md](docs/m10-plan.md), and the [M10 acceptance audit](docs/m10-acceptance-audit.md).
 **Language:** Python 3.10+
 **Primary input:** ComfyUI saved UI workflow JSON
 **Operating model:** Local, offline, read-only static analysis
