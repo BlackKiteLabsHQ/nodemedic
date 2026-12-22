@@ -1,0 +1,82 @@
+# M10-D — Standalone Binary Design and Licensing Record
+
+**Decision:** Use PyInstaller 6.22.3 in one-file console mode for the v0.2 Windows x86-64 and Linux x86-64 deliverables.
+**Status:** Implementation added; clean-runner build and offline smoke-test evidence must pass on the exact PR head before M10-D is accepted.
+
+## 1. Requirements
+
+- Run without a preinstalled Python interpreter, pip, NodeMedic package, or runtime package downloads.
+- Support the same CLI commands and exit codes as the Python package.
+- Build separately for each target OS; no cross-compilation assumption.
+- Keep the application runtime dependency set to Python plus the standard library.
+- Include the NodeMedic MIT licence, Python runtime licence, third-party notices, SBOM, source/build provenance and SHA-256 checksums.
+- Do not bundle ComfyUI, models, checkpoints, custom nodes or user environments.
+
+## 2. Packaging approach comparison
+
+| Approach | Standalone runtime | Build characteristics | Licence / redistribution assessment | Decision |
+|---|---|---|---|---|
+| PyInstaller one-file | Bundles the interpreter and application dependencies into a self-contained executable | Mature Windows/Linux support; build on each target OS; one-file mode extracts to a temporary directory at startup | GPLv2-or-later with a bootloader exception permitting distribution of executables built from the user's own source under the application's licence, subject to bundled dependency licences | **Selected** |
+| Nuitka standalone/one-file | Bundles the Python runtime and required dependencies; can create a one-file executable | Compiles Python modules and requires a C toolchain/build orchestration; greater build complexity for a standard-library-only CLI | AGPLv3 with a created-binaries exception; still requires review of bundled runtime and compiler-related components | Viable alternative; not selected for v0.2 |
+| Python zipapp | Packages Python application code in a ZIP-based executable archive | Simple standard-library tooling | Does not bundle the Python interpreter; target machine still needs a compatible Python runtime | Rejected: fails the no-Python requirement |
+
+The product does not need native-code compilation for performance or IP protection. PyInstaller therefore offers the smaller build-system and maintenance surface for this standard-library-only CLI. Its one-file extraction behavior is explicitly tested and documented; if endpoint protection or startup behavior proves unacceptable, reconsider Nuitka or PyInstaller one-folder mode in a separately reviewed change.
+
+## 3. Selected build configuration
+
+- PyInstaller: `6.22.3`.
+- Community hooks: `pyinstaller-hooks-contrib 2026.11`, pinned alongside PyInstaller.
+- Build Python: `3.14`.
+- Windows: x86-64, built on `windows-2022`.
+- Linux: x86-64, built on `ubuntu-22.04`, targeting glibc 2.35 or newer.
+- Output: `nodemedic.exe` or `nodemedic`, plus notices, SBOM, build information and checksums.
+- Runtime dependencies: NodeMedic and the bundled Python runtime/standard library only. PyInstaller and hooks are build-time tools; the bootloader is embedded in the executable.
+
+PyInstaller is not a cross-compiler: Windows output is built on Windows and Linux output on Linux. Linux compatibility is bounded by the build baseline and must not be advertised as universal.
+
+## 4. Licensing review
+
+| Component | Role | Licence | Distribution treatment |
+|---|---|---|---|
+| NodeMedic | Application | MIT | Include repository `LICENSE` |
+| CPython 3.14 runtime and standard library | Bundled runtime | PSF-2.0 (plus any component-specific notices carried by the distribution) | Copy the interpreter distribution's licence text into `THIRD_PARTY_NOTICES/PYTHON-LICENSE.txt`; fail the build if it cannot be located |
+| PyInstaller 6.22.3 bootloader | Embedded executable loader | GPL-2.0-or-later with PyInstaller bootloader exception | The exception permits distributing the generated executable under the application's licence, subject to dependencies; include the upstream licence text in the bundle |
+| pyinstaller-hooks-contrib 2026.11 | Build-time hook package | Apache-2.0 OR GPL-2.0-or-later | Build-only; not included as an application runtime dependency. Record version in build metadata/SBOM tool list |
+
+No third-party Python runtime packages are declared by NodeMedic (`dependencies = []`). The binary build must fail if the Python or PyInstaller licence text cannot be located. This is a focused packaging review, not legal advice or a substitute for a future component-level SBOM review if runtime dependencies are added.
+
+## 5. Automated acceptance
+
+`.github/workflows/standalone.yml`:
+
+- Builds independently on Ubuntu 22.04 and Windows Server 2022.
+- Uses a pinned PyInstaller toolchain.
+- Runs the executable with Python removed from PATH on Windows.
+- Runs Linux binary smoke tests in an Ubuntu 22.04 container with `--network none`, no Python runtime and read-only mounted input.
+- Exercises version, help-adjacent CLI behavior, a known-good workflow and JSON report format.
+- Generates licence notices, CycloneDX SBOM, build provenance and SHA-256 checksums.
+- Uploads workflow artifacts for review; it does not create a GitHub Release or publish assets.
+
+The workflow itself is not evidence of a passing build until both target jobs have completed successfully on the exact PR head. Antivirus reputation/signing, broader Windows clean-VM testing, and multiple Linux distributions remain limitations to record rather than assume away.
+
+## 6. Reproduction
+
+From a clean checkout with Python 3.14:
+
+```sh
+python -m pip install --no-deps .
+python -m pip install --requirement requirements-standalone-build.txt
+python -m PyInstaller --clean --noconfirm --onefile --console --name nodemedic --paths src --distpath dist --workpath build/pyinstaller --specpath build/pyinstaller src/nodemedic/__main__.py
+python scripts/prepare_standalone.py
+```
+
+Build separately on each target operating system. For stable builds, use a fixed `PYTHONHASHSEED`, pinned tool versions, a clean checkout, and record the exact source commit and runner image. Reproducibility means another maintainer can repeat the declared process; bit-for-bit identical executable bytes have not yet been established.
+
+## 7. References
+
+- [PyInstaller manual](https://pyinstaller.org/en/stable/)
+- [PyInstaller licence and bootloader exception](https://pyinstaller.org/en/stable/license.html)
+- [PyInstaller installation and platform-specific build guidance](https://pyinstaller.org/en/stable/installation.html)
+- [Nuitka deployment modes](https://nuitka.net/tours/deployment.html)
+- [Nuitka licence](https://nuitka.net/doc/download.html)
+- [Python licence](https://docs.python.org/3/license.html)
