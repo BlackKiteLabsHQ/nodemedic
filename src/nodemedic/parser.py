@@ -10,6 +10,7 @@ from nodemedic.models import ParsedWorkflow, WorkflowLink, WorkflowNode
 # avoid unbounded memory use and denial-of-service via crafted inputs.
 MAX_INPUT_BYTES = 10 * 1024 * 1024  # 10 MiB
 MAX_JSON_DEPTH = 128
+MAX_SUBGRAPH_DEPTH = 32
 MAX_TOTAL_NODES = 100_000
 MAX_TOTAL_LINKS = 200_000
 MAX_TOTAL_SUBGRAPHS = 10_000
@@ -166,10 +167,10 @@ def load_workflow(path: str | Path) -> ParsedWorkflow:
 
 def _enforce_document_limits(document: Any, file_path: Path, workflow_format: str) -> None:
     """Reject parsed documents whose structure exceeds documented resource caps."""
-    stack = [(document, 0)]
+    stack = [(document, 0, 0)]
     total_nodes = total_links = total_subgraphs = 0
     while stack:
-        value, depth = stack.pop()
+        value, depth, subgraph_depth = stack.pop()
         if depth > MAX_JSON_DEPTH:
             raise WorkflowInputError(
                 f"JSON nesting exceeds the maximum depth of {MAX_JSON_DEPTH} in '{file_path}'.",
@@ -187,11 +188,19 @@ def _enforce_document_limits(document: Any, file_path: Path, workflow_format: st
                     raise WorkflowInputError(f"Workflow exceeds the maximum of {MAX_TOTAL_LINKS} links: '{file_path}'.", format=workflow_format)
             if isinstance(definitions, list):
                 total_subgraphs += len(definitions)
+                next_subgraph_depth = subgraph_depth + 1
                 if total_subgraphs > MAX_TOTAL_SUBGRAPHS:
                     raise WorkflowInputError(f"Workflow exceeds the maximum of {MAX_TOTAL_SUBGRAPHS} subgraph definitions: '{file_path}'.", format=workflow_format)
-            stack.extend((child, depth + 1) for child in value.values())
+                if next_subgraph_depth > MAX_SUBGRAPH_DEPTH:
+                    raise WorkflowInputError(f"Workflow exceeds the maximum subgraph depth of {MAX_SUBGRAPH_DEPTH}: '{file_path}'.", format=workflow_format)
+                stack.extend((child, depth + 1, next_subgraph_depth) for child in definitions)
+            stack.extend(
+                (child, depth + 1, subgraph_depth)
+                for key, child in value.items()
+                if key != "subgraphs"
+            )
         elif isinstance(value, list):
-            stack.extend((child, depth + 1) for child in value)
+            stack.extend((child, depth + 1, subgraph_depth) for child in value)
 
 
 def _detect_format(document: dict[str, Any]) -> str:
