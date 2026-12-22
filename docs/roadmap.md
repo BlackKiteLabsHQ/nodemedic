@@ -13,7 +13,7 @@ This roadmap separates documentation close-out, distribution decisions, evidence
 | M7 | Post-release documentation and planning | Correct stale pre-release statements and establish an accurate project record | Approved documentation work on `feature/m7-post-release-roadmap` |
 | M8 | Distribution decision and packaging readiness | Select and validate the GitHub-only distribution route | Complete; GitHub-only approved, PyPI deferred; packaging and CI gates passed on PR #8 |
 | M9 | Representative workflow validation | Validate a synthetic regression corpus, with external real-world workflows as supplementary evidence | Complete; six synthetic fixtures, supplementary external evidence, audit corrections, and final CI/packaging gates passed; PR #9 squash-merged |
-| M10 | v0.2 corrective, compatibility and offline distribution | Correct accepted v0.1 findings, improve saved UI workflow compatibility, and deliver standalone Windows/Linux binaries | In progress; M10-B/E implementation present, M10-C complete as a v0.3 deferral, M10-F partial, M10-D not started; not accepted |
+| M10 | v0.2 corrective, compatibility and offline distribution | Correct accepted v0.1 findings, improve saved UI workflow compatibility, and deliver standalone Windows/Linux binaries | Implementation in progress on PR #10; M10-C deferred to v0.3; M10-D/F implemented with exact-head CI pending; M10-A/G evidence gates remain open |
 
 ---
 
@@ -183,6 +183,7 @@ The following capabilities have been explicitly kept out of v0.2 and recorded as
 - Opt-in installed-environment/custom-node inventory over directories explicitly selected by the user.
 - External metadata services and remote compatibility databases.
 - Dependency installation, custom-node installation/update, environment remediation and broad workflow portability management.
+- Model/checkpoint dependency extraction and model path/portability checks.
 - Automatic workflow repair or modification.
 - Workflow runtime execution, dynamic validation and custom-node execution/testing.
 - Bundling ComfyUI, models, checkpoints, custom nodes or their dependencies.
@@ -216,7 +217,7 @@ Each candidate needs its own v0.3 scope, design, acceptance criteria and owner a
 - Workflow execution, custom-node import/execution, automatic repair or installation.
 - Model downloads, external metadata services, remote compatibility databases or mandatory network access.
 - Telemetry, hosted analysis or workflow uploads.
-- Installed-environment inventory and unrestricted filesystem discovery; both are deferred to the v0.3 backlog.
+- Installed-environment inventory, custom-node inventory and unrestricted filesystem discovery; all are deferred to the v0.3 backlog.
 - Broad workflow portability/dependency management or environment remediation.
 - macOS binaries unless separately justified and approved.
 - PyPI publication or changing the approved GitHub-only distribution decision.
