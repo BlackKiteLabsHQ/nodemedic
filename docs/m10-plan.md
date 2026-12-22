@@ -250,6 +250,7 @@ The following capabilities are **not v0.2 requirements and must not be pulled in
 - Opt-in installed-environment/custom-node inventory over user-selected directories.
 - External metadata services, remote compatibility databases and online enrichment.
 - Dependency installation, custom-node installation/update, environment remediation and broad workflow portability management.
+- Model/checkpoint dependency extraction and model path/portability checks.
 - Automatic workflow repair or modification.
 - Workflow runtime execution, dynamic validation and custom-node execution/testing.
 - Bundling ComfyUI, models, checkpoints, custom nodes or their dependencies.
