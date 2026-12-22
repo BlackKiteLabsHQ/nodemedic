@@ -799,3 +799,21 @@ class TestJSONCompatibilityV01(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestReportOutputSymlinkSafety(unittest.TestCase):
+    def test_report_output_symlink_is_rejected_without_modifying_target(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            workflow = root / "workflow.json"
+            target = root / "target.txt"
+            output_link = root / "report.txt"
+            workflow.write_text('{"nodes":[],"links":[]}', encoding="utf-8")
+            target.write_text("keep this content", encoding="utf-8")
+            try:
+                output_link.symlink_to(target)
+            except (OSError, NotImplementedError):
+                self.skipTest("symlink creation is unavailable on this runner")
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(main(["check", str(workflow), "--output", str(output_link)]), 3)
+            self.assertEqual(target.read_text(encoding="utf-8"), "keep this content")
+            self.assertTrue(output_link.is_symlink())
