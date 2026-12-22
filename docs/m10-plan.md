@@ -88,7 +88,7 @@ The v0.2 deliverables include standalone binaries for Windows and Linux. The bin
 - Bundle the Python runtime and the minimum runtime dependencies needed by NodeMedic.
 - Do not bundle ComfyUI, models, custom nodes or unrelated third-party software.
 - Users should not need Python, pip, an internet connection or a package download to run the binary on a supported clean system.
-- Determine the build/packaging technology through a documented comparison and a small proof of concept. Do not assume a tool is suitable before validating startup, filesystem access, resource lookup, antivirus behavior, clean-machine execution and artifact size.
+- Use the documented PyInstaller/Nuitka/zipapp comparison in [docs/m10-binary-distribution.md](m10-binary-distribution.md); PyInstaller is selected for the standard-library-only CLI, with its one-file extraction and licensing constraints explicitly tested and reviewed.
 - Build separately for each supported OS/architecture. State architecture and minimum OS requirements precisely.
 - Linux binary compatibility must be tested against a declared baseline distribution/runtime ABI; do not claim universal Linux compatibility.
 - Windows binaries must be tested on a clean supported Windows environment without Python installed.
@@ -138,8 +138,7 @@ The v0.2 deliverables include standalone binaries for Windows and Linux. The bin
 
 ### M10-D — Standalone binaries
 
-- Compare at least two viable packaging approaches or provide a justified reason why only one is viable.
-- Prototype on Windows and Linux before committing to a packaging architecture.
+- Packaging approach comparison and selection are documented in [docs/m10-binary-distribution.md](m10-binary-distribution.md). The Windows/Linux CI workflow is the proof of concept; acceptance depends on both target jobs passing on the exact PR head.
 - Define supported CPU architectures and OS baselines.
 - Bundle only Python and minimum NodeMedic runtime requirements.
 - Verify no network access or dependency installation is needed at runtime.
@@ -159,10 +158,10 @@ The v0.2 deliverables include standalone binaries for Windows and Linux. The bin
 
 ### M10-F — Security, privacy, offline and parser resilience
 
-- Establish input byte-size, JSON nesting, node-count, link-count, subgraph-depth and execution-time/resource limits based on measured representative data.
+- Enforce 10 MiB input, 128 JSON levels, 100,000 aggregate nodes, 200,000 aggregate links, 10,000 subgraph definitions, 32 nested subgraph levels and a cooperative 15-second analyzer budget. Limits and residual risks are documented in [docs/m10-security-review.md](m10-security-review.md); benchmark thresholds are maintained separately.
 - Ensure malformed or adversarial inputs fail safely with controlled errors, not unhandled exceptions, hangs or unbounded memory use.
-- Test deeply nested JSON, huge arrays, duplicate identifiers, recursive subgraphs, pathological references and truncated files.
-- Review symlink and path behavior for workflow input, directory scanning and report output; prevent path traversal and unsafe output-path handling.
+- Test oversized input, JSON depth, aggregate node/link/subgraph ceilings, nested subgraph depth, symlinked scans, output symlinks, and controlled analyzer timeouts. Retain existing duplicate-identifier, recursive-subgraph and malformed-input regressions.
+- Recursive scans prune symlinked directories and skip symlinked workflow files; explicitly supplied input paths remain caller-selected. Report output rejects symlinks and uses same-directory temporary files plus atomic replacement. See [security review](m10-security-review.md).
 - Do not implement local inventory in v0.2. It is deferred to the v0.3 backlog.
 - Verify normal operation with network disabled; use tests or system-level monitoring to demonstrate no outbound calls.
 - Do not execute workflow content, custom-node code or embedded commands.
@@ -184,7 +183,7 @@ The v0.2 deliverables include standalone binaries for Windows and Linux. The bin
 - Add CI for supported source/test matrix and platform binary builds.
 - Test the packaging workflow on the M10 branch and ensure push/PR triggers cover the intended branch strategy.
 - Validate artifact contents, licences, SBOM, hashes and clean-machine execution.
-- Define performance targets using representative small, median and large workflows; record file size, node/link counts, elapsed time and memory.
+- Run `scripts/benchmark_workflows.py` for deterministic 100-, 5,000- and 20,000-node cases. The large case has a 15-second and 128 MiB Python-traced-allocation regression budget; record file size, graph counts, elapsed time and traced peak. Synthetic measurements do not replace real-export benchmarks.
 - Run documentation, link, example and release-instruction checks.
 - Prepare release notes, known limitations, support matrix and rollback/recovery instructions.
 - GitHub Releases remain the approved distribution channel. Do not publish or attach release assets without separate explicit owner approval.
@@ -192,7 +191,7 @@ The v0.2 deliverables include standalone binaries for Windows and Linux. The bin
 ## 5. Implementation sequence and dependency gates
 
 1. **A — Evidence baseline:** inventory accepted v0.1 findings and establish reproducible baseline tests. No broad refactor.
-2. **B — Format research:** document saved UI schema variants. API prompt feasibility is already decided and deferred; no API implementation work is in this sequence.
+2. **B — Format research:** document saved UI schema variants and keep the synthetic/Comfyroll evidence limitations explicit. API prompt feasibility is already decided and deferred; no API implementation work is in this sequence.
 3. **C — Contracts:** freeze report/diagnostic compatibility rules and define input-format boundaries.
 4. **D — Parser and analyzer corrections:** implement corrective fixes and UI compatibility in small vertical slices, each with tests.
 5. **E — Resilience and security:** add measured limits and adversarial-input tests; keep offline/read-only behavior.
@@ -218,10 +217,10 @@ v0.2 is ready for owner review only when all applicable criteria are met:
 8. No ComfyUI, models or custom nodes are bundled.
 9. Every bundled component has a documented licence/redistribution review; notices and SBOM are included.
 10. Checksums, source commit, build toolchain and build provenance are recorded.
-11. Parser/resource limits and adversarial-input tests pass.
+11. Parser byte, depth, graph-size and subgraph limits plus the cooperative analysis-time budget and associated adversarial-input tests pass.
 12. Local installed-environment inventory is excluded from v0.2 and remains in the v0.3 deferred backlog.
 13. Independent human validation findings are dispositioned; accuracy claims match the evidence.
-14. Performance results are recorded against representative workflows.
+14. Synthetic performance benchmark results are recorded; real-export timings and independent reviewer disposition remain evidence-gated.
 15. Installation, usage, supported platforms, known limitations and release notes are complete.
 16. All required CI jobs pass on the final candidate commit.
 
