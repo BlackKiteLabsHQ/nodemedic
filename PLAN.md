@@ -495,9 +495,9 @@ The detailed scope and acceptance criteria are maintained in [docs/roadmap.md](d
 - **M7 — Documentation close-out:** complete; documentation-only work and release-state corrections.
 - **M8 — Distribution decision and packaging readiness:** complete; GitHub Releases approved as the official distribution channel; PyPI deferred.
 - **M9 — Representative workflow validation:** complete; six maintainer-authored synthetic fixtures, with external real-world ComfyUI workflows used only as supplementary evidence. No broad accuracy rate or runtime-compatibility claim is established.
-- **M10 — v0.2 corrective, compatibility and offline distribution:** scope approved; implementation pending. Correct accepted v0.1 findings, improve saved ComfyUI UI workflow compatibility, evaluate API prompt JSON as a distinct conditional format, and provide standalone Windows/Linux binaries with the Python runtime and minimum NodeMedic runtime dependencies.
+- **M10 — v0.2 corrective, compatibility and offline distribution:** scope approved; implementation in progress on PR #10. Correct accepted v0.1 findings, improve saved ComfyUI UI workflow compatibility, preserve JSON/diagnostic contracts, harden parser/security behavior, and provide standalone Windows/Linux binaries. API prompt JSON analysis is deferred to v0.3.
 
-M10's defining outcomes are more reliable analysis, better ComfyUI format compatibility and practical offline deployment. Do not bundle ComfyUI, models or custom nodes. Preserve the v0.1 JSON report and diagnostic contracts wherever practical. Ordinary analysis remains local, offline and read-only. Any local inventory must be opt-in and limited to explicitly selected directories; defer it if it is not essential.
+M10's defining outcomes are more reliable analysis, better saved UI workflow compatibility and practical offline deployment. API prompt JSON analysis, custom-node inventory, model dependency extraction and model path/portability checks are v0.3 candidates, not v0.2 requirements. Do not bundle ComfyUI, models or custom nodes. Preserve the v0.1 JSON report and diagnostic contracts wherever practical. Ordinary analysis remains local, offline and read-only.
 
 Binary distribution requires a documented packaging decision, clean-system validation without Python or runtime downloads, per-component licence/redistribution review, notices, an SBOM, checksums and build provenance. Linux/Windows support must be limited to tested architectures and declared OS baselines. GitHub Releases remain the approved channel; v0.2 publication and asset upload require separate explicit approval.
 
@@ -548,11 +548,11 @@ These features must not delay v0.1.
 | Feature | Target |
 |---|---|
 | API prompt JSON analysis | v0.3 deferred backlog; not part of v0.2 |
-| Custom-node inventory | Later release |
-| Model dependency extraction | Later release |
-| Model path and portability checks | Later release |
+| Custom-node inventory | v0.3 deferred backlog |
+| Model dependency extraction | v0.3 deferred backlog |
+| Model path and portability checks | v0.3 deferred backlog |
 | HTML reports | Later release |
-| Installed ComfyUI environment comparison | Later release |
+| Installed ComfyUI environment comparison | v0.3 deferred backlog |
 | CI integration examples | Later release |
 | Workflow compatibility profiles | Later release |
 
