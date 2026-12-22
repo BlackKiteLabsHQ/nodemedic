@@ -119,7 +119,7 @@ No release assets may be uploaded and no release published without separate owne
 
 ## 3.8 M10-I/J — release hardening and owner review
 
-The [release hardening checklist](m10-release-checklist.md) and [validation report](m10-validation-report.md) are now present. They are working records, not completed approvals. Exact-head workflow URLs, binary performance values, independent human reviewer sign-off and final owner dispositions must be entered before M10-I/J can close. No merge, tag, release publication or asset upload is authorised by this PR.
+The [release hardening checklist](m10-release-checklist.md), [candidate support matrix](m10-support-matrix.md), [draft release notes](release-notes-v0.2.0-draft.md) and [validation report](m10-validation-report.md) are now present. They are working records, not completed approvals. Exact-head workflow URLs, binary performance values, independent human reviewer sign-off and final owner dispositions must be entered before M10-I/J can close. No merge, tag, release publication or asset upload is authorised by this PR.
 
 ## 3.8 Explicit v0.3 deferred backlog
 
