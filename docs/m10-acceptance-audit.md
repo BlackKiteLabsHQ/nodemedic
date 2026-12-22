@@ -35,7 +35,7 @@ The current implementation status is:
 - **M10-C:** API prompt analysis is explicitly deferred to the v0.3 backlog. Credible API-prompt-shaped input is heuristically classified and rejected as unsupported; no API analysis is a v0.2 requirement or claim.
 - **M10-D:** pinned PyInstaller standalone build pipelines and license/SBOM/checksum/provenance assembly are implemented for Windows x86-64 and Ubuntu 22.04/Linux x86-64. Exact-head builds and artifact inspection are pending.
 - **M10-E:** an additive `format` report field and v0.1 golden-report comparisons are implemented. Exact-head CI evidence is pending.
-- **M10-F:** bounded reads, structural resource ceilings, cooperative analysis deadline, symlink-safe scans and atomic report output are implemented with focused tests. Exact-head CI and independent review are pending.
+- **M10-F:** bounded reads, structural resource ceilings, cooperative per-workflow and batch deadlines, batch file/directory/depth caps, symlink-safe scans and atomic report output are implemented with focused tests. Exact-head CI and independent review are pending.
 - **M10-H:** Python 3.10/3.12/3.14 test and packaging matrices, feature-branch packaging triggers and synthetic performance benchmarks are implemented. Exact-head results and artifact inspection are pending.
 
 M10-A final owner disposition review, M10-G independent human review, and M10-J owner acceptance remain open. M10-B evidence remains limited; no broad ComfyUI-version or accuracy claim is made.
