@@ -29,7 +29,7 @@ External Comfyroll source is not vendored. Workflow contents remain outside the 
 - Saved UI workflow format detection is heuristic and tested through public parser/CLI paths.
 - API prompt JSON remains unsupported. Credible API-shaped input is heuristically classified and rejected with the controlled input error (exit code 3); API analysis is deferred to v0.3.
 - The v0.1 JSON report fields and diagnostic meanings are covered by selected golden comparisons; the additive `format` field is documented.
-- Parser limits and filesystem/report-output protections have focused regression tests in `tests/test_parser.py`, `tests/test_cli.py` and `tests/test_scanner.py`.
+- Parser limits (10 MiB, JSON depth 128, 100k nodes, 200k links, 10k subgraphs, subgraph depth 32), a cooperative 15-second analysis budget, batch scan limits (10k files/directories, depth 32, total 120 seconds), symlink handling and atomic report output have focused regression tests in `tests/test_parser.py`, `tests/test_cli.py` and `tests/test_scanner.py`.
 - Synthetic performance cases are defined for 100, 5,000 and 20,000 nodes. The large-case budget is 15 seconds and 128 MiB of Python-traced allocations. This is a broad regression budget, not a hardware-independent performance claim.
 - Standalone binary size, first-invocation latency and peak working set/RSS are collected per target in `PERFORMANCE.json`.
 
