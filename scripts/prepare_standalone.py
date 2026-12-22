@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import importlib.metadata
 import json
+import os
 import platform
 import shutil
 import sys
@@ -52,13 +53,15 @@ def main() -> None:
         encoding="utf-8",
     )
 
+    source_commit = os.environ.get("GITHUB_SHA", "local-unknown")
+    source_epoch = int(os.environ.get("SOURCE_DATE_EPOCH", "0"))
     sbom = {
         "bomFormat": "CycloneDX",
         "specVersion": "1.6",
-        "serialNumber": f"urn:uuid:{uuid.uuid4()}",
+        "serialNumber": "urn:uuid:" + str(uuid.uuid5(uuid.NAMESPACE_URL, source_commit + ":" + sha256(OUTPUT / executable_name))),
         "version": 1,
         "metadata": {
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.fromtimestamp(source_epoch, timezone.utc).isoformat(),
             "component": {
                 "type": "application",
                 "name": "nodemedic",
