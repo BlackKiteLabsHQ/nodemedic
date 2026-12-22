@@ -9,6 +9,14 @@
 
 ---
 
+## Release scope note — v0.2 and v0.3
+
+The active v0.2 scope is defined by [docs/m10-plan.md](docs/m10-plan.md). It is limited to corrective analysis, saved ComfyUI UI workflow compatibility, JSON/diagnostic contract stability, parser/security resilience, standalone Windows/Linux binaries, and the evidence required to support release claims.
+
+API prompt JSON analysis, NM501 metadata diagnostics, macOS binaries, installed-environment inventory, external metadata services, dependency/environment management, workflow repair, runtime execution/custom-node testing, bundling ComfyUI/models/custom nodes, telemetry/hosted analysis/uploads, and PyPI publication are deferred to the v0.3 candidate backlog in [docs/roadmap.md](docs/roadmap.md). These are not v0.2 implementation tasks or commitments to ship in v0.3. The v0.1 design history below remains historical and should not be read as the current v0.2 scope.
+
+---
+
 ## 1. Product definition
 
 NodeMedic is a static diagnostic tool for ComfyUI workflow files. It analyses saved workflow JSON without launching ComfyUI, loading models, importing custom-node code, or executing workflows.
