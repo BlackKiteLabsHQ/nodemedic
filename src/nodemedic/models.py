@@ -63,5 +63,5 @@ class ScanResult:
     file_path: str
     diagnostics: tuple[Diagnostic, ...] = ()
     analysis_error: dict[str, Any] | None = None
-    exit_code: int = 0  # 0 clean, 1 workflow errors, 3 input error
+    exit_code: int = 0  # 0 clean, 1 workflow errors, 3 input/analysis/scan error
     format: str = "unknown"
