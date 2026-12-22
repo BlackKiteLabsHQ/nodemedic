@@ -1,5 +1,6 @@
 """Directory scanning for batch workflow analysis."""
 
+import os
 from pathlib import Path
 
 from nodemedic.engine import analyze_workflow
@@ -22,12 +23,27 @@ def scan_directory(directory_path: str, recursive: bool = False) -> list[ScanRes
         return []
 
     if recursive:
-        candidates = directory.rglob("*.json")
+        paths = []
+        for current, directory_names, file_names in os.walk(directory, followlinks=False):
+            current_path = Path(current)
+            # Prune symlinked directories explicitly; do not rely on platform-
+            # specific recursive glob behavior.
+            directory_names[:] = [
+                name for name in directory_names
+                if not (current_path / name).is_symlink()
+            ]
+            paths.extend(
+                current_path / name
+                for name in file_names
+                if name.lower().endswith(".json")
+                and not (current_path / name).is_symlink()
+            )
+        paths.sort()
     else:
-        candidates = directory.glob("*.json")
-    # A recursive scan must not escape the explicitly selected tree through
-    # symlinked JSON files. Symlinked directories are not traversed by rglob.
-    paths = sorted(path for path in candidates if not path.is_symlink() and path.is_file())
+        paths = sorted(
+            path for path in directory.glob("*.json")
+            if not path.is_symlink() and path.is_file()
+        )
 
     results: list[ScanResult] = []
     for path in paths:
