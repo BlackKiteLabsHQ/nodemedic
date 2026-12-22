@@ -797,8 +797,6 @@ class TestJSONCompatibilityV01(unittest.TestCase):
         self.assertEqual(v02_keys - v01_keys, {"format"}, "Only format should be added")
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 class TestAnalysisTimeLimit(unittest.TestCase):
     def test_analysis_time_limit_is_reported_as_controlled_error(self):
@@ -832,3 +830,5 @@ class TestReportOutputSymlinkSafety(unittest.TestCase):
                 self.assertEqual(main(["check", str(workflow), "--output", str(output_link)]), 3)
             self.assertEqual(target.read_text(encoding="utf-8"), "keep this content")
             self.assertTrue(output_link.is_symlink())
+if __name__ == "__main__":
+    unittest.main()
