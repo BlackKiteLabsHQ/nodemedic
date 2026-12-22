@@ -1,6 +1,6 @@
 # NodeMedic v0.2.0 — Draft Release Notes
 
-<badge color="warning">Draft — not approved for publication</badge>
+**Status: Draft — not approved for publication.**
 
 **Candidate:** M10 / v0.2.0
 **Status:** Draft for review; exact-head CI, independent human validation and owner approval remain required.
