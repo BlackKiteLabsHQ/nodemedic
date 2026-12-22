@@ -1,5 +1,6 @@
 """Static validation for ComfyUI workflow graphs and nested subgraphs."""
 
+import time
 from uuid import UUID
 
 from nodemedic.diagnostics import error, warning
@@ -7,6 +8,18 @@ from nodemedic.models import Diagnostic, ParsedWorkflow
 
 
 _BOUNDARY_NODE_IDS = {-10, -20}
+MAX_ANALYSIS_SECONDS = 15.0
+
+
+class AnalysisLimitError(Exception):
+    """Raised when analysis exceeds its fixed wall-clock budget."""
+
+
+def _check_deadline(deadline):
+    if time.monotonic() > deadline:
+        raise AnalysisLimitError(
+            f"Workflow analysis exceeded the {MAX_ANALYSIS_SECONDS:.0f}-second time limit."
+        )
 
 
 def _is_identifier(value):
@@ -50,20 +63,22 @@ def analyze_workflow(workflow: ParsedWorkflow) -> list[Diagnostic]:
     decides *diagnostics*.
     """
     findings: list[Diagnostic] = []
+    deadline = time.monotonic() + MAX_ANALYSIS_SECONDS
     _validate_graph(
         workflow.source, "$", str(workflow.file_path), findings,
         is_definition=False, definition_stack=(),
         definition_index=_index_definitions(workflow.definitions.get("subgraphs", [])),
         visited_definitions=set(),
         seen_node_ids=set(),
-        seen_link_ids=set(),
+        seen_link_ids=set(), deadline=deadline,
     )
     return findings
 
 
 def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                     definition_stack, definition_index, visited_definitions,
-                    seen_node_ids, seen_link_ids):
+                    seen_node_ids, seen_link_ids, deadline):
+    _check_deadline(deadline)
     raw_nodes = graph.get("nodes", [])
     raw_links = graph.get("links")
     if raw_links is None:
@@ -85,6 +100,7 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
 
     nodes_by_id = {}
     for index, node in enumerate(raw_nodes):
+        _check_deadline(deadline)
         node_path = f"{graph_path}.nodes[{index}]"
         if not isinstance(node, dict):
             findings.append(error(
@@ -155,6 +171,7 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
 
     links_by_id = {}
     for index, link in enumerate(raw_links):
+        _check_deadline(deadline)
         link_path = f"{graph_path}.links[{index}]"
         if not isinstance(link, list) or len(link) != 6:
             findings.append(error(
@@ -240,9 +257,9 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                         node_id=node_id, link_id=link_id,
                     ))
 
-    _validate_node_link_references(nodes_by_id, links_by_id, file_path, findings)
+    _validate_node_link_references(nodes_by_id, links_by_id, file_path, findings, deadline)
     _validate_link_endpoints_against_node_slots(
-        nodes_by_id, links_by_id, file_path, findings
+        nodes_by_id, links_by_id, file_path, findings, deadline
     )
 
     raw_definitions = graph.get("definitions", {})
@@ -268,6 +285,7 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
     child_index = _index_definitions(child_definitions)
     seen_definition_ids = set()
     for index, definition in enumerate(child_definitions):
+        _check_deadline(deadline)
         if not isinstance(definition, dict) or not _looks_like_guid(definition.get("id")):
             findings.append(error(
                 "NM402", "Invalid subgraph definition",
@@ -285,6 +303,7 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
         seen_definition_ids.add(definition_id)
 
     for node_id, (node, node_path) in nodes_by_id.items():
+        _check_deadline(deadline)
         node_type = node.get("type")
         if not _looks_like_guid(node_type):
             continue
@@ -333,11 +352,12 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
             ),
             visited_definitions=visited_definitions,
             seen_node_ids=seen_node_ids,
-            seen_link_ids=seen_link_ids,
+            seen_link_ids=seen_link_ids, deadline=deadline,
         )
 
     # Validate definitions even when no instance node currently uses them.
     for definition_id, definition in child_index.items():
+        _check_deadline(deadline)
         if definition_id in visited_definitions or definition_id in definition_stack:
             continue
         visited_definitions.add(definition_id)
@@ -367,11 +387,13 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
         )
 
 
-def _validate_node_link_references(nodes_by_id, links_by_id, file_path, findings):
+def _validate_node_link_references(nodes_by_id, links_by_id, file_path, findings, deadline):
     for node_id, (node, node_path) in nodes_by_id.items():
+        _check_deadline(deadline)
         inputs = node.get("inputs")
         if isinstance(inputs, list):
             for slot_index, slot in enumerate(inputs):
+                _check_deadline(deadline)
                 if not isinstance(slot, dict) or slot.get("link") is None:
                     continue
                 link_id = slot.get("link")
@@ -396,6 +418,7 @@ def _validate_node_link_references(nodes_by_id, links_by_id, file_path, findings
         outputs = node.get("outputs")
         if isinstance(outputs, list):
             for slot_index, slot in enumerate(outputs):
+                _check_deadline(deadline)
                 if not isinstance(slot, dict):
                     continue
                 refs = slot.get("links")
@@ -410,6 +433,7 @@ def _validate_node_link_references(nodes_by_id, links_by_id, file_path, findings
                     ))
                     continue
                 for link_id in refs:
+                    _check_deadline(deadline)
                     if not _is_identifier(link_id):
                         findings.append(error(
                             "NM301", "Invalid link reference",
@@ -430,9 +454,10 @@ def _validate_node_link_references(nodes_by_id, links_by_id, file_path, findings
                         ))
 
 
-def _validate_link_endpoints_against_node_slots(nodes_by_id, links_by_id, file_path, findings):
+def _validate_link_endpoints_against_node_slots(nodes_by_id, links_by_id, file_path, findings, deadline):
     """Check graph links against explicit per-node input/output link references."""
     for link_id, link in links_by_id.items():
+        _check_deadline(deadline)
         _link_id, origin_id, origin_slot, target_id, target_slot, _link_type = link
         source_record = nodes_by_id.get(origin_id)
         if source_record and isinstance(origin_slot, int) and not isinstance(origin_slot, bool):
