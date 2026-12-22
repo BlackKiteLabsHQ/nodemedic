@@ -38,7 +38,7 @@ The current implementation status is:
 - **M10-F:** bounded reads, structural resource ceilings, cooperative analysis deadline, symlink-safe scans and atomic report output are implemented with focused tests. Exact-head CI and independent review are pending.
 - **M10-H:** Python 3.10/3.12/3.14 test and packaging matrices, feature-branch packaging triggers and synthetic performance benchmarks are implemented. Exact-head results and artifact inspection are pending.
 
-M10-A source evidence reconciliation and M10-G independent human review remain open. M10-B evidence remains limited; no broad ComfyUI-version or accuracy claim is made.
+M10-A final owner disposition review, M10-G independent human review, and M10-J owner acceptance remain open. M10-B evidence remains limited; no broad ComfyUI-version or accuracy claim is made.
 
 ## 2. Acceptance matrix
 
@@ -52,6 +52,8 @@ M10-A source evidence reconciliation and M10-G independent human review remain o
 | M10-F (P0) | Measured byte, JSON nesting, node, link, subgraph-depth and resource limits; adversarial tests; offline/read-only/privacy and filesystem/output-path safety evidence | Actual bounded 10 MiB read; 128-level JSON cap; 100k node, 200k link, 10k definition and 32-level subgraph caps; cooperative 15-second analyzer deadline; symlink-safe scans; atomic report output; focused tests. Exact-head CI and independent review pending | **IMPLEMENTED — CI/REVIEW PENDING** |
 | M10-G (P1) | Independent human review and representative, permission-cleared real-world evidence | Six M9 synthetic fixtures plus supplementary external Comfyroll inspection; no independent human reviewer or ground-truth-labelled M10 corpus is recorded | **OPEN / EVIDENCE-GATED** |
 | M10-H (P1) | Supported CI/build matrix, performance evidence and release materials | Test/packaging matrices cover Python 3.10/3.12/3.14; packaging push covers `feature/**`; standalone build workflow and synthetic benchmark budgets added. Exact-head results and real-export performance evidence remain pending | **PARTIAL — VERIFICATION PENDING** |
+| M10-I (P1) | Release notes, support matrix, known limitations, rollback/recovery, release checklist and exact evidence records | [Release checklist](m10-release-checklist.md) and [validation report](m10-validation-report.md) added; final CI URLs, artifact values and reviewer sign-off remain pending | **PARTIAL — EVIDENCE PENDING** |
+| M10-J (P1) | Owner reviews complete evidence and explicitly accepts PR/release gates | Draft PR #10 exists; owner acceptance and separate merge/release approvals have not been recorded | **OPEN — OWNER REVIEW REQUIRED** |
 | Owner/release gate | Final evidence review and explicit owner approval | No M10 acceptance approval; no merge/release authorization | **NOT APPROVED** |
 
 ## 3. Detailed findings
@@ -115,6 +117,10 @@ No release assets may be uploaded and no release published without separate owne
 - A synthetic benchmark with explicit 100/5,000/20,000-node cases and 15-second/128-MiB large-case budgets is implemented. CI must produce artifacts on the exact head; real-export timings remain desirable additional evidence.
 - Test and packaging workflows cover Python 3.10/3.12/3.14, and packaging push triggers include `feature/**`. Exact-head workflow results remain pending.
 
+## 3.8 M10-I/J — release hardening and owner review
+
+The [release hardening checklist](m10-release-checklist.md) and [validation report](m10-validation-report.md) are now present. They are working records, not completed approvals. Exact-head workflow URLs, binary performance values, independent human reviewer sign-off and final owner dispositions must be entered before M10-I/J can close. No merge, tag, release publication or asset upload is authorised by this PR.
+
 ## 3.8 Explicit v0.3 deferred backlog
 
 The following capabilities are outside M10/v0.2 and are recorded for consideration in a separately planned v0.3 release. They are not v0.2 acceptance criteria and are not authorization to implement them:
@@ -145,7 +151,7 @@ Each item requires separate v0.3 planning, acceptance criteria and owner approva
 
 **M10 is not accepted and is not ready for merge or release.**
 
-The implementation portions of M10-D and M10-F are present, but exact-head CI and artifact verification remain P0 acceptance gates. M10-A requires source evidence reconciliation. M10-E requires final-candidate CI verification. M10-G remains open pending an independent human reviewer. M10-H requires exact-head CI/benchmark artifact inspection and real-export evidence. M10-C is acceptably deferred.
+The implementation portions of M10-D and M10-F are present, but exact-head CI and artifact verification remain P0 acceptance gates. M10-A requires source evidence reconciliation. M10-E requires final-candidate CI verification. M10-G remains open pending an independent human reviewer. M10-H requires exact-head CI/benchmark artifact inspection and real-export evidence. M10-I requires final release evidence and docs review; M10-J requires explicit owner acceptance. M10-C is acceptably deferred.
 
 No application code or CI workflow is changed by this audit document. The packaging-trigger issue is recorded for implementation, not silently changed as part of this documentation correction.
 
