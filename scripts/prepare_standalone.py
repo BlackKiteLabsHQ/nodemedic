@@ -71,6 +71,7 @@ def main() -> None:
             "properties": [
                 {"name": "build.python", "value": PYTHON_VERSION},
                 {"name": "build.pyinstaller", "value": PYINSTALLER_VERSION},
+                {"name": "build.pyinstaller_hooks_contrib", "value": importlib.metadata.version("pyinstaller-hooks-contrib")},
                 {"name": "build.platform", "value": platform.platform()},
             ],
         },
@@ -86,7 +87,7 @@ def main() -> None:
                 "type": "application",
                 "name": "PyInstaller bootloader",
                 "version": PYINSTALLER_VERSION,
-                "licenses": [{"expression": "GPL-2.0-or-later WITH Bootloader-exception"}],
+                "licenses": [{"license": {"name": "GPL-2.0-or-later with PyInstaller Bootloader Exception"}}],
                 "description": "Build-time PyInstaller package; its bootloader is embedded in the executable. The PyInstaller license exception permits distributing executables built from the user's own source under the application's license, subject to dependencies.",
             },
         ],
