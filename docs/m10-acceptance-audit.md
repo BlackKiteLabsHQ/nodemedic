@@ -103,7 +103,7 @@ No finding here is described as a confirmed exploit without a reproducer.
 
 ### 3.6 M10-D — standalone binaries
 
-The packaging selection and licensing review are documented in [docs/m10-binary-distribution.md](m10-binary-distribution.md). The branch now builds one-file PyInstaller binaries separately for Windows x86-64 and Ubuntu 22.04/Linux x86-64, assembles runtime licence texts, notices, SBOM, checksums and provenance, and defines clean/offline smoke tests. This is implementation, not verified acceptance: both target jobs must pass on the exact PR head. Startup time, binary size and RSS measurements still need to be recorded from successful artifacts; antivirus/signing and wider Linux compatibility remain limitations.
+The packaging selection and licensing review are documented in [docs/m10-binary-distribution.md](m10-binary-distribution.md). The branch now builds one-file PyInstaller binaries separately for Windows x86-64 and Ubuntu 22.04/Linux x86-64, assembles runtime licence texts, notices, SBOM, checksums and provenance, and defines clean/offline smoke tests. This is implementation, not verified acceptance: both target jobs must pass on the exact PR head. The standalone workflow now records binary size, first-invocation latency and peak working set/RSS in `PERFORMANCE.json`; the exact-head artifact values still need inspection. Antivirus/signing and wider Linux compatibility remain limitations.
 
 No release assets may be uploaded and no release published without separate owner approval.
 
