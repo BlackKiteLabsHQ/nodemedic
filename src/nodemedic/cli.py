@@ -2,6 +2,7 @@
 import argparse
 import os
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -44,9 +45,29 @@ def _write_or_print_report(report: str, output_path: Path | None) -> bool:
     if output_path is None:
         print(report)
         return True
+    temporary_path = None
     try:
-        output_path.write_text(report + "\n", encoding="utf-8")
+        # Never follow a caller-supplied output symlink. Write beside the
+        # destination and atomically replace it so a path swap cannot redirect
+        # report bytes into an existing target file.
+        if output_path.is_symlink():
+            raise OSError("report output path must not be a symbolic link")
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", newline="\\n",
+            dir=output_path.parent, prefix=f".{output_path.name}.",
+            suffix=".tmp", delete=False,
+        ) as stream:
+            temporary_path = Path(stream.name)
+            stream.write(report + "\\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary_path, output_path)
     except OSError as exc:
+        if temporary_path is not None:
+            try:
+                temporary_path.unlink(missing_ok=True)
+            except OSError:
+                pass
         print(f"nodemedic: could not write report '{output_path}': {exc}", file=sys.stderr)
         return False
     return True
