@@ -72,6 +72,9 @@ def scan_directory(directory_path: str, recursive: bool = False) -> list[ScanRes
         try:
             candidates = directory.glob("*.json")
             for candidate in candidates:
+                if time.monotonic() - started > MAX_SCAN_SECONDS:
+                    walk_error = f"Directory scan exceeded the {MAX_SCAN_SECONDS:.0f}-second time limit."
+                    break
                 if not candidate.is_symlink() and candidate.is_file():
                     paths.append(candidate)
                     if len(paths) > MAX_SCAN_FILES:
