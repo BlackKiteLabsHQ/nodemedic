@@ -193,7 +193,7 @@ Each candidate needs its own v0.3 scope, design, acceptance criteria and owner a
 
 ## M10 — v0.2 corrective, compatibility and offline distribution
 
-**Status as of 2026-12-22:** Implementation is underway but acceptance is blocked. M10-B has synthetic compatibility implementation only; M10-C is deferred by documented feasibility decision; M10-E has golden compatibility tests but exact final-candidate CI is pending; M10-F is partial; M10-D has not started. M10-A traceability, M10-G independent validation and M10-H performance/CI/release evidence remain open. See [docs/m10-acceptance-audit.md](m10-acceptance-audit.md) for the full acceptance matrix and evidence limits.
+**Status as of 2026-12-22:** Implementation is underway; acceptance remains evidence-gated. M10-B has seven synthetic compatibility fixtures plus supplementary Comfyroll visual-open evidence; broad version compatibility and independent expected-result review remain open. M10-C is complete as a v0.3 deferral. M10-D now has a pinned PyInstaller build, Windows/Linux offline smoke-test workflow, licence/notice/SBOM/checksum assembly, and build instructions; both platform jobs must pass on the exact PR head. M10-E has v0.1 golden compatibility tests; exact-head CI remains pending. M10-F now enforces bounded reads, JSON/graph/subgraph ceilings, a cooperative analysis deadline, symlink-safe scanning and atomic report output; exact-head CI remains pending. M10-A source-evidence reconciliation, M10-G independent human review, and M10-H measured benchmark/CI evidence remain open. See [acceptance audit](m10-acceptance-audit.md), [binary distribution record](m10-binary-distribution.md), and [security review](m10-security-review.md).
 
 **Goal:** Deliver a corrective v0.2 release that resolves accepted v0.1 findings, improves compatibility with ComfyUI workflow formats, and provides practical standalone offline installation through Windows and Linux binaries.
 
@@ -238,7 +238,7 @@ Each candidate needs its own v0.3 scope, design, acceptance criteria and owner a
 
 - Package NodeMedic only: Python runtime plus the minimum required runtime dependencies.
 - Do not bundle ComfyUI, models, custom nodes or their dependencies.
-- Compare and prove the selected packaging approach on both operating systems before finalising it.
+- The packaging comparison selects PyInstaller one-file mode over Nuitka and zipapp; see [binary distribution record](m10-binary-distribution.md). Prove the selected approach on both target operating systems.
 - Declare CPU architecture and minimum OS/runtime baseline; Linux support must not be described as universal without evidence.
 - Test on clean Windows and Linux systems/VMs with no Python, pip or development environment installed.
 - Prove that normal analysis works with networking disabled and does not download dependencies.
@@ -255,17 +255,17 @@ Each candidate needs its own v0.3 scope, design, acceptance criteria and owner a
 - Require an independent human reviewer before stronger analyzer-accuracy claims. Distinguish format compatibility, static-analysis correctness and runtime compatibility.
 - Ordinary analysis must be offline and read-only. No telemetry, external metadata dependency or hidden network call.
 - Any future local inventory must require explicit user-selected directories and must not execute custom-node code.
-- Establish measured limits for file size, JSON nesting, graph size, subgraph depth and processing resources; test pathological inputs.
-- Set performance targets from representative workflow evidence, not invented thresholds.
+- Enforce 10 MiB input, 128 JSON levels, 100,000 nodes, 200,000 links, 10,000 subgraph definitions, 32 nested subgraph levels and a cooperative 15-second analysis budget; see [security review](m10-security-review.md).
+- Run the synthetic 100/5,000/20,000-node benchmark with a 15-second and 128 MiB Python-traced-allocation large-case budget; keep real-export timings separate and evidence-gated.
 
 ### Implementation sequence
 
 1. Trace and reproduce accepted v0.1 findings; establish regression baselines.
-2. Research and specify ComfyUI UI format variations; investigate API prompt feasibility.
+2. Research and specify ComfyUI saved UI format variations; API prompt feasibility is complete and deferred to v0.3.
 3. Freeze report/diagnostic compatibility and input-format contracts.
 4. Implement corrective fixes and UI compatibility in small tested slices.
 5. Add parser resource limits, adversarial-input tests and offline/privacy verification.
-6. Prove the Windows/Linux packaging approach early on clean systems.
+6. Build PyInstaller binaries for Windows/Linux and verify them in clean, offline test environments.
 7. Automate reproducible builds, licence/SBOM/provenance generation and clean-system tests.
 8. Expand validation corpus and obtain independent human review.
 9. Complete platform CI, performance checks, documentation and release checklist.
