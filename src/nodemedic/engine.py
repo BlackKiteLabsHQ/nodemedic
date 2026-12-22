@@ -156,6 +156,7 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                 ))
             else:
                 for slot_index, slot in enumerate(slots):
+                    _check_deadline(deadline)
                     if not isinstance(slot, dict):
                         findings.append(error(
                             "NM103", "Invalid node slot entry",
@@ -383,7 +384,7 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
             ),
             visited_definitions=visited_definitions,
             seen_node_ids=seen_node_ids,
-            seen_link_ids=seen_link_ids,
+            seen_link_ids=seen_link_ids, deadline=deadline,
         )
 
 
