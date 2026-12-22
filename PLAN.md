@@ -501,7 +501,7 @@ M10's defining outcomes are more reliable analysis, better ComfyUI format compat
 
 Binary distribution requires a documented packaging decision, clean-system validation without Python or runtime downloads, per-component licence/redistribution review, notices, an SBOM, checksums and build provenance. Linux/Windows support must be limited to tested architectures and declared OS baselines. GitHub Releases remain the approved channel; v0.2 publication and asset upload require separate explicit approval.
 
-M10 implementation must follow the approved specification in [docs/m10-plan.md](docs/m10-plan.md), including its work packages, sequencing, security/privacy controls, independent validation and release acceptance criteria. Do not change the v0.1.0 tag/release, publish packages, merge or upload release assets without separate explicit authorisation.
+M10 implementation must follow the approved specification in [docs/m10-plan.md](docs/m10-plan.md), including its work packages, sequencing, security/privacy controls, independent validation and release acceptance criteria. The current implementation and remaining evidence gates are tracked in [PR #10](https://github.com/BlackKiteLabsHQ/nodemedic/pull/10). Do not change the v0.1.0 tag/release, publish packages, merge or upload release assets without separate explicit authorisation.
 
 ---
 
@@ -547,7 +547,7 @@ These features must not delay v0.1.
 
 | Feature | Target |
 |---|---|
-| API prompt JSON analysis | M10 conditional: include only after a distinct, reliable format design and regression suite; otherwise defer |
+| API prompt JSON analysis | v0.3 deferred backlog; not part of v0.2 |
 | Custom-node inventory | Later release |
 | Model dependency extraction | Later release |
 | Model path and portability checks | Later release |
