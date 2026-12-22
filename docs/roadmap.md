@@ -2,7 +2,7 @@
 
 **Current release:** v0.1.0
 **Baseline:** M1-M9 complete; PR #6 and PR #8 merged; the `v0.1.0` tag and published GitHub Release resolve to squash merge commit `b1a036d57fe0aa0774f91a8c84a0d442840521f43196c6687efd3c127bca6980`. M8 merged via PR #8 at `bc57b5b2e011fc6080c0afc66865842458dd520293de171e2d1ff1ce845a0549`.
-**Status:** M7, M8 and M9 complete. M10 v0.2 scope is approved as a corrective, ComfyUI compatibility and offline-distribution milestone. The detailed plan is recorded in [docs/m10-plan.md](m10-plan.md). Implementation is not yet started; it requires the owner's explicit handoff/authorisation. Completion of M9 does not authorise publication or release actions.
+**Status:** M7, M8 and M9 complete. M10 v0.2 scope is approved and implementation is in progress on `feature/m10-v0.2-planning`; the milestone is not accepted or release-ready. See [docs/m10-plan.md](m10-plan.md) and the [M10 acceptance audit](m10-acceptance-audit.md). Completion of M9 does not authorise publication or release actions.
 
 This roadmap separates documentation close-out, distribution decisions, evidence-based validation, and future product planning. Keep the v0.1.0 implementation scope stable. Requirements in this roadmap are gates, not implied approval to perform the gated work.
 
@@ -13,7 +13,7 @@ This roadmap separates documentation close-out, distribution decisions, evidence
 | M7 | Post-release documentation and planning | Correct stale pre-release statements and establish an accurate project record | Approved documentation work on `feature/m7-post-release-roadmap` |
 | M8 | Distribution decision and packaging readiness | Select and validate the GitHub-only distribution route | Complete; GitHub-only approved, PyPI deferred; packaging and CI gates passed on PR #8 |
 | M9 | Representative workflow validation | Validate a synthetic regression corpus, with external real-world workflows as supplementary evidence | Complete; six synthetic fixtures, supplementary external evidence, audit corrections, and final CI/packaging gates passed; PR #9 squash-merged |
-| M10 | v0.2 corrective, compatibility and offline distribution | Correct accepted v0.1 findings, improve ComfyUI UI workflow compatibility, conditionally support API prompt JSON, and deliver standalone Windows/Linux binaries | Scope approved; implementation pending explicit handoff and separate release approval |
+| M10 | v0.2 corrective, compatibility and offline distribution | Correct accepted v0.1 findings, improve ComfyUI UI workflow compatibility, conditionally support API prompt JSON, and deliver standalone Windows/Linux binaries | In progress; M10-B/E implementation present, M10-C deferred, M10-F partial, M10-D not started; not accepted |
 
 ---
 
@@ -174,6 +174,8 @@ M9 is complete: the synthetic corpus and expected results are approved, external
 ---
 
 ## M10 — v0.2 corrective, compatibility and offline distribution
+
+**Status as of 2026-12-22:** Implementation is underway but acceptance is blocked. M10-B has synthetic compatibility implementation only; M10-C is deferred by documented feasibility decision; M10-E has golden compatibility tests but exact final-candidate CI is pending; M10-F is partial; M10-D has not started. M10-A traceability, M10-G independent validation and M10-H performance/CI/release evidence remain open. See [docs/m10-acceptance-audit.md](m10-acceptance-audit.md) for the full acceptance matrix and evidence limits.
 
 **Goal:** Deliver a corrective v0.2 release that resolves accepted v0.1 findings, improves compatibility with ComfyUI workflow formats, and provides practical standalone offline installation through Windows and Linux binaries.
 
