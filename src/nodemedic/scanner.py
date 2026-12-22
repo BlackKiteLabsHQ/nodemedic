@@ -39,7 +39,8 @@ def scan_directory(directory_path: str, recursive: bool = False) -> list[ScanRes
 
     if recursive:
         directories_visited = 0
-        for current, directory_names, file_names in os.walk(directory, followlinks=False):
+        walk_errors = []
+        for current, directory_names, file_names in os.walk(directory, followlinks=False, onerror=walk_errors.append):
             if time.monotonic() - started > MAX_SCAN_SECONDS:
                 walk_error = f"Directory scan exceeded the {MAX_SCAN_SECONDS:.0f}-second time limit."
                 break
@@ -65,13 +66,19 @@ def scan_directory(directory_path: str, recursive: bool = False) -> list[ScanRes
                         break
             if walk_error:
                 break
+        if walk_errors and not walk_error:
+            walk_error = f"Could not enumerate a directory: {walk_errors[0]}"
     else:
-        for candidate in directory.glob("*.json"):
-            if not candidate.is_symlink() and candidate.is_file():
-                paths.append(candidate)
-                if len(paths) > MAX_SCAN_FILES:
-                    walk_error = f"Directory scan exceeds the maximum of {MAX_SCAN_FILES} JSON files."
-                    break
+        try:
+            candidates = directory.glob("*.json")
+            for candidate in candidates:
+                if not candidate.is_symlink() and candidate.is_file():
+                    paths.append(candidate)
+                    if len(paths) > MAX_SCAN_FILES:
+                        walk_error = f"Directory scan exceeds the maximum of {MAX_SCAN_FILES} JSON files."
+                        break
+        except OSError as exc:
+            walk_error = f"Could not enumerate directory: {exc}"
 
     paths = sorted(paths[:MAX_SCAN_FILES])
     results: list[ScanResult] = []
