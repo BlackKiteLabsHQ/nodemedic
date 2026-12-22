@@ -1,10 +1,15 @@
 """Read and normalize saved ComfyUI UI workflow JSON."""
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
 from nodemedic.models import ParsedWorkflow, WorkflowLink, WorkflowNode
+
+# Maximum accepted input size. Larger files are rejected before parsing to
+# avoid unbounded memory use and denial-of-service via crafted inputs.
+MAX_INPUT_BYTES = 10 * 1024 * 1024  # 10 MiB
 
 
 class WorkflowInputError(Exception):
@@ -35,6 +40,17 @@ def load_workflow(path: str | Path) -> ParsedWorkflow:
     (analyze_workflow, CLI exit 1).
     """
     file_path = Path(path)
+    try:
+        size = file_path.stat().st_size
+    except OSError as exc:
+        raise WorkflowInputError(
+            f"Could not read '{file_path}': {exc}", format="unknown"
+        ) from exc
+    if size > MAX_INPUT_BYTES:
+        raise WorkflowInputError(
+            f"Input file exceeds maximum size of {MAX_INPUT_BYTES} bytes: '{file_path}'.",
+            format="unknown",
+        )
     try:
         text = file_path.read_text(encoding="utf-8")
     except (OSError, UnicodeError) as exc:
