@@ -62,6 +62,15 @@ jobs:
           --distpath dist --workpath build/pyinstaller --specpath build/pyinstaller
           src/nodemedic/__main__.py
 
+      - name: Measure binary size, startup and peak RSS
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            python scripts/measure_standalone.py --binary dist/nodemedic.exe --output dist/PERFORMANCE.json
+          else
+            python scripts/measure_standalone.py --binary dist/nodemedic --output dist/PERFORMANCE.json
+          fi
+
       - name: Assemble notices, SBOM, provenance and checksums
         run: python scripts/prepare_standalone.py
 
