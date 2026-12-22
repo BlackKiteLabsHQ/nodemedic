@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python-version: ["3.10", "3.14"]
+        python-version: ["3.10", "3.12", "3.14"]
     steps:
       # Checkout v7 detects the repository object format and supports SHA-256.
       # Pin the event commit so queued runs test the exact revision that triggered them.
@@ -47,3 +47,14 @@ jobs:
 
       - name: Verify CLI
         run: nodemedic --version
+
+      - name: Run performance regression benchmark
+        run: python scripts/benchmark_workflows.py --output artifacts/performance-benchmark.json
+
+      - name: Upload performance benchmark evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: performance-benchmark-${{ matrix.os }}-py${{ matrix.python-version }}
+          path: artifacts/performance-benchmark.json
+          if-no-files-found: error
+          retention-days: 30
