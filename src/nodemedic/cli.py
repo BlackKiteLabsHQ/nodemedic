@@ -53,12 +53,12 @@ def _write_or_print_report(report: str, output_path: Path | None) -> bool:
         if output_path.is_symlink():
             raise OSError("report output path must not be a symbolic link")
         with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", newline="\\n",
+            mode="w", encoding="utf-8", newline="\n",
             dir=output_path.parent, prefix=f".{output_path.name}.",
             suffix=".tmp", delete=False,
         ) as stream:
             temporary_path = Path(stream.name)
-            stream.write(report + "\\n")
+            stream.write(report + "\n")
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary_path, output_path)
