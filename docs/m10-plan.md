@@ -106,7 +106,7 @@ The v0.2 deliverables include standalone binaries for Windows and Linux. The bin
 | M10-C | P1 / conditional | API prompt JSON | Complete — analysis deferred to v0.3; retain heuristic detection and controlled rejection only |
 | M10-D | P0 | Standalone Windows/Linux binaries | Clean-system offline execution without installed Python or runtime downloads |
 | M10-E | P0 | JSON report and diagnostic stability | v0.1 consumer contract retained or any approved change documented and tested |
-| M10-F | P0 | Security, privacy, offline and parser resilience | Bounded resource use, safe parsing, explicit inventory consent, no hidden network behavior |
+| M10-F | P0 | Security, privacy, offline and parser resilience | Bounded resource use, safe parsing, filesystem/output-path safety, no hidden network behavior |
 | M10-G | P1 | Independent validation and real-world corpus | Independent human review and representative, permission-cleared workflow evidence |
 | M10-H | P1 | CI, performance and release readiness | Reproducible build/test pipeline, performance evidence and complete release materials |
 
@@ -162,7 +162,7 @@ The v0.2 deliverables include standalone binaries for Windows and Linux. The bin
 - Establish input byte-size, JSON nesting, node-count, link-count, subgraph-depth and execution-time/resource limits based on measured representative data.
 - Ensure malformed or adversarial inputs fail safely with controlled errors, not unhandled exceptions, hangs or unbounded memory use.
 - Test deeply nested JSON, huge arrays, duplicate identifiers, recursive subgraphs, pathological references and truncated files.
-- Prevent path traversal and unsafe symlink behavior in any optional inventory or file-output path.
+- Review symlink and path behavior for workflow input, directory scanning and report output; prevent path traversal and unsafe output-path handling.
 - Do not implement local inventory in v0.2. It is deferred to the v0.3 backlog.
 - Verify normal operation with network disabled; use tests or system-level monitoring to demonstrate no outbound calls.
 - Do not execute workflow content, custom-node code or embedded commands.
@@ -171,7 +171,7 @@ The v0.2 deliverables include standalone binaries for Windows and Linux. The bin
 ### M10-G — Independent validation and real-world evidence
 
 - Retain the six M9 synthetic fixtures and expected-result baselines.
-- Add real-world UI and (if supported) API workflow examples only where source, permission/licence and sanitisation are documented.
+- Add real-world saved UI workflow examples only where source, permission/licence and sanitisation are documented. API prompt examples and analysis are deferred to v0.3.
 - Include varied ComfyUI versions, graph sizes, subgraphs and uncommon but valid structures.
 - Record source/version/provenance, redistribution permission, sanitisation, expected-result reviewer and regression linkage.
 - Obtain an independent human reviewer who did not author the relevant parser/rules or expected results.
@@ -192,7 +192,7 @@ The v0.2 deliverables include standalone binaries for Windows and Linux. The bin
 ## 5. Implementation sequence and dependency gates
 
 1. **A — Evidence baseline:** inventory accepted v0.1 findings and establish reproducible baseline tests. No broad refactor.
-2. **B — Format research:** document UI schema variants and API prompt differences. Decide API feasibility before building support.
+2. **B — Format research:** document saved UI schema variants. API prompt feasibility is already decided and deferred; no API implementation work is in this sequence.
 3. **C — Contracts:** freeze report/diagnostic compatibility rules and define input-format boundaries.
 4. **D — Parser and analyzer corrections:** implement corrective fixes and UI compatibility in small vertical slices, each with tests.
 5. **E — Resilience and security:** add measured limits and adversarial-input tests; keep offline/read-only behavior.
@@ -219,7 +219,7 @@ v0.2 is ready for owner review only when all applicable criteria are met:
 9. Every bundled component has a documented licence/redistribution review; notices and SBOM are included.
 10. Checksums, source commit, build toolchain and build provenance are recorded.
 11. Parser/resource limits and adversarial-input tests pass.
-12. Optional local inventory is opt-in, explicitly directory-scoped and documented; if not essential, it remains deferred.
+12. Local installed-environment inventory is excluded from v0.2 and remains in the v0.3 deferred backlog.
 13. Independent human validation findings are dispositioned; accuracy claims match the evidence.
 14. Performance results are recorded against representative workflows.
 15. Installation, usage, supported platforms, known limitations and release notes are complete.
