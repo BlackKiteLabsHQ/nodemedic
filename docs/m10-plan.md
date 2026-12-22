@@ -160,7 +160,7 @@ The v0.2 deliverables include standalone binaries for Windows and Linux. The bin
 
 ### M10-F — Security, privacy, offline and parser resilience
 
-- Enforce 10 MiB input, 128 JSON levels, 100,000 aggregate nodes, 200,000 aggregate links, 10,000 subgraph definitions, 32 nested subgraph levels and a cooperative 15-second analyzer budget. Limits and residual risks are documented in [docs/m10-security-review.md](m10-security-review.md); benchmark thresholds are maintained separately.
+- Enforce 10 MiB input, 128 JSON levels, 100,000 aggregate nodes, 200,000 aggregate links, 10,000 subgraph definitions, 32 nested subgraph levels and a cooperative 15-second analyzer budget. Batch scans are capped at 10,000 JSON files, 10,000 directories, 32 directory levels and 120 seconds total. Limits and residual risks are documented in [docs/m10-security-review.md](m10-security-review.md); benchmark thresholds are maintained separately.
 - Ensure malformed or adversarial inputs fail safely with controlled errors, not unhandled exceptions, hangs or unbounded memory use.
 - Test oversized input, JSON depth, aggregate node/link/subgraph ceilings, nested subgraph depth, symlinked scans, output symlinks, and controlled analyzer timeouts. Retain existing duplicate-identifier, recursive-subgraph and malformed-input regressions.
 - Recursive scans prune symlinked directories and skip symlinked workflow files; explicitly supplied input paths remain caller-selected. Report output rejects symlinks and uses same-directory temporary files plus atomic replacement. See [security review](m10-security-review.md).
