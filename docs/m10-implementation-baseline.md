@@ -1,5 +1,7 @@
 # M10 Implementation Baseline
 
+> **Historical snapshot:** This document records the Phase 0 baseline before M10 application-code changes. It is not a description of the current branch state. For current implementation and acceptance status, use [docs/m10-acceptance-audit.md](m10-acceptance-audit.md). The source-unchanged and no-size-limit statements below describe that historical baseline only.
+
 **Milestone:** M10 — v0.2 corrective, compatibility and offline distribution
 **Branch:** feature/m10-v0.2-planning
 **Phase:** Phase 0 — Establish implementation baseline
@@ -209,7 +211,7 @@
 |---|---|
 | No standalone binaries | Source-only distribution via pip/GitHub; M10-D addresses this |
 | No API prompt JSON support | Rejected as non-UI-workflow input error; M10-C conditional investigation |
-| No input size/nesting limits | JSON recursion caught as input error; no explicit byte-size, node-count, or link-count limits (M10-F) |
+| Parser resource limits | Current branch adds a 10 MiB pre-read `stat()` size check and controlled JSON/analyzer `RecursionError` handling. The check-then-`read_text()` pattern is not a strict bounded read; node-count, link-count, explicit subgraph-depth and time/resource limits remain unimplemented (M10-F partial) |
 | No independent review | M9 baselines are maintainer-authored; independent_reviewer=pending (M9, M10-G) |
 | No real-world fixtures in corpus | External Comfyroll templates are supplementary evidence only, not committed (M9) |
 | No local inventory | Environment/custom-node discovery is not implemented (deferred per PLAN.md) |
@@ -221,9 +223,9 @@
 | Performance thresholds | No predeclared thresholds; M9 timing observations are host-dependent only |
 | Python 3.12 CI | Tested manually per README but not in CI matrix (3.10 and 3.14 only) |
 
-## 14. Application source unchanged
+## 14. Historical application-source baseline
 
-`src/nodemedic/` has zero modifications from M8/M9. All M8/M9 changes were limited to:
+At the time this Phase 0 snapshot was recorded, `src/nodemedic/` had zero modifications from M8/M9. Subsequent M10 commits changed `src/nodemedic/parser.py`, `cli.py`, `models.py`, `scanner.py`, and `reporters/json_report.py`; the statement below is historical, not current. All M8/M9 changes were limited to:
 - Documentation (README, roadmap, m9-findings, distribution-decision)
 - Packaging files (pyproject.toml, MANIFEST.in, requirements-build.txt, packaging.yml)
 - Test fixtures and expected results (tests/fixtures/m9/, tests/expected-results-m9.json)
@@ -238,6 +240,6 @@
 - [x] No application code changed (src/nodemedic/ untouched)
 - [x] Baseline documentation committed and pushed (this file)
 
-## 16. Next step
+## 16. Historical next step
 
-Proceed to Phase 1 — M10-A: Corrective v0.1 audit (docs/m10-findings-traceability.md).
+The original Phase 0 next step was M10-A. Implementation has since progressed beyond that baseline. Current work-package and release-acceptance status is maintained in [docs/m10-acceptance-audit.md](m10-acceptance-audit.md).
