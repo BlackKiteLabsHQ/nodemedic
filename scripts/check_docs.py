@@ -69,9 +69,13 @@ def main() -> int:
         lines, _slugs = cache[source_key]
         for line_number, line in enumerate(lines, 1):
             for match in LINK_RE.finditer(line):
-                target = match.group(1).strip().split()[0].strip("<>")
+                raw_target = match.group(1).strip()
+                if not raw_target:
+                    errors.append(f"{source.relative_to(ROOT)}:{line_number}: empty local link")
+                    continue
+                target = raw_target.split()[0].strip("<>")
                 parsed = urlsplit(target)
-                if parsed.scheme or parsed.netloc or not target:
+                if parsed.scheme or parsed.netloc:
                     continue
                 relative = unquote(parsed.path)
                 target_path = (source.parent / relative).resolve() if relative else source_key
@@ -88,7 +92,7 @@ def main() -> int:
                         except (OSError, UnicodeError, ValueError) as exc:
                             errors.append(str(exc))
                             continue
-                    if parsed.fragment not in target_record[1]:
+                    if unquote(parsed.fragment) not in target_record[1]:
                         errors.append(f"{source.relative_to(ROOT)}:{line_number}: missing heading anchor: {target}")
 
     if errors:
