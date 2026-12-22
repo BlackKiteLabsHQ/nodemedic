@@ -2,9 +2,9 @@ name: Packaging validation
 
 on:
   push:
-    branches: ["main", "feature/m8-distribution-decision-and-packaging-readiness"]
+    branches: ["main", "feature/**"]
   pull_request:
-    branches: ["main", "feature/m8-distribution-decision-and-packaging-readiness"]
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
@@ -69,9 +69,9 @@ jobs:
         shell: bash
         run: |
           echo "=== Wheel ==="
-          python -c "import zipfile; z=zipfile.ZipFile('dist/nodemedic-0.1.0-py3-none-any.whl'); print('\n'.join(sorted(z.namelist())))"
+          python -c "import zipfile; z=zipfile.ZipFile('$(echo dist/nodemedic-*.whl)'); print('\n'.join(sorted(z.namelist())))"
           echo "=== Sdist ==="
-          tar tzf dist/nodemedic-0.1.0.tar.gz
+          tar tzf $(echo dist/nodemedic-*.tar.gz)
 
       - name: Install wheel in clean venv and smoke test
         shell: bash
