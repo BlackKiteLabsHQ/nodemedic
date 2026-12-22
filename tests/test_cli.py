@@ -800,6 +800,21 @@ class TestJSONCompatibilityV01(unittest.TestCase):
 if __name__ == "__main__":
     unittest.main()
 
+class TestAnalysisTimeLimit(unittest.TestCase):
+    def test_analysis_time_limit_is_reported_as_controlled_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "workflow.json"
+            path.write_text('{"nodes":[],"links":[]}', encoding="utf-8")
+            stdout = io.StringIO()
+            with patch("nodemedic.engine.MAX_ANALYSIS_SECONDS", -1):
+                with contextlib.redirect_stdout(stdout):
+                    code = main(["check", str(path), "--format", "json"])
+        self.assertEqual(code, 3)
+        payload = json.loads(stdout.getvalue())
+        self.assertEqual(payload["analysis_error"]["type"], "analysis_error")
+        self.assertIn("time limit", payload["analysis_error"]["message"])
+
+
 class TestReportOutputSymlinkSafety(unittest.TestCase):
     def test_report_output_symlink_is_rejected_without_modifying_target(self):
         with tempfile.TemporaryDirectory() as directory:
