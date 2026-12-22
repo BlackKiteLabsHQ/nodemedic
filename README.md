@@ -22,7 +22,7 @@ API prompt JSON is a different format and remains unsupported in v0.2. M10-C's c
 
 ## Requirements
 
-- Python 3.10 or newer (tested on Python 3.10, 3.12, and 3.14).
+- Python 3.10 or newer. The v0.2 CI matrix targets Python 3.10, 3.12 and 3.14; support claims depend on passing checks for the release candidate.
 
 ## Install from a checkout
 
@@ -49,7 +49,7 @@ nodemedic scan ./workflows/ --recursive --format json --output batch-report.json
 
 See **Batch scanning** below for directory-scan behavior and batch report details.
 
-Reports are written to a separate file. NodeMedic refuses an output path that resolves to the input workflow, including symlink aliases and existing hard links. In JSON mode, input/read/parse failures are emitted as structured JSON reports and still return exit code 3.
+Reports are written to a separate file. NodeMedic refuses an output path that resolves to the input workflow, including symlink aliases and existing hard links; report destinations that are symlinks are rejected and output files are atomically replaced. In JSON mode, input/read/parse failures are emitted as structured JSON reports and still return exit code 3.
 
 You can also run it without installing the console command:
 
@@ -77,7 +77,7 @@ Each file is analysed independently and results are sorted by path. A malformed,
 | 0 | Analysis completed without errors (warnings are allowed) |
 | 1 | Analysis completed and workflow errors were found |
 | 2 | CLI usage error |
-| 3 | Input, parsing, parser/resource/time limit, or report file I/O failure (JSON mode emits a structured analysis-failure report when possible) |
+| 3 | Input, parsing, parser/resource/time-limit, or report file I/O failure (JSON mode emits a structured analysis-failure report when possible) |
 
 ## JSON report contract
 
