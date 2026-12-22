@@ -14,13 +14,13 @@
 | Detection order | `api_prompt` checked first, then `saved_ui_workflow`, then `unknown` |
 | Parser acceptance gate | Root must be a dict; `nodes` must be a list; `links` must be a list or null |
 | Parser rejection | Non-dict root, missing/non-list `nodes`, non-list `links` (exit code 3) |
-| API prompt JSON | Rejected as unsupported input (exit code 3), classified as `api_prompt`, tested as negative input |
+| API prompt JSON | Outside v0.2; heuristically classified as `api_prompt` and rejected as unsupported input (exit code 3) |
 
 ## 2. Format detection
 
 NodeMedic classifies the input format during parsing, *before* acceptance checks, and reports it in the JSON report:
 
-- **`api_prompt`** — document has string-keyed entries where each value is a dict with non-empty string `class_type` and dict `inputs`. Rejected as unsupported input until M10-C explicitly implements support.
+- **`api_prompt`** — document has string-keyed entries where each value is a dict with non-empty string `class_type` and dict `inputs`. Heuristically classified and rejected as unsupported input. API analysis is deferred to the v0.3 backlog; M10-C is a completed deferral, not an implementation task.
 - **`saved_ui_workflow`** — document has a top-level `nodes` array (and is not `api_prompt`). Accepted and analyzed.
 - **`unknown`** — document matches neither pattern. Rejected as unsupported input.
 
@@ -117,7 +117,7 @@ Unknown fields at any level (root, node, input slot, output slot, link) are tole
 
 | Item | Reason |
 |---|---|
-| API prompt JSON | Different representation (execution-oriented vs editable graph). Rejected as input error. See M10-C for conditional investigation. |
+| API prompt JSON | Different representation (execution-oriented vs editable graph). Rejected as input error in v0.2; analysis is deferred to the v0.3 backlog. See [M10-C feasibility decision](m10-api-json-feasibility.md). |
 | Runtime execution | NodeMedic is a static analyzer; it does not launch ComfyUI or execute workflows. |
 | Custom-node execution | Custom-node code is never imported or executed. |
 | Model/asset verification | NodeMedic does not check for model file existence or availability. |
@@ -147,7 +147,7 @@ All six M9 synthetic fixtures remain part of the regression corpus:
 
 ## 8. Limitations
 
-- Format detection is heuristic-based (API prompt detection validates `class_type` as a non-empty string and `inputs` as a dict). It does not guarantee correct classification of all edge cases.
+- Format detection is heuristic-based (API prompt detection validates `class_type` as a non-empty string and `inputs` as a dict). It does not guarantee correct classification of all edge cases. API prompt analysis is not part of v0.2 and is deferred to the v0.3 backlog.
 - No format version is extracted from the `version` field (tolerated but not interpreted).
 - Widget values are tolerated but not validated against node type expectations.
 - Slot bounds are only checked when the saved workflow contains the corresponding node slot metadata.
