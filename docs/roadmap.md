@@ -13,7 +13,7 @@ This roadmap separates documentation close-out, distribution decisions, evidence
 | M7 | Post-release documentation and planning | Correct stale pre-release statements and establish an accurate project record | Approved documentation work on `feature/m7-post-release-roadmap` |
 | M8 | Distribution decision and packaging readiness | Select and validate the GitHub-only distribution route | Complete; GitHub-only approved, PyPI deferred; packaging and CI gates passed on PR #8 |
 | M9 | Representative workflow validation | Validate a synthetic regression corpus, with external real-world workflows as supplementary evidence | Complete; six synthetic fixtures, supplementary external evidence, audit corrections, and final CI/packaging gates passed; PR #9 squash-merged |
-| M10 | v0.2 corrective, compatibility and offline distribution | Correct accepted v0.1 findings, improve ComfyUI UI workflow compatibility, conditionally support API prompt JSON, and deliver standalone Windows/Linux binaries | In progress; M10-B/E implementation present, M10-C deferred, M10-F partial, M10-D not started; not accepted |
+| M10 | v0.2 corrective, compatibility and offline distribution | Correct accepted v0.1 findings, improve ComfyUI UI workflow compatibility, record the API prompt JSON deferral, and deliver standalone Windows/Linux binaries | In progress; M10-B/E implementation present, M10-C deferred, M10-F partial, M10-D not started; not accepted |
 
 ---
 
