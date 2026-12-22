@@ -65,9 +65,10 @@ jobs:
           & "$PWD\dist\standalone\nodemedic.exe" --version
           & "$PWD\dist\standalone\nodemedic.exe" check tests/fixtures/workflows/valid/known_working.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & "$PWD\dist\standalone\nodemedic.exe" check --format json tests/fixtures/workflows/valid/known_working.json | Out-File -Encoding utf8 report.json
+          $report = & "$PWD\dist\standalone\nodemedic.exe" check --format json tests/fixtures/workflows/valid/known_working.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -c "import json; d=json.load(open('report.json', encoding='utf-8-sig')); assert d['format']=='saved_ui_workflow'"
+          $payload = ($report -join "`n") | ConvertFrom-Json
+          if ($payload.format -ne "saved_ui_workflow") { throw "Unexpected JSON report format" }
 
       - name: Smoke-test Linux executable
         if: runner.os == 'Linux'
