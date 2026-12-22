@@ -34,6 +34,7 @@ def main() -> None:
     if not executable.is_file():
         raise FileNotFoundError(f"Expected PyInstaller output not found: {executable}")
     shutil.copy2(executable, OUTPUT / executable_name)
+    shutil.copy2(DIST / "PERFORMANCE.json", OUTPUT / "PERFORMANCE.json")
     shutil.copy2(ROOT / "LICENSE", OUTPUT / "LICENSE")
     notices = OUTPUT / "THIRD_PARTY_NOTICES"
     notices.mkdir(exist_ok=True)
