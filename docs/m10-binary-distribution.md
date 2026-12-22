@@ -54,7 +54,8 @@ No third-party Python runtime packages are declared by NodeMedic (`dependencies 
 - Runs the executable with Python removed from PATH on Windows.
 - Runs Linux binary smoke tests in an Ubuntu 22.04 container with `--network none`, no Python runtime and read-only mounted input.
 - Exercises version, help-adjacent CLI behavior, a known-good workflow and JSON report format.
-- Generates licence notices, CycloneDX SBOM, build provenance and SHA-256 checksums.
+- Measures executable size, first `--version` invocation latency, and peak working set/RSS while analysing a 20,000-node synthetic workflow; records these in `PERFORMANCE.json`.
+- Generates licence notices, CycloneDX SBOM, build provenance and SHA-256 checksums, including the performance record.
 - Uploads workflow artifacts for review; it does not create a GitHub Release or publish assets.
 
 The workflow itself is not evidence of a passing build until both target jobs have completed successfully on the exact PR head. Antivirus reputation/signing, broader Windows clean-VM testing, and multiple Linux distributions remain limitations to record rather than assume away.
