@@ -5,9 +5,25 @@
 **Audited branch:** `feature/m10-v0.2-planning`  
 **Baseline:** M9 merge commit `d240541e9078591d53fa9cf6a087ba3e75c1b7080f0ed78d28f59261e9832615`  
 **Branch comparison:** 22 commits ahead of `main`, 0 behind at audit time  
-**Disposition:** **Not ready for milestone acceptance, merge, or release.**
+**Disposition:** **Implementation substantially advanced; not ready for milestone acceptance or release until exact-head CI and independent review gates are satisfied.**
 
 This is an evidence-based documentation and source-inspection audit of the branch state available on 2026-12-22. It is not a penetration test, a human independent review, a clean-system binary test, or a fresh CI run against a verified branch-tip SHA. Statuses below distinguish implementation from acceptance evidence.
+
+## Implementation update — 2026-12-22
+
+This update supersedes the earlier implementation-state observations below where they conflict. The branch now contains:
+
+- M10-F: bounded 10 MiB file reads; iterative limits of 128 JSON levels, 100,000 nodes, 200,000 links and 10,000 subgraph definitions; a 32-level nested-subgraph ceiling; a cooperative 15-second analyzer deadline; symlink-safe recursive scanning; atomic report output with output-symlink rejection; focused regression tests. See [security review](m10-security-review.md).
+- M10-D: pinned PyInstaller 6.22.3 and hooks-contrib 2026.11; separate Windows x86-64 and Ubuntu 22.04/Linux x86-64 builds; binary smoke tests without Python on PATH and in a network-disabled Ubuntu container; license text, CycloneDX SBOM, checksums and build metadata assembly. See [binary distribution record](m10-binary-distribution.md). Build success is not established until both exact-head jobs pass.
+- M10-H: packaging workflow push coverage expanded to `feature/**`; Python 3.12 added to test and packaging matrices; synthetic small/medium/large benchmark script and broad large-case budgets added. The benchmark and workflows still require exact-head execution evidence.
+- Package version set to 0.2.0 for the candidate.
+
+Remaining evidence gates:
+- M10-A: reconcile every accepted v0.1 finding to its source issue/PR evidence and approve final dispositions.
+- M10-B: seven synthetic M10 fixtures and six supplementary Comfyroll templates do not establish broad ComfyUI-version compatibility or independently reviewed expected results.
+- M10-G: independent human reviewer is still not assigned; no AI review can substitute.
+- M10-D/F/H: exact branch-tip tests, packaging, binary jobs and benchmark artifacts must pass. The CI definitions themselves are not proof of success.
+- Owner acceptance and release authorization remain separate.
 
 ## 1. Executive assessment
 
@@ -30,14 +46,14 @@ M10-G and M10-H also remain evidence-gated. No independent human reviewer is rec
 
 | Work package / gate | Acceptance requirement | Evidence observed | Status |
 |---|---|---|---|
-| M10-A (P0) | Every accepted v0.1 finding fixed, tested, or explicitly deferred with rationale | Traceability register exists, but contains stale claims (including the now-present byte-size guard and format detection), inconsistent status/count summaries, and does not yet establish a fully reconciled disposition | **PARTIAL** |
+| M10-A (P0) | Every accepted v0.1 finding fixed, tested, or explicitly deferred with rationale | Traceability register has 13 dispositions; source issue/PR evidence reconciliation and final owner disposition review remain outstanding | **PARTIAL** |
 | M10-B (P0) | Supported saved-UI structures documented and covered by regression tests; no universal-version claim | Seven synthetic UI fixtures and CLI tests cover selected optional/unknown fields, groups, widget variants, node types and invalid field types; format contract documents limitations | **IMPLEMENTED — LIMITED EVIDENCE** |
 | M10-C (conditional P1) | Complete feasibility decision and preserve safe unsupported-input handling; no API implementation required in v0.2 | Feasibility record documents separate data model and validation requirements; API-shaped JSON is heuristically classified and rejected, not analyzed | **COMPLETE — DEFERRED TO v0.3 BACKLOG** |
-| M10-D (P0) | Standalone Windows and Linux binaries; clean supported systems; offline execution; licences, notices, SBOM, checksums and provenance | No standalone binary packaging implementation or binary acceptance evidence found in the branch change set | **NOT STARTED / BLOCKING** |
+| M10-D (P0) | Standalone Windows and Linux binaries; clean supported systems; offline execution; licences, notices, SBOM, checksums and provenance | Pinned PyInstaller build and clean/offline smoke-test workflow added for Windows x86-64 and Ubuntu 22.04/Linux x86-64; notices, SBOM, checksums and provenance assembly added. Exact-head jobs not yet verified | **IMPLEMENTED — CI/ARTIFACT VERIFICATION PENDING** |
 | M10-E (P0) | Preserve v0.1 JSON fields/types/meanings and diagnostic IDs; golden compatibility tests | Six v0.1 expected-report fixtures and CLI comparisons are present; `format` is documented as additive; exact final-tip CI remains unverified in this audit | **IMPLEMENTED — FINAL VERIFICATION PENDING** |
-| M10-F (P0) | Measured byte, JSON nesting, node, link, subgraph-depth and resource limits; adversarial tests; offline/read-only/privacy and filesystem/output-path safety evidence | 10 MiB `stat()` guard and controlled JSON/analyzer recursion errors exist. No bounded streaming read, node/link caps, explicit subgraph-depth/time limits, or complete offline/security test evidence found | **PARTIAL / BLOCKING** |
+| M10-F (P0) | Measured byte, JSON nesting, node, link, subgraph-depth and resource limits; adversarial tests; offline/read-only/privacy and filesystem/output-path safety evidence | Actual bounded 10 MiB read; 128-level JSON cap; 100k node, 200k link, 10k definition and 32-level subgraph caps; cooperative 15-second analyzer deadline; symlink-safe scans; atomic report output; focused tests. Exact-head CI and independent review pending | **IMPLEMENTED — CI/REVIEW PENDING** |
 | M10-G (P1) | Independent human review and representative, permission-cleared real-world evidence | Six M9 synthetic fixtures plus supplementary external Comfyroll inspection; no independent human reviewer or ground-truth-labelled M10 corpus is recorded | **OPEN / EVIDENCE-GATED** |
-| M10-H (P1) | Supported CI/build matrix, performance evidence and release materials | Tests workflow covers `feature/**`; packaging workflow push trigger covers `main` and the M8 branch, not M10. No standalone build pipeline or approved performance target/results | **PARTIAL / OPEN** |
+| M10-H (P1) | Supported CI/build matrix, performance evidence and release materials | Test/packaging matrices cover Python 3.10/3.12/3.14; packaging push covers `feature/**`; standalone build workflow and synthetic benchmark budgets added. Exact-head results and real-export performance evidence remain pending | **PARTIAL — VERIFICATION PENDING** |
 | Owner/release gate | Final evidence review and explicit owner approval | No M10 acceptance approval; no merge/release authorization | **NOT APPROVED** |
 
 ## 3. Detailed findings
@@ -81,13 +97,7 @@ The contract document should continue to describe this as a compatibility test a
 
 ### 3.5 M10-F — parser/security/resilience
 
-Observed implementation:
-
-- 10 MiB maximum file size constant.
-- A `stat()` size check before full UTF-8 `read_text()`.
-- `RecursionError` from JSON decoding becomes a controlled input error.
-- `RecursionError` from analyzer execution becomes a controlled CLI/batch analysis error.
-- Existing report-output alias protection is retained.
+Current implementation is recorded in [docs/m10-security-review.md](m10-security-review.md). It uses a bounded binary read (limit + 1), explicit JSON/graph/subgraph caps, a cooperative analyzer deadline, controlled decoder/analyzer errors, symlink-safe directory traversal, and atomic report output that rejects symlink destinations. Focused tests cover the new limits and path behavior. Exact-head CI and independent review remain required.
 
 Open acceptance items:
 
@@ -103,19 +113,17 @@ No finding here should be described as a confirmed exploit without a reproducer.
 
 ### 3.6 M10-D — standalone binaries
 
-The existing packaging workflow builds Python wheel and source-distribution artifacts. Those are not standalone binaries and do not satisfy the M10-D requirement.
-
-Still required: packaging-tool comparison/prototype, OS and architecture support declaration, Python-runtime bundling, clean Windows/Linux VM tests without Python, offline runtime proof, component-level licence review, notices, SBOM, checksums, source/build provenance, artifact-size/startup/memory measurements, and reproducible build instructions.
+The packaging selection and licensing review are documented in [docs/m10-binary-distribution.md](m10-binary-distribution.md). The branch now builds one-file PyInstaller binaries separately for Windows x86-64 and Ubuntu 22.04/Linux x86-64, assembles runtime licence texts, notices, SBOM, checksums and provenance, and defines clean/offline smoke tests. This is implementation, not verified acceptance: both target jobs must pass on the exact PR head. Startup time, binary size and RSS measurements still need to be recorded from successful artifacts; antivirus/signing and wider Linux compatibility remain limitations.
 
 No release assets may be uploaded and no release published without separate owner approval.
 
 ### 3.7 M10-G/H — evidence and release readiness
 
-- The M9 synthetic corpus is a regression set, not an independent oracle.
-- External Comfyroll checks are supplementary; the owner-confirmed visual-open result does not establish semantic or runtime correctness.
-- An independent human reviewer remains unassigned/unrecorded.
-- No predeclared performance threshold or reproducible performance report is present.
-- The test workflow includes `feature/**`; `.github/workflows/packaging.yml` currently pushes only on `main` and `feature/m8-distribution-decision-and-packaging-readiness`. A push to this M10 branch will not trigger that packaging workflow. PRs targeting `main` do trigger it. This is a CI coverage gap, not evidence that the packaging workflow itself fails.
+- The M9 synthetic corpus remains a maintainer-authored regression set, not an independent oracle.
+- External Comfyroll checks are supplementary; owner-confirmed visual-open results do not establish semantic or runtime correctness.
+- An independent human reviewer remains unassigned/unrecorded; M10-G cannot be signed off until a qualified reviewer is identified and findings are dispositioned.
+- A synthetic benchmark with explicit 100/5,000/20,000-node cases and 15-second/128-MiB large-case budgets is implemented. CI must produce artifacts on the exact head; real-export timings remain desirable additional evidence.
+- Test and packaging workflows cover Python 3.10/3.12/3.14, and packaging push triggers include `feature/**`. Exact-head workflow results remain pending.
 
 ## 3.8 Explicit v0.3 deferred backlog
 
