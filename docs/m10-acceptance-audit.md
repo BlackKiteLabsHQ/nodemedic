@@ -16,7 +16,7 @@ M10 implementation has started. The branch contains parser/CLI/report changes, U
 The following are implemented or have a documented decision:
 
 - **M10-B:** format detection and seven synthetic saved-UI fixture cases are present. This is limited synthetic structural coverage, not broad ComfyUI-version compatibility evidence.
-- **M10-C:** API prompt JSON is explicitly deferred for v0.2. Credible API-prompt-shaped input is heuristically classified and rejected as unsupported; no API analysis is claimed.
+- **M10-C:** API prompt analysis is explicitly deferred to the v0.3 backlog. Credible API-prompt-shaped input is heuristically classified and rejected as unsupported; no API analysis is a v0.2 requirement or claim.
 - **M10-E:** an additive `format` report field and v0.1 golden-report comparisons are present. Final-candidate CI evidence still needs to be tied to the exact current branch tip.
 
 The two outstanding P0 gates remain:
@@ -35,7 +35,7 @@ M10-G and M10-H also remain evidence-gated. No independent human reviewer is rec
 | M10-C (conditional P1) | Complete feasibility decision and preserve safe unsupported-input handling; no API implementation required in v0.2 | Feasibility record documents separate data model and validation requirements; API-shaped JSON is heuristically classified and rejected, not analyzed | **COMPLETE — DEFERRED TO v0.3 BACKLOG** |
 | M10-D (P0) | Standalone Windows and Linux binaries; clean supported systems; offline execution; licences, notices, SBOM, checksums and provenance | No standalone binary packaging implementation or binary acceptance evidence found in the branch change set | **NOT STARTED / BLOCKING** |
 | M10-E (P0) | Preserve v0.1 JSON fields/types/meanings and diagnostic IDs; golden compatibility tests | Six v0.1 expected-report fixtures and CLI comparisons are present; `format` is documented as additive; exact final-tip CI remains unverified in this audit | **IMPLEMENTED — FINAL VERIFICATION PENDING** |
-| M10-F (P0) | Measured byte, JSON nesting, node, link, subgraph-depth and resource limits; adversarial tests; offline/read-only/privacy evidence | 10 MiB `stat()` guard and controlled JSON/analyzer recursion errors exist. No bounded streaming read, node/link caps, explicit subgraph-depth/time limits, or complete offline/security test evidence found | **PARTIAL / BLOCKING** |
+| M10-F (P0) | Measured byte, JSON nesting, node, link, subgraph-depth and resource limits; adversarial tests; offline/read-only/privacy and filesystem/output-path safety evidence | 10 MiB `stat()` guard and controlled JSON/analyzer recursion errors exist. No bounded streaming read, node/link caps, explicit subgraph-depth/time limits, or complete offline/security test evidence found | **PARTIAL / BLOCKING** |
 | M10-G (P1) | Independent human review and representative, permission-cleared real-world evidence | Six M9 synthetic fixtures plus supplementary external Comfyroll inspection; no independent human reviewer or ground-truth-labelled M10 corpus is recorded | **OPEN / EVIDENCE-GATED** |
 | M10-H (P1) | Supported CI/build matrix, performance evidence and release materials | Tests workflow covers `feature/**`; packaging workflow push trigger covers `main` and the M8 branch, not M10. No standalone build pipeline or approved performance target/results | **PARTIAL / OPEN** |
 | Owner/release gate | Final evidence review and explicit owner approval | No M10 acceptance approval; no merge/release authorization | **NOT APPROVED** |
