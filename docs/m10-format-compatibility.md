@@ -3,7 +3,7 @@
 **Milestone:** M10 — v0.2 corrective, compatibility and offline distribution
 **Work package:** M10-B (P0) — ComfyUI saved UI workflow compatibility
 **Branch:** feature/m10-v0.2-planning
-**Status:** Complete — format detection added, regression fixtures added, documentation recorded
+**Status:** Implementation complete for the seven synthetic fixture cases; broader ComfyUI-version compatibility acceptance remains open because the fixtures are not exports from identified ComfyUI versions and independent expected-result review is pending.
 
 ## 1. Supported format
 
