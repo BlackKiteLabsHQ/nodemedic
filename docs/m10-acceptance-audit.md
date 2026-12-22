@@ -125,6 +125,7 @@ The following capabilities are outside M10/v0.2 and are recorded for considerati
 - Opt-in installed-environment or custom-node inventory.
 - External metadata services and remote compatibility databases.
 - Dependency installation, environment remediation and broad workflow portability management.
+- Model/checkpoint dependency extraction and model path/portability checks.
 - Automatic workflow repair or modification.
 - Runtime workflow execution, dynamic validation and custom-node execution/testing.
 - Bundling ComfyUI, models, checkpoints, custom nodes or their dependencies.
