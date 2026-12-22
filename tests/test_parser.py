@@ -218,3 +218,49 @@ class TestInputSizeLimit(unittest.TestCase):
             p.write_bytes(b"{" + b" " * (MAX_INPUT_BYTES + 1) + b"}")
             with self.assertRaises(WorkflowInputError):
                 load_workflow(p)
+
+
+class TestParserResourceLimits(unittest.TestCase):
+    def _load_document(self, document):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "workflow.json"
+            path.write_text(json.dumps(document), encoding="utf-8")
+            return load_workflow(path)
+
+    def test_json_depth_limit_is_enforced(self):
+        from nodemedic import parser
+        document = {"nodes": [], "links": [], "extra": [[[[0]]]]}
+        with patch.object(parser, "MAX_JSON_DEPTH", 3):
+            with self.assertRaisesRegex(WorkflowInputError, "maximum depth"):
+                self._load_document(document)
+
+    def test_total_node_limit_is_enforced(self):
+        from nodemedic import parser
+        document = {"nodes": [{"id": 1}, {"id": 2}], "links": []}
+        with patch.object(parser, "MAX_TOTAL_NODES", 1):
+            with self.assertRaisesRegex(WorkflowInputError, "maximum of 1 nodes"):
+                self._load_document(document)
+
+    def test_total_link_limit_is_enforced(self):
+        from nodemedic import parser
+        document = {"nodes": [], "links": [[1, 1, 0, 2, 0, "x"], [2, 1, 0, 2, 0, "x"]]}
+        with patch.object(parser, "MAX_TOTAL_LINKS", 1):
+            with self.assertRaisesRegex(WorkflowInputError, "maximum of 1 links"):
+                self._load_document(document)
+
+    def test_total_subgraph_limit_is_enforced(self):
+        from nodemedic import parser
+        document = {"nodes": [], "links": [], "definitions": {"subgraphs": [{"id": "a"}, {"id": "b"}]}}
+        with patch.object(parser, "MAX_TOTAL_SUBGRAPHS", 1):
+            with self.assertRaisesRegex(WorkflowInputError, "maximum of 1 subgraph"):
+                self._load_document(document)
+
+    def test_exact_size_limit_is_accepted(self):
+        from nodemedic import parser
+        payload = b'{"nodes":[],"links":[]}'
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "workflow.json"
+            path.write_bytes(payload)
+            with patch.object(parser, "MAX_INPUT_BYTES", len(payload)):
+                self.assertEqual(load_workflow(path).format, "saved_ui_workflow")
+
