@@ -7,7 +7,6 @@ import json
 import platform
 import shutil
 import sys
-import sysconfig
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -17,34 +16,6 @@ DIST = ROOT / "dist"
 OUTPUT = DIST / "standalone"
 PYINSTALLER_VERSION = importlib.metadata.version("pyinstaller")
 PYTHON_VERSION = platform.python_version()
-
-
-def find_python_license() -> Path:
-    candidates = [
-        Path(sys.base_prefix) / "LICENSE.txt",
-        Path(sys.base_prefix) / "LICENSE",
-        Path(sys.base_prefix) / "LICENSE.md",
-        Path(sys.executable).resolve().parent / "LICENSE.txt",
-        Path(sys.executable).resolve().parent / "LICENSE",
-        Path(sysconfig.get_path("stdlib")).parent / "LICENSE.txt",
-        Path(sysconfig.get_path("stdlib")).parent / "LICENSE",
-        Path("/usr/share/doc") / f"python{sys.version_info.major}.{sys.version_info.minor}" / "copyright",
-    ]
-    for candidate in candidates:
-        if candidate.is_file() and candidate.stat().st_size > 0:
-            return candidate
-    raise RuntimeError("Could not locate the Python runtime license text; refusing to package without it.")
-
-
-def find_pyinstaller_license() -> Path:
-    distribution = importlib.metadata.distribution("pyinstaller")
-    for item in distribution.files or ():
-        name = Path(str(item)).name.lower()
-        if name in {"license", "license.txt", "copying", "copying.txt"}:
-            candidate = Path(distribution.locate_file(item))
-            if candidate.is_file() and candidate.stat().st_size > 0:
-                return candidate
-    raise RuntimeError("Could not locate the PyInstaller license text.")
 
 
 def sha256(path: Path) -> str:
@@ -65,8 +36,8 @@ def main() -> None:
     shutil.copy2(ROOT / "LICENSE", OUTPUT / "LICENSE")
     notices = OUTPUT / "THIRD_PARTY_NOTICES"
     notices.mkdir(exist_ok=True)
-    shutil.copy2(find_python_license(), notices / "PYTHON-LICENSE.txt")
-    shutil.copy2(find_pyinstaller_license(), notices / "PYINSTALLER-LICENSE.txt")
+    shutil.copy2(ROOT / "licenses" / "PYTHON-LICENSE.txt", notices / "PYTHON-LICENSE.txt")
+    shutil.copy2(ROOT / "licenses" / "PYINSTALLER-LICENSE.txt", notices / "PYINSTALLER-LICENSE.txt")
 
     (OUTPUT / "README.txt").write_text(
         "NodeMedic standalone offline binary\n"
