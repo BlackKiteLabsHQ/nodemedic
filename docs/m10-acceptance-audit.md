@@ -29,18 +29,16 @@ Remaining evidence gates:
 
 M10 implementation has started. The branch contains parser/CLI/report changes, UI-format fixtures, v0.1 JSON golden fixtures, and related documentation. Earlier statements that M10 implementation had not started are stale.
 
-The following are implemented or have a documented decision:
+The current implementation status is:
 
 - **M10-B:** format detection and seven synthetic saved-UI fixture cases are present. This is limited synthetic structural coverage, not broad ComfyUI-version compatibility evidence.
 - **M10-C:** API prompt analysis is explicitly deferred to the v0.3 backlog. Credible API-prompt-shaped input is heuristically classified and rejected as unsupported; no API analysis is a v0.2 requirement or claim.
-- **M10-E:** an additive `format` report field and v0.1 golden-report comparisons are present. Final-candidate CI evidence still needs to be tied to the exact current branch tip.
+- **M10-D:** pinned PyInstaller standalone build pipelines and license/SBOM/checksum/provenance assembly are implemented for Windows x86-64 and Ubuntu 22.04/Linux x86-64. Exact-head builds and artifact inspection are pending.
+- **M10-E:** an additive `format` report field and v0.1 golden-report comparisons are implemented. Exact-head CI evidence is pending.
+- **M10-F:** bounded reads, structural resource ceilings, cooperative analysis deadline, symlink-safe scans and atomic report output are implemented with focused tests. Exact-head CI and independent review are pending.
+- **M10-H:** Python 3.10/3.12/3.14 test and packaging matrices, feature-branch packaging triggers and synthetic performance benchmarks are implemented. Exact-head results and artifact inspection are pending.
 
-The two outstanding P0 gates remain:
-
-- **M10-F:** parser hardening is partial. A 10 MiB pre-read size check and controlled recursion failures exist, but the implementation does not yet establish the complete measured resource-boundary and adversarial-input requirements.
-- **M10-D:** no standalone Windows/Linux binary build, clean-system offline test, binary licence review, SBOM, notices, or binary provenance package is present.
-
-M10-G and M10-H also remain evidence-gated. No independent human reviewer is recorded, representative performance thresholds/results are not established, and the packaging workflow does not run on direct pushes to this M10 feature branch.
+M10-A source evidence reconciliation and M10-G independent human review remain open. M10-B evidence remains limited; no broad ComfyUI-version or accuracy claim is made.
 
 ## 2. Acceptance matrix
 
@@ -62,15 +60,9 @@ M10-G and M10-H also remain evidence-gated. No independent human reviewer is rec
 
 The existing register contains 13 entries, but it is not yet a complete acceptance record.
 
-Corrections required in the register:
+The 13-entry register has been refreshed against the current implementation. F-003/F-004/F-005/F-007/F-011 now distinguish implemented controls from exact-head verification; F-001/F-002/F-006 remain explicit v0.3 deferrals; F-009/F-010 remain by-design findings; F-012 is implemented; F-013 remains the approved source-only v0.1 release decision.
 
-- F-004 must no longer state that no byte-size guard exists. The parser defines `MAX_INPUT_BYTES = 10 * 1024 * 1024` and checks `stat().st_size` before `read_text()`.
-- F-004 remains open/partial because the pre-read metadata check is not a strict bounded read and does not address node count, link count, explicit subgraph depth, or execution-time/resource ceilings.
-- F-012 (format detection) is implemented in the parser and exercised through public-path tests; it should not remain deferred to M10-B.
-- F-003, F-011 and F-013 must distinguish the missing v0.2 binary deliverable from the intentionally source-only v0.1.0 release.
-- The current test count must not be represented as a fresh branch-tip result unless a run is tied to the exact tip SHA.
-
-M10-A remains partial until the register and all accepted v0.1 findings are reconciled against the actual issue/PR evidence and their final disposition is reviewed.
+M10-A remains partial until every entry is mapped to its originating v0.1 issue, PR, release note or accepted decision and the final disposition is reviewed. No unresolved v0.1 issue is silently reclassified as a v0.3 feature.
 
 ### 3.2 M10-B — ComfyUI saved UI format compatibility
 
@@ -99,17 +91,15 @@ The contract document should continue to describe this as a compatibility test a
 
 Current implementation is recorded in [docs/m10-security-review.md](m10-security-review.md). It uses a bounded binary read (limit + 1), explicit JSON/graph/subgraph caps, a cooperative analyzer deadline, controlled decoder/analyzer errors, symlink-safe directory traversal, and atomic report output that rejects symlink destinations. Focused tests cover the new limits and path behavior. Exact-head CI and independent review remain required.
 
-Open acceptance items:
+Residual acceptance evidence:
 
-- Replace or supplement the check-then-read pattern with a genuinely bounded read; account for file replacement/growth between metadata check and read.
-- Establish measured and tested limits for node count, link count and subgraph traversal depth.
-- Establish resource/time behavior for large or adversarial structures.
-- Add adversarial tests for oversized arrays, high node/link counts, pathological reference patterns, truncated/invalid encodings, deep nesting and recursion.
-- Review symlink behavior, directory traversal, output-path races, permissions and sensitive path/error disclosure.
-- Verify offline operation with tests or system-level observation; source inspection alone is not proof of no outbound network access.
-- Create and complete the required security/privacy review record.
+- Exact-head cross-platform tests must pass the new bounded-read, structural-cap, symlink and timeout regression tests.
+- The cooperative deadline is checked at traversal boundaries and cannot interrupt a single long-running Python/C operation.
+- Offline behavior is tested in the standalone Linux workflow using a network-disabled container; this is not a packet-capture audit.
+- No fuzzing campaign, penetration test or independent security review is claimed.
+- The security/privacy review and residual limitations are recorded in [docs/m10-security-review.md](m10-security-review.md).
 
-No finding here should be described as a confirmed exploit without a reproducer. These are unmet acceptance requirements and hardening gaps.
+No finding here is described as a confirmed exploit without a reproducer.
 
 ### 3.6 M10-D — standalone binaries
 
@@ -154,19 +144,16 @@ Each item requires separate v0.3 planning, acceptance criteria and owner approva
 
 **M10 is not accepted and is not ready for merge or release.**
 
-The blocking P0 gates are M10-F and M10-D. M10-A requires traceability reconciliation. M10-E requires final-candidate CI verification. M10-G and M10-H remain open evidence gates. M10-C is acceptably deferred.
+The implementation portions of M10-D and M10-F are present, but exact-head CI and artifact verification remain P0 acceptance gates. M10-A requires source evidence reconciliation. M10-E requires final-candidate CI verification. M10-G remains open pending an independent human reviewer. M10-H requires exact-head CI/benchmark artifact inspection and real-export evidence. M10-C is acceptably deferred.
 
 No application code or CI workflow is changed by this audit document. The packaging-trigger issue is recorded for implementation, not silently changed as part of this documentation correction.
 
 ## 6. Required next actions
 
-1. Complete M10-F with strict bounded reads, measured graph limits, adversarial tests and a documented security/privacy review.
-2. Complete M10-A traceability reconciliation against the accepted v0.1 finding sources.
-3. Correct the packaging workflow trigger so M10 feature pushes receive packaging validation, then verify the workflow on this branch.
-4. Complete the M10-D packaging comparison and licensing feasibility gate before selecting the binary toolchain.
-5. Complete standalone builds and clean/offline system tests for declared Windows/Linux targets.
-6. Obtain an independent human reviewer and expand permission-cleared real-world validation evidence.
-7. Define and record representative performance measurements.
-8. Run all required CI on the exact final candidate SHA and request owner review.
+1. Verify exact-head tests, packaging validation and both standalone binary jobs; inspect SBOM, notices, checksums and offline smoke-test artifacts.
+2. Complete M10-A source issue/PR/release-decision reconciliation and owner disposition review.
+3. Obtain an independent human reviewer for parser/rule behavior and expected-result labels; record findings and disposition.
+4. Review benchmark artifacts and record binary size, startup time and process RSS; add real-export timings where permission-cleared evidence is available.
+5. Request final owner acceptance only after the evidence gates above are satisfied.
 
 M10 implementation work, merging, tagging, publishing, and release-asset upload remain separately gated.
