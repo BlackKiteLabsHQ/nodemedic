@@ -22,9 +22,12 @@ def scan_directory(directory_path: str, recursive: bool = False) -> list[ScanRes
         return []
 
     if recursive:
-        paths = sorted(directory.rglob("*.json"))
+        candidates = directory.rglob("*.json")
     else:
-        paths = sorted(directory.glob("*.json"))
+        candidates = directory.glob("*.json")
+    # A recursive scan must not escape the explicitly selected tree through
+    # symlinked JSON files. Symlinked directories are not traversed by rglob.
+    paths = sorted(path for path in candidates if not path.is_symlink() and path.is_file())
 
     results: list[ScanResult] = []
     for path in paths:
