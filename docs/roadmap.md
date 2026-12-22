@@ -234,6 +234,8 @@ Each candidate needs its own v0.3 scope, design, acceptance criteria and owner a
 | M10-F — security, privacy and resilience | P0 | Bounded parsing, adversarial-input tests, offline/read-only guarantees |
 | M10-G — independent validation | P1 | Human review and representative, permission-cleared real-world workflow evidence |
 | M10-H — CI/performance/release readiness | P1 | Platform build/test automation, performance evidence and complete release materials |
+| M10-I — release hardening | P1 | Release notes, support matrix, known limitations, rollback/recovery and final evidence records |
+| M10-J — owner review | P1 | Evidence-based owner acceptance and separate merge/release approval |
 
 ### Distribution and licensing gates
 
