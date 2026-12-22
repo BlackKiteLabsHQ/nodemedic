@@ -2,7 +2,7 @@
 
 A local-first, read-only diagnostic tool for saved ComfyUI UI workflow JSON files.
 
-> **Project status:** v0.1.0 released. M1-M9 are complete. M8 records the approved GitHub-only distribution decision (PyPI deferred); M9's synthetic regression corpus and supplementary external validation are complete through [PR #9](https://github.com/BlackKiteLabsHQ/nodemedic/pull/9). M10's v0.2 scope is approved and implementation is in progress on `feature/m10-v0.2-planning`; the milestone is not yet accepted or release-ready. Current evidence shows UI-format and JSON-contract implementation, API prompt JSON deferred, parser hardening partial, and standalone binaries not yet implemented. See [docs/roadmap.md](docs/roadmap.md), [docs/m10-plan.md](docs/m10-plan.md), and the [M10 acceptance audit](docs/m10-acceptance-audit.md).
+> **Project status:** v0.1.0 released. M1-M9 are complete. M8 records the approved GitHub-only distribution decision (PyPI deferred); M9's synthetic regression corpus and supplementary external validation are complete through [PR #9](https://github.com/BlackKiteLabsHQ/nodemedic/pull/9). M10's v0.2 scope is approved and implementation is in progress on `feature/m10-v0.2-planning`; the milestone is not yet accepted or release-ready. Current evidence shows UI-format and JSON-contract implementation, API prompt JSON deferred, parser hardening and Windows/Linux binary build pipelines implemented; exact-head CI and independent review remain outstanding. See [docs/roadmap.md](docs/roadmap.md), [docs/m10-plan.md](docs/m10-plan.md), and the [M10 acceptance audit](docs/m10-acceptance-audit.md).
 
 NodeMedic statically inspects workflow files without launching ComfyUI, loading models, importing custom-node code, or requiring a GPU. It identifies detectable graph-structure problems and produces actionable diagnostics before a workflow is used or shared.
 
@@ -68,7 +68,7 @@ nodemedic scan ./workflows/ --recursive --format json
 nodemedic scan ./workflows/ --recursive --format json --output ../workflow-report.json
 ```
 
-Each file is analysed independently and results are sorted by path. A malformed, unsupported, unreadable, excessively nested, or analyzer-depth-limited file is recorded as a per-file failure without stopping the remaining scan. Warning-only findings are reported but do not cause exit code 1. If any file has an input or safe-depth failure, the overall scan returns exit code 3; otherwise it returns 1 when one or more workflows contain errors, or 0 when no workflow errors are found. Batch JSON reports contain `batch_status`, per-file results in `files[]`, and aggregate counts in `summary`; each file entry includes its own `exit_code` and either diagnostics or an `analysis_error`. Keep a JSON report output outside the scanned directory so it is not treated as an input on a later scan.
+Each file is analysed independently and results are sorted by path. A malformed, unsupported, unreadable, oversized, structurally excessive, or analyzer-time-limited file is recorded as a per-file failure without stopping the remaining scan. Warning-only findings are reported but do not cause exit code 1. If any file has an input or safe-depth failure, the overall scan returns exit code 3; otherwise it returns 1 when one or more workflows contain errors, or 0 when no workflow errors are found. Batch JSON reports contain `batch_status`, per-file results in `files[]`, and aggregate counts in `summary`; each file entry includes its own `exit_code` and either diagnostics or an `analysis_error`. Keep a JSON report output outside the scanned directory so it is not treated as an input on a later scan.
 
 ## Exit codes
 
@@ -77,7 +77,7 @@ Each file is analysed independently and results are sorted by path. A malformed,
 | 0 | Analysis completed without errors (warnings are allowed) |
 | 1 | Analysis completed and workflow errors were found |
 | 2 | CLI usage error |
-| 3 | Input, parsing, safe-depth analysis, or report file I/O failure (JSON mode emits a structured analysis-failure report when possible) |
+| 3 | Input, parsing, parser/resource/time limit, or report file I/O failure (JSON mode emits a structured analysis-failure report when possible) |
 
 ## JSON report contract
 
@@ -85,16 +85,17 @@ JSON reports use schema version 1.0. The top-level fields are schema_version, an
 
 ## M10 implementation status
 
-The approved M10 scope remains a corrective, ComfyUI compatibility and offline-distribution release. Implementation is partial and the P0 acceptance gates remain open:
+The approved M10 scope remains a corrective, ComfyUI compatibility and offline-distribution release. Implementation is underway; acceptance remains gated on exact-head verification and independent review:
 
-- Resolve accepted v0.1 findings with regression tests.
-- Improve compatibility with saved ComfyUI UI workflow JSON variations.
+- Resolve accepted v0.1 findings with traceable regression tests.
+- Improve compatibility with saved ComfyUI UI workflow JSON variations; current M10-B coverage includes seven synthetic fixtures and supplementary Comfyroll visual-open evidence, not universal version compatibility.
 - Retain heuristic API-prompt classification and controlled rejection; API prompt analysis is deferred to v0.3.
-- Provide standalone Windows and Linux binaries with the Python runtime and minimum NodeMedic runtime dependencies, so supported clean systems do not need Python or internet access to run analysis.
+- Build standalone Windows x86-64 and Linux x86-64 binaries using the documented PyInstaller selection; the Linux baseline is Ubuntu 22.04 / glibc 2.35.
 - Preserve the existing JSON report and diagnostic contracts wherever practical.
+- Enforce bounded parser/graph/subgraph limits, a cooperative analysis time budget, symlink-safe scans and atomic report writes.
 - Keep analysis local, offline and read-only. Do not bundle ComfyUI, models or custom nodes.
 
-No standalone binaries are currently delivered. Binary work still requires packaging-tool evaluation, clean-system offline validation, redistribution/licence review, notices, an SBOM, checksums and build provenance. GitHub Releases remain the approved distribution channel; v0.2 publication and asset upload require separate approval. See [the M10 implementation specification](docs/m10-plan.md) and [acceptance audit](docs/m10-acceptance-audit.md).
+The branch contains binary build workflows and scripts for notices, SBOM, checksums and provenance. These are not release assets: both platform jobs and the full CI matrix must pass on the exact PR head. Independent human review remains pending. GitHub Releases remain the approved distribution channel; v0.2 publication and asset upload require separate approval. See [the M10 implementation specification](docs/m10-plan.md), [binary distribution decision](docs/m10-binary-distribution.md), [security review](docs/m10-security-review.md), and [acceptance audit](docs/m10-acceptance-audit.md).
 
 ## Deferred to v0.3
 
