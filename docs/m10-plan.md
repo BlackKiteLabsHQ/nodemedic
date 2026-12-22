@@ -239,6 +239,8 @@ Maintain these records as work proceeds:
 - `docs/m10-security-review.md` — parser limits, filesystem boundaries, offline verification and threat review.
 - `docs/m10-validation-report.md` — corpus provenance, expected-result evidence, independent reviewer status and limitations.
 - `docs/m10-release-checklist.md` — release hardening, artifact verification, rollback and explicit approval gates.
+- `docs/m10-support-matrix.md` — candidate Python/OS/binary and ComfyUI format support boundaries.
+- `docs/release-notes-v0.2.0-draft.md` — draft release notes, compatibility and known limitations.
 - `docs/m10-validation-report.md` — corpus provenance, independent reviewer, disagreements and evidence limits.
 - Update README, PLAN, diagnostics, architecture and release documentation only when behavior/policy is verified.
 
