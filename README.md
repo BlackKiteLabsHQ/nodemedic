@@ -18,7 +18,7 @@ NodeMedic statically inspects workflow files without launching ComfyUI, loading 
 - Run locally without network access or third-party runtime dependencies.
 - Leave inspected workflow files unchanged; report output paths that alias the input are rejected.
 
-API prompt JSON is a different format and remains unsupported in v0.2. M10-C's feasibility decision defers analysis because the API representation requires a separate parser and validation contract. The current parser heuristically classifies credible API-prompt-shaped input and rejects it with exit code 3; it does not validate API prompts. See [the M10-C feasibility decision](docs/m10-api-json-feasibility.md).
+API prompt JSON is a different format and remains unsupported in v0.2. M10-C's completed feasibility decision defers API analysis to the v0.3 backlog because the API representation requires a separate parser and validation contract. The current parser heuristically classifies credible API-prompt-shaped input and rejects it with exit code 3; it does not validate API prompts. See [the M10-C feasibility decision](docs/m10-api-json-feasibility.md) and the [v0.3 deferred backlog](docs/roadmap.md#v03--deferred-feature-backlog-not-yet-approved-for-implementation).
 
 ## Requirements
 
@@ -89,12 +89,16 @@ The approved M10 scope remains a corrective, ComfyUI compatibility and offline-d
 
 - Resolve accepted v0.1 findings with regression tests.
 - Improve compatibility with saved ComfyUI UI workflow JSON variations.
-- Evaluate API prompt JSON as a separate format; support is conditional on technical feasibility and reliable tests.
+- Retain heuristic API-prompt classification and controlled rejection; API prompt analysis is deferred to v0.3.
 - Provide standalone Windows and Linux binaries with the Python runtime and minimum NodeMedic runtime dependencies, so supported clean systems do not need Python or internet access to run analysis.
 - Preserve the existing JSON report and diagnostic contracts wherever practical.
 - Keep analysis local, offline and read-only. Do not bundle ComfyUI, models or custom nodes.
 
 No standalone binaries are currently delivered. Binary work still requires packaging-tool evaluation, clean-system offline validation, redistribution/licence review, notices, an SBOM, checksums and build provenance. GitHub Releases remain the approved distribution channel; v0.2 publication and asset upload require separate approval. See [the M10 implementation specification](docs/m10-plan.md) and [acceptance audit](docs/m10-acceptance-audit.md).
+
+## Deferred to v0.3
+
+The following are not v0.2 features: API prompt analysis, NM501 metadata diagnostics, macOS binaries, installed-environment inventory, external metadata services, dependency/environment management, automatic workflow repair, runtime execution/custom-node testing, bundling ComfyUI/models/custom nodes, telemetry/hosted analysis/workflow uploads, and PyPI publication. These are candidates for separate v0.3 planning, not commitments to ship. See the [roadmap](docs/roadmap.md#v03--deferred-feature-backlog-not-yet-approved-for-implementation).
 
 ## Development
 
