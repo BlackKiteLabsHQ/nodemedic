@@ -13,7 +13,7 @@ This roadmap separates documentation close-out, distribution decisions, evidence
 | M7 | Post-release documentation and planning | Correct stale pre-release statements and establish an accurate project record | Approved documentation work on `feature/m7-post-release-roadmap` |
 | M8 | Distribution decision and packaging readiness | Select and validate the GitHub-only distribution route | Complete; GitHub-only approved, PyPI deferred; packaging and CI gates passed on PR #8 |
 | M9 | Representative workflow validation | Validate a synthetic regression corpus, with external real-world workflows as supplementary evidence | Complete; six synthetic fixtures, supplementary external evidence, audit corrections, and final CI/packaging gates passed; PR #9 squash-merged |
-| M10 | v0.2 corrective, compatibility and offline distribution | Correct accepted v0.1 findings, improve ComfyUI UI workflow compatibility, record the API prompt JSON deferral, and deliver standalone Windows/Linux binaries | In progress; M10-B/E implementation present, M10-C deferred, M10-F partial, M10-D not started; not accepted |
+| M10 | v0.2 corrective, compatibility and offline distribution | Correct accepted v0.1 findings, improve saved UI workflow compatibility, and deliver standalone Windows/Linux binaries | In progress; M10-B/E implementation present, M10-C complete as a v0.3 deferral, M10-F partial, M10-D not started; not accepted |
 
 ---
 
@@ -173,6 +173,24 @@ M9 is complete: the synthetic corpus and expected results are approved, external
 
 ---
 
+## v0.3 — Deferred feature backlog (not yet approved for implementation)
+
+The following capabilities have been explicitly kept out of v0.2 and recorded as candidates for a separately scoped v0.3 release. This is a planning backlog, not a commitment that every item will ship:
+
+- API prompt JSON analysis and validation; v0.2 retains heuristic format classification and controlled rejection only.
+- NM501 missing/incomplete workflow metadata diagnostics.
+- macOS standalone binaries and macOS support.
+- Opt-in installed-environment/custom-node inventory over directories explicitly selected by the user.
+- External metadata services and remote compatibility databases.
+- Dependency installation, custom-node installation/update, environment remediation and broad workflow portability management.
+- Automatic workflow repair or modification.
+- Workflow runtime execution, dynamic validation and custom-node execution/testing.
+- Bundling ComfyUI, models, checkpoints, custom nodes or their dependencies.
+- Telemetry, hosted analysis, workflow uploads or remote processing.
+- PyPI publication; GitHub Releases remain the approved distribution channel unless a later review and explicit approval changes the decision.
+
+Each candidate needs its own v0.3 scope, design, acceptance criteria and owner approval. Security, privacy, licensing and supportability reviews are required where applicable. None of these items is part of M10 acceptance.
+
 ## M10 — v0.2 corrective, compatibility and offline distribution
 
 **Status as of 2026-12-22:** Implementation is underway but acceptance is blocked. M10-B has synthetic compatibility implementation only; M10-C is deferred by documented feasibility decision; M10-E has golden compatibility tests but exact final-candidate CI is pending; M10-F is partial; M10-D has not started. M10-A traceability, M10-G independent validation and M10-H performance/CI/release evidence remain open. See [docs/m10-acceptance-audit.md](m10-acceptance-audit.md) for the full acceptance matrix and evidence limits.
@@ -185,7 +203,7 @@ M9 is complete: the synthetic corpus and expected results are approved, external
 
 - Audit and correct accepted v0.1 findings with traceable regression tests.
 - Improve support for ComfyUI saved UI workflow JSON variations and schema evolution.
-- Investigate API prompt JSON and support it only if a separate parser/validation contract can be implemented reliably.
+- Preserve API-prompt detection and controlled rejection; API prompt analysis is deferred to v0.3 and is not a v0.2 deliverable.
 - Preserve the v0.1 JSON report contract throughout v0.2 wherever practical; keep diagnostic IDs and meanings stable.
 - Build standalone Windows and Linux binaries containing the Python runtime and minimum NodeMedic runtime dependencies.
 - Validate binaries on clean supported systems without Python or runtime dependency downloads.
@@ -198,7 +216,7 @@ M9 is complete: the synthetic corpus and expected results are approved, external
 - Workflow execution, custom-node import/execution, automatic repair or installation.
 - Model downloads, external metadata services, remote compatibility databases or mandatory network access.
 - Telemetry, hosted analysis or workflow uploads.
-- Unrestricted filesystem discovery. Any future local inventory must be opt-in and limited to directories explicitly selected by the user; defer it if not essential.
+- Installed-environment inventory and unrestricted filesystem discovery; both are deferred to the v0.3 backlog.
 - Broad workflow portability/dependency management or environment remediation.
 - macOS binaries unless separately justified and approved.
 - PyPI publication or changing the approved GitHub-only distribution decision.
