@@ -43,6 +43,28 @@ This register is not a substitute for the complete M10 acceptance matrix in [doc
 | By design for v0.1 | 1 (F-013) |
 | **Total** | **13** |
 
+## Source evidence mapping
+
+The current register maps findings to the following repository records. The original M7-M9 review notes and accepted release decisions are documented in the corresponding merged milestone PRs; the register does not currently contain separate GitHub issue numbers for each finding.
+
+| Finding | Source-of-truth evidence |
+|---|---|
+| F-001 — NM501 metadata completeness | [Diagnostic catalogue](diagnostics.md), [README limitations](../README.md), v0.3 deferred backlog |
+| F-002 — API prompt JSON | [M10-C feasibility record](m10-api-json-feasibility.md), parser format-detection tests |
+| F-003 — standalone binaries | Approved v0.2 scope in [M10 plan](m10-plan.md), [binary distribution record](m10-binary-distribution.md), standalone CI workflow |
+| F-004 — parser resource limits | `src/nodemedic/parser.py`, `src/nodemedic/engine.py`, [security review](m10-security-review.md), parser/CLI regression tests |
+| F-005 — Python 3.12 CI coverage | `.github/workflows/tests.yml` and `.github/workflows/packaging.yml` |
+| F-006 — macOS support | Approved v0.2 non-goals in [M10 plan](m10-plan.md) and v0.3 backlog |
+| F-007 — performance evidence | `scripts/benchmark_workflows.py` and benchmark step in the Tests workflow |
+| F-008 — independent reviewer | M9 acceptance record and [PR #9](https://github.com/BlackKiteLabsHQ/nodemedic/pull/9); reviewer remains unassigned |
+| F-009 — malformed node normalization | `src/nodemedic/parser.py`, `src/nodemedic/engine.py`, `tests/test_engine.py` |
+| F-010 — malformed link normalization | `src/nodemedic/parser.py`, `src/nodemedic/engine.py`, `tests/test_engine.py` |
+| F-011 — binary licences/SBOM | [Binary distribution record](m10-binary-distribution.md), `licenses/PYTHON-LICENSE.txt`, `licenses/PYINSTALLER-LICENSE.txt`, bundle assembly script |
+| F-012 — input format detection | `src/nodemedic/parser.py`, `tests/test_parser.py`, `tests/test_cli.py` |
+| F-013 — v0.1 source-only release | M8 distribution decision and [PR #8](https://github.com/BlackKiteLabsHQ/nodemedic/pull/8); no retroactive asset change |
+
+This mapping provides repository-level evidence pointers. It does not establish that an independent reviewer or owner has approved every classification. Any separate originating issue references discovered during review should be added before M10-A is closed.
+
 ## Regression and verification evidence
 
 M10-specific regression coverage is distributed across:
