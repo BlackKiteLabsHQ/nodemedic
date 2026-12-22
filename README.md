@@ -99,7 +99,7 @@ The branch contains binary build workflows and scripts for notices, SBOM, checks
 
 ## Deferred to v0.3
 
-The following are not v0.2 features: API prompt analysis, NM501 metadata diagnostics, macOS binaries, installed-environment inventory, external metadata services, dependency/environment management, automatic workflow repair, runtime execution/custom-node testing, bundling ComfyUI/models/custom nodes, telemetry/hosted analysis/workflow uploads, and PyPI publication. These are candidates for separate v0.3 planning, not commitments to ship. See the [roadmap](docs/roadmap.md#v03--deferred-feature-backlog-not-yet-approved-for-implementation).
+The following are not v0.2 features: API prompt analysis, NM501 metadata diagnostics, macOS binaries, installed-environment inventory, external metadata services, dependency/environment management, model/checkpoint dependency extraction and model path/portability checks, automatic workflow repair, runtime execution/custom-node testing, bundling ComfyUI/models/custom nodes, telemetry/hosted analysis/workflow uploads, and PyPI publication. These are candidates for separate v0.3 planning, not commitments to ship. See the [roadmap](docs/roadmap.md#v03--deferred-feature-backlog-not-yet-approved-for-implementation).
 
 ## Development
 
