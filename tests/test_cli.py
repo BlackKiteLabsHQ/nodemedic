@@ -619,9 +619,18 @@ class TestJSONCompatibilityV01(unittest.TestCase):
 
         Production path behavior is unchanged; this only normalizes values
         read back from JSON reports for cross-platform test comparison.
+
+        Windows path construction can yield doubled separators inside the
+        unreadable-file error message (e.g. ``tests//fixtures//...``); those
+        are collapsed to single separators, but only within that message so
+        arbitrary report strings are not altered.
         """
         if isinstance(payload, str):
-            return payload.replace("\\", "/")
+            value = payload.replace("\\", "/")
+            if value.startswith("Could not read '"):
+                import re as _re
+                value = _re.sub(r"/{2,}", "/", value)
+            return value
         if isinstance(payload, dict):
             return {k: TestJSONCompatibilityV01._normalize_paths(v) for k, v in payload.items()}
         if isinstance(payload, list):
