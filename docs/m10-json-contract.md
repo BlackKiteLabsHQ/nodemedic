@@ -78,10 +78,13 @@ NodeMedic v0.2 preserves the v0.1 JSON report contract. The following rules are 
 
 For batch scans, input/safe-depth failures take precedence over workflow errors.
 
-## 4. Intentional deviation (documented, owner-approved)
+## 4. Additive format classification
+
+No intentional deviations exist between v0.1 and v0.2 JSON output. The `format` field is purely additive. All existing v0.1 fields, types, values, and meanings are preserved.
 
 | Area | v0.1 behavior | v0.2 behavior | Reason |
 |---|---|---|---|
+| Input format field | Not present | `format` field added with values `saved_ui_workflow`, `api_prompt`, or `unknown` | Additive only; no existing field changed |
 | API prompt JSON | Rejected with "Not a supported ComfyUI UI workflow: expected a top-level 'nodes' array." (exit 3) | Rejected with same message (exit 3); format classified as `api_prompt` | v0.2 adds format classification before rejection; error message unchanged |
 
 All other fields, types, and meanings are unchanged. The `format` field is purely additive.

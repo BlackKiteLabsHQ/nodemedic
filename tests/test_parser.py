@@ -117,12 +117,49 @@ class TestFormatDetectionPublicPath(unittest.TestCase):
                 load_workflow(path)
         self.assertEqual(ctx.exception.format, "unknown")
 
+    def test_format_non_dict_root_message_preserved(self):
+        """Non-dict root: v0.1 error message preserved, format=unknown."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = self._write(directory, "array.json", [1, 2, 3])
+            with self.assertRaises(WorkflowInputError) as ctx:
+                load_workflow(path)
+        self.assertEqual(ctx.exception.format, "unknown")
+        self.assertEqual(str(ctx.exception), "The JSON root must be an object.")
+
+    def test_format_missing_nodes_message_preserved(self):
+        """Missing nodes: v0.1 error message preserved, format=unknown."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = self._write(directory, "nonodes.json", {"links": []})
+            with self.assertRaises(WorkflowInputError) as ctx:
+                load_workflow(path)
+        self.assertEqual(ctx.exception.format, "unknown")
+        self.assertEqual(
+            str(ctx.exception),
+            "Not a supported ComfyUI UI workflow: expected a top-level 'nodes' array.",
+        )
+
+    def test_format_non_list_nodes_message_preserved(self):
+        """Non-list nodes: v0.1 error message preserved, format=unknown."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = self._write(directory, "badnodes.json", {"nodes": "not-a-list", "links": []})
+            with self.assertRaises(WorkflowInputError) as ctx:
+                load_workflow(path)
+        self.assertEqual(ctx.exception.format, "unknown")
+        self.assertEqual(
+            str(ctx.exception),
+            "Not a supported ComfyUI UI workflow: expected a top-level 'nodes' array.",
+        )
+
     def test_format_empty_object_rejected_with_unknown_label(self):
         with tempfile.TemporaryDirectory() as directory:
             path = self._write(directory, "empty.json", {})
             with self.assertRaises(WorkflowInputError) as ctx:
                 load_workflow(path)
         self.assertEqual(ctx.exception.format, "unknown")
+        self.assertEqual(
+            str(ctx.exception),
+            "Not a supported ComfyUI UI workflow: expected a top-level 'nodes' array.",
+        )
 
     def test_api_prompt_requires_class_type_and_inputs(self):
         """Positive and negative API prompt detection via public path.

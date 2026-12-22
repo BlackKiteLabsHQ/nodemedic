@@ -182,7 +182,7 @@ class CliTests(unittest.TestCase):
     def test_scan_directory_all_fixtures(self):
         from nodemedic.scanner import scan_directory
         results = scan_directory("tests/fixtures/workflows", recursive=True)
-        self.assertEqual(len(results), 11)
+        self.assertEqual(len(results), 12)
         by_path = {Path(r.file_path).as_posix(): r for r in results}
         self.assertEqual(by_path["tests/fixtures/workflows/valid/known_working.json"].exit_code, 0)
         self.assertEqual(by_path["tests/fixtures/workflows/warnings/broken_connections.json"].exit_code, 0)
@@ -700,36 +700,25 @@ class TestJSONCompatibilityV01(unittest.TestCase):
         self.assertEqual(stripped, v01)
         self.assertEqual(v02["format"], "saved_ui_workflow")
 
-    def test_invalid_json_matches_v01_structure(self):
-        """Invalid JSON: all v0.1 fields preserved; format is unknown."""
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "broken.json"
-            path.write_text("{", encoding="utf-8")
-            stdout = io.StringIO()
-            with contextlib.redirect_stdout(stdout):
-                code = main(["check", str(path), "--format", "json"])
-            v02 = json.loads(stdout.getvalue())
-
+    def test_invalid_json_matches_v01(self):
+        """Invalid JSON: complete report matches v0.1 golden fixture."""
+        stdout = io.StringIO()
+        with contextlib.redirect_stdout(stdout):
+            code = main(["check", "tests/fixtures/workflows/invalid/invalid_json.json", "--format", "json"])
+        v02 = json.loads(stdout.getvalue())
+        v01 = self._load_v01("invalid_json")
+        stripped = self._strip_format(self._normalize_paths(v02))
+        self.assertEqual(stripped, v01)
         self.assertEqual(code, 3)
         self.assertEqual(v02["format"], "unknown")
-        self.assertEqual(v02["schema_version"], "1.0")
-        self.assertEqual(v02["analysis_status"], "failed")
-        self.assertEqual(v02["workflow_status"], "not_analyzed")
-        self.assertIsNotNone(v02["analysis_error"])
-        self.assertEqual(v02["analysis_error"]["type"], "input_error")
-        self.assertEqual(v02["diagnostics"], [])
-        self.assertEqual(v02["summary"]["total"], 0)
 
-    def test_unreadable_file_matches_v01_structure(self):
-        """Unreadable file: all v0.1 fields preserved; format is unknown."""
+    def test_unreadable_file_matches_v01(self):
+        """Unreadable file: complete report matches v0.1 golden fixture."""
         v02 = self._check_json("tests/fixtures/workflows/nonexistent.json")
+        v01 = self._load_v01("unreadable_file")
+        stripped = self._strip_format(self._normalize_paths(v02))
+        self.assertEqual(stripped, v01)
         self.assertEqual(v02["format"], "unknown")
-        self.assertEqual(v02["schema_version"], "1.0")
-        self.assertEqual(v02["analysis_status"], "failed")
-        self.assertEqual(v02["workflow_status"], "not_analyzed")
-        self.assertIsNotNone(v02["analysis_error"])
-        self.assertEqual(v02["analysis_error"]["type"], "input_error")
-        self.assertEqual(v02["diagnostics"], [])
 
     def test_batch_scan_matches_v01_structure(self):
         """Batch scan: all v0.1 per-file fields preserved; format is additive.

@@ -66,9 +66,12 @@ def load_workflow(path: str | Path) -> ParsedWorkflow:
             format=workflow_format,
         )
     if workflow_format == "unknown":
+        if not isinstance(document, dict):
+            raise WorkflowInputError(
+                "The JSON root must be an object.", format=workflow_format
+            )
         raise WorkflowInputError(
-            "Unrecognized workflow format: not a saved ComfyUI UI workflow "
-            "or API prompt JSON.",
+            "Not a supported ComfyUI UI workflow: expected a top-level 'nodes' array.",
             format=workflow_format,
         )
 

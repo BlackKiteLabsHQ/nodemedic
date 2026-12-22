@@ -382,12 +382,12 @@ class EngineTests(unittest.TestCase):
 
     def test_parser_rejects_non_dict_root(self):
         with self._temp_workflow([1, 2, 3]) as path:
-            with self.assertRaisesRegex(WorkflowInputError, "Unrecognized workflow format"):
+            with self.assertRaisesRegex(WorkflowInputError, "The JSON root must be an object"):
                 load_workflow(path)
 
     def test_parser_rejects_non_list_nodes(self):
         with self._temp_workflow({"nodes": "not-a-list", "links": []}) as path:
-            with self.assertRaisesRegex(WorkflowInputError, "Unrecognized workflow format"):
+            with self.assertRaisesRegex(WorkflowInputError, "top-level 'nodes' array"):
                 load_workflow(path)
 
     def test_parser_rejects_non_list_links(self):
