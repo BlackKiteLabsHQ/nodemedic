@@ -18,7 +18,7 @@ NodeMedic statically inspects workflow files without launching ComfyUI, loading 
 - Run locally without network access or third-party runtime dependencies.
 - Leave inspected workflow files unchanged; report output paths that alias the input are rejected.
 
-API prompt JSON is a different format and is not supported. This is the v0.1.0 capability boundary; M10 will assess API prompt JSON separately and include it in v0.2 only if it can be supported reliably under a distinct format contract.
+API prompt JSON is a different format and remains unsupported in v0.2. M10-C's feasibility decision defers analysis because the API representation requires a separate parser and validation contract. The current parser heuristically classifies credible API-prompt-shaped input and rejects it with exit code 3; it does not validate API prompts. See [the M10-C feasibility decision](docs/m10-api-json-feasibility.md).
 
 ## Requirements
 
