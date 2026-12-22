@@ -46,6 +46,8 @@
 
 - [ ] README, PLAN, roadmap, support matrix, usage instructions and known limitations match the candidate.
 - [ ] Release notes identify changes, compatibility policy, deferred features and limitations.
+- [ ] [Candidate support matrix](m10-support-matrix.md) matches exact-head test and binary evidence.
+- [ ] [Draft v0.2.0 release notes](release-notes-v0.2.0-draft.md) are reviewed and approved.
 - [ ] Build and recovery instructions are tested from a clean checkout.
 - [ ] Rollback plan: retain the prior v0.1.0 release and tag; if v0.2.0 is defective, withdraw or mark the v0.2.0 release as superseded, publish a corrected patch release only after review, and do not move or rewrite the v0.1.0 tag.
 - [ ] No database migrations or user-workflow modifications are introduced; users can return to the prior binary/source release without modifying workflow files.
