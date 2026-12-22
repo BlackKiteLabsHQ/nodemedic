@@ -39,11 +39,11 @@ PyInstaller is not a cross-compiler: Windows output is built on Windows and Linu
 | Component | Role | Licence | Distribution treatment |
 |---|---|---|---|
 | NodeMedic | Application | MIT | Include repository `LICENSE` |
-| CPython 3.14 runtime and standard library | Bundled runtime | PSF-2.0 (plus any component-specific notices carried by the distribution) | Copy the interpreter distribution's licence text into `THIRD_PARTY_NOTICES/PYTHON-LICENSE.txt`; fail the build if it cannot be located |
-| PyInstaller 6.22.3 bootloader | Embedded executable loader | GPL-2.0-or-later with PyInstaller bootloader exception | The exception permits distributing the generated executable under the application's licence, subject to dependencies; include the upstream licence text in the bundle |
+| CPython 3.14 runtime and standard library | Bundled runtime | PSF-2.0 (plus any component-specific notices carried by the distribution) | Include the upstream CPython 3.14 `LICENSE` text from the pinned `python/cpython` 3.14 source tag at `licenses/PYTHON-LICENSE.txt` |
+| PyInstaller 6.22.3 bootloader | Embedded executable loader | GPL-2.0-or-later with PyInstaller bootloader exception | The exception permits distributing the generated executable under the application's licence, subject to dependencies; include the upstream `COPYING.txt` from PyInstaller v6.22.3 at `licenses/PYINSTALLER-LICENSE.txt` in the bundle |
 | pyinstaller-hooks-contrib 2026.11 | Build-time hook package | Apache-2.0 OR GPL-2.0-or-later | Build-only; not included as an application runtime dependency. Record version in build metadata/SBOM tool list |
 
-No third-party Python runtime packages are declared by NodeMedic (`dependencies = []`). The binary build must fail if the Python or PyInstaller licence text cannot be located. This is a focused packaging review, not legal advice or a substitute for a future component-level SBOM review if runtime dependencies are added.
+No third-party Python runtime packages are declared by NodeMedic (`dependencies = []`). The licence texts are committed from the corresponding upstream source tags, so binary assembly does not depend on runner-specific Python installation paths. This is a focused packaging review, not legal advice or a substitute for a future component-level SBOM review if runtime dependencies are added.
 
 ## 5. Automated acceptance
 
@@ -79,4 +79,6 @@ Build separately on each target operating system. For stable builds, use a fixed
 - [PyInstaller installation and platform-specific build guidance](https://pyinstaller.org/en/stable/installation.html)
 - [Nuitka deployment modes](https://nuitka.net/tours/deployment.html)
 - [Nuitka licence](https://nuitka.net/doc/download.html)
+- [CPython 3.14 licence source](https://github.com/python/cpython/blob/3.14/LICENSE)
+- [PyInstaller v6.22.3 licence source](https://github.com/pyinstaller/pyinstaller/blob/v6.22.3/COPYING.txt)
 - [Python licence](https://docs.python.org/3/license.html)
