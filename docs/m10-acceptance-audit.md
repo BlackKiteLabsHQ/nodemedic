@@ -32,7 +32,7 @@ M10-G and M10-H also remain evidence-gated. No independent human reviewer is rec
 |---|---|---|---|
 | M10-A (P0) | Every accepted v0.1 finding fixed, tested, or explicitly deferred with rationale | Traceability register exists, but contains stale claims (including the now-present byte-size guard and format detection), inconsistent status/count summaries, and does not yet establish a fully reconciled disposition | **PARTIAL** |
 | M10-B (P0) | Supported saved-UI structures documented and covered by regression tests; no universal-version claim | Seven synthetic UI fixtures and CLI tests cover selected optional/unknown fields, groups, widget variants, node types and invalid field types; format contract documents limitations | **IMPLEMENTED — LIMITED EVIDENCE** |
-| M10-C (conditional P1) | Support with distinct semantics/tests or documented deferral | Feasibility record recommends deferral; API-shaped JSON is classified and rejected, not analyzed | **COMPLETE — DEFERRED** |
+| M10-C (conditional P1) | Complete feasibility decision and preserve safe unsupported-input handling; no API implementation required in v0.2 | Feasibility record documents separate data model and validation requirements; API-shaped JSON is heuristically classified and rejected, not analyzed | **COMPLETE — DEFERRED TO v0.3 BACKLOG** |
 | M10-D (P0) | Standalone Windows and Linux binaries; clean supported systems; offline execution; licences, notices, SBOM, checksums and provenance | No standalone binary packaging implementation or binary acceptance evidence found in the branch change set | **NOT STARTED / BLOCKING** |
 | M10-E (P0) | Preserve v0.1 JSON fields/types/meanings and diagnostic IDs; golden compatibility tests | Six v0.1 expected-report fixtures and CLI comparisons are present; `format` is documented as additive; exact final-tip CI remains unverified in this audit | **IMPLEMENTED — FINAL VERIFICATION PENDING** |
 | M10-F (P0) | Measured byte, JSON nesting, node, link, subgraph-depth and resource limits; adversarial tests; offline/read-only/privacy evidence | 10 MiB `stat()` guard and controlled JSON/analyzer recursion errors exist. No bounded streaming read, node/link caps, explicit subgraph-depth/time limits, or complete offline/security test evidence found | **PARTIAL / BLOCKING** |
@@ -71,7 +71,7 @@ Required before stronger compatibility claims:
 
 ### 3.3 M10-C — API prompt JSON
 
-The documented deferral is acceptable under the conditional P1 scope. API prompt JSON remains unsupported. Detection is heuristic and must not be described as comprehensive format recognition. No API prompt validation is delivered.
+The feasibility decision is complete. API prompt analysis is explicitly deferred to the v0.3 backlog and is not a v0.2 implementation requirement. API prompt JSON remains unsupported; current heuristic classification and controlled rejection (exit code 3) are retained. Detection is not comprehensive format recognition, and no API prompt validation is delivered.
 
 ### 3.4 M10-E — report contract
 
@@ -116,6 +116,24 @@ No release assets may be uploaded and no release published without separate owne
 - An independent human reviewer remains unassigned/unrecorded.
 - No predeclared performance threshold or reproducible performance report is present.
 - The test workflow includes `feature/**`; `.github/workflows/packaging.yml` currently pushes only on `main` and `feature/m8-distribution-decision-and-packaging-readiness`. A push to this M10 branch will not trigger that packaging workflow. PRs targeting `main` do trigger it. This is a CI coverage gap, not evidence that the packaging workflow itself fails.
+
+## 3.8 Explicit v0.3 deferred backlog
+
+The following capabilities are outside M10/v0.2 and are recorded for consideration in a separately planned v0.3 release. They are not v0.2 acceptance criteria and are not authorization to implement them:
+
+- API prompt JSON analysis and validation.
+- NM501 missing/incomplete workflow metadata diagnostics.
+- macOS binaries/platform support.
+- Opt-in installed-environment or custom-node inventory.
+- External metadata services and remote compatibility databases.
+- Dependency installation, environment remediation and broad workflow portability management.
+- Automatic workflow repair or modification.
+- Runtime workflow execution, dynamic validation and custom-node execution/testing.
+- Bundling ComfyUI, models, checkpoints, custom nodes or their dependencies.
+- Telemetry, hosted analysis, workflow uploads or remote processing.
+- PyPI publication; GitHub-only distribution remains the approved decision unless separately reviewed and approved.
+
+Each item requires separate v0.3 planning, acceptance criteria and owner approval. Security, privacy, licensing and compatibility reviews apply where relevant.
 
 ## 4. Verification evidence and limits
 
