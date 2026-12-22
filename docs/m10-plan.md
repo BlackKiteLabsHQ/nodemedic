@@ -109,6 +109,8 @@ The v0.2 deliverables include standalone binaries for Windows and Linux. The bin
 | M10-F | P0 | Security, privacy, offline and parser resilience | Bounded resource use, safe parsing, filesystem/output-path safety, no hidden network behavior |
 | M10-G | P1 | Independent validation and real-world corpus | Independent human review and representative, permission-cleared workflow evidence |
 | M10-H | P1 | CI, performance and release readiness | Reproducible build/test pipeline, performance evidence and complete release materials |
+| M10-I | P1 | Release hardening and documentation | Release checklist, support matrix, known limitations, release notes, rollback/recovery and exact verification records |
+| M10-J | P1 | Owner review and acceptance | Complete evidence report, independent review disposition and explicit owner approval before merge/release |
 
 ### M10-A — Corrective audit
 
@@ -235,6 +237,8 @@ Maintain these records as work proceeds:
 - `docs/m10-json-contract.md` — JSON report and diagnostic compatibility contract.
 - `docs/m10-binary-distribution.md` — packaging decision, platform matrix, clean-system results, licences, SBOM and provenance.
 - `docs/m10-security-review.md` — parser limits, filesystem boundaries, offline verification and threat review.
+- `docs/m10-validation-report.md` — corpus provenance, expected-result evidence, independent reviewer status and limitations.
+- `docs/m10-release-checklist.md` — release hardening, artifact verification, rollback and explicit approval gates.
 - `docs/m10-validation-report.md` — corpus provenance, independent reviewer, disagreements and evidence limits.
 - Update README, PLAN, diagnostics, architecture and release documentation only when behavior/policy is verified.
 
