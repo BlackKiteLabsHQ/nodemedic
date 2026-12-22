@@ -206,3 +206,15 @@ class TestFormatDetectionPublicPath(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestInputSizeLimit(unittest.TestCase):
+    def test_oversized_input_rejected(self):
+        import tempfile, os
+        from pathlib import Path
+        from nodemedic.parser import load_workflow, WorkflowInputError, MAX_INPUT_BYTES
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "big.json"
+            p.write_bytes(b"{" + b" " * (MAX_INPUT_BYTES + 1) + b"}")
+            with self.assertRaises(WorkflowInputError):
+                load_workflow(p)
