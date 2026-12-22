@@ -48,6 +48,9 @@ jobs:
       - name: Verify CLI
         run: nodemedic --version
 
+      - name: Validate Markdown fences and local links
+        run: python scripts/check_docs.py
+
       - name: Run performance regression benchmark
         run: python scripts/benchmark_workflows.py --output artifacts/performance-benchmark.json
 
