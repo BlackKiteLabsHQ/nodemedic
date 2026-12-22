@@ -3,11 +3,11 @@
 **Milestone:** M10 — v0.2 corrective, compatibility and offline distribution
 **Work package:** M10-C (P1 / conditional) — API prompt JSON feasibility
 **Branch:** feature/m10-v0.2-planning
-**Status:** Complete — feasibility decision documented: **deferred**
+**Status:** Complete — API prompt analysis is deferred to the v0.3 backlog; no API analysis is a v0.2 deliverable.
 
 ## 1. Decision
 
-**API prompt JSON support is deferred for v0.2.**
+**API prompt JSON analysis is deferred to the v0.3 release backlog and is excluded from v0.2.**
 
 The format is correctly detected and classified as `api_prompt` by the parser, and rejected as unsupported input (CLI exit code 3) with the v0.1 error message. No API prompt analysis, validation, or diagnostic support is implemented in v0.2.
 
@@ -140,12 +140,12 @@ If API prompt support were to be implemented in a future release, the following 
 |---|---|---|
 | Semantic mismatch between UI and API diagnostics | Misleading or incorrect diagnostics | Keep diagnostic codes distinct; document API-specific semantics |
 | Conversion layer bugs | False positives/negatives | Extensive fixture coverage required |
-| Schedule/risk disproportionate | Delays other M10 work | Defer to post-v0.2 |
+| Schedule/risk disproportionate | Delays other M10 work | Defer to the separately planned v0.3 backlog |
 | Subgraph absence in API format | Some UI diagnostics not applicable | Document which diagnostics apply to API format |
 
 ## 6. Recommendation
 
-**Defer API prompt JSON support to a post-v0.2 release.**
+**Defer API prompt JSON analysis to v0.3; do not implement it in v0.2.**
 
 Reasons:
 
@@ -164,7 +164,7 @@ Reasons:
 - API prompt JSON is **detected** as `api_prompt` format
 - API prompt JSON is **rejected** as unsupported input (exit code 3)
 - The v0.1 error message is preserved: `"Not a supported ComfyUI UI workflow: expected a top-level 'nodes' array."`
-- No API prompt analysis, validation, or diagnostic support
+- No API prompt analysis, validation, or diagnostic support in v0.2; any future proposal belongs to the v0.3 backlog
 - All existing saved UI workflow support is unchanged
 
 ## 8. Related documents
