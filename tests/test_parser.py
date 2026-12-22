@@ -248,6 +248,19 @@ class TestParserResourceLimits(unittest.TestCase):
             with self.assertRaisesRegex(WorkflowInputError, "maximum of 1 links"):
                 self._load_document(document)
 
+    def test_subgraph_depth_limit_is_enforced(self):
+        from nodemedic import parser
+        document = {
+            "nodes": [], "links": [],
+            "definitions": {"subgraphs": [{
+                "id": "a", "nodes": [], "links": [],
+                "definitions": {"subgraphs": [{"id": "b"}]},
+            }]},
+        }
+        with patch.object(parser, "MAX_SUBGRAPH_DEPTH", 1):
+            with self.assertRaisesRegex(WorkflowInputError, "maximum subgraph depth"):
+                self._load_document(document)
+
     def test_total_subgraph_limit_is_enforced(self):
         from nodemedic import parser
         document = {"nodes": [], "links": [], "definitions": {"subgraphs": [{"id": "a"}, {"id": "b"}]}}
