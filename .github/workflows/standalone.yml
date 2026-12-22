@@ -51,7 +51,9 @@ jobs:
 
       - name: Set reproducible source epoch
         shell: bash
-        run: echo "SOURCE_DATE_EPOCH=$(git show -s --format=%ct "$GITHUB_SHA")" >> "$GITHUB_ENV"
+        run: |
+          EPOCH=$(git show -s --format=%ct "$GITHUB_SHA")
+          echo "SOURCE_DATE_EPOCH=$EPOCH" >> "$GITHUB_ENV"
 
       - name: Build one-file executable
         run: >-
