@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from nodemedic import __version__
-from nodemedic.engine import analyze_workflow
+from nodemedic.engine import AnalysisLimitError, analyze_workflow
 from nodemedic.parser import WorkflowInputError, load_workflow
 from nodemedic.reporters import json_report, terminal
 
@@ -99,10 +99,10 @@ def main(argv: list[str] | None = None) -> int:
             return 3
         try:
             diagnostics = analyze_workflow(workflow)
-        except RecursionError:
+        except (RecursionError, AnalysisLimitError) as exc:
             error = {
                 "type": "analysis_error",
-                "message": "Workflow nesting exceeds the analyzer's safe depth.",
+                "message": str(exc) if isinstance(exc, AnalysisLimitError) else "Workflow nesting exceeds the analyzer's safe depth.",
                 "file": str(args.workflow),
             }
             report = _render_report(args.format, [], error, workflow_format=workflow.format)
