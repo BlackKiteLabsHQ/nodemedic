@@ -13,7 +13,7 @@ v0.2 is a **corrective, ComfyUI compatibility and offline distribution release**
 The three defining outcomes are:
 
 1. **More reliable:** correct accepted findings from v0.1 and prevent regressions.
-2. **More compatible:** support the relevant evolution and variations of ComfyUI saved UI workflows, and support API prompt JSON if technical investigation proves it can be handled reliably.
+2. **More compatible:** support the relevant evolution and variations of ComfyUI saved UI workflows, and retain safe API-prompt format detection and controlled rejection; API prompt analysis is deferred to the v0.3 backlog and is not a v0.2 deliverable.
 3. **Easier to deploy offline:** provide standalone Windows and Linux binaries that include the Python runtime and the minimum required NodeMedic runtime dependencies, so a user does not need to install Python or download dependencies to run the supported analysis path.
 
 The product remains a local-first, offline-first, read-only static analyzer. A successful static analysis is not a guarantee of runtime execution.
@@ -24,7 +24,7 @@ The product remains a local-first, offline-first, read-only static analyzer. A s
 
 - Audit and correct accepted v0.1 findings.
 - Improve parsing and analysis compatibility for ComfyUI saved UI workflow JSON variants and schema evolution.
-- Investigate and, only if reliable, implement ComfyUI API prompt JSON support.
+- Preserve safe API-prompt format detection and controlled rejection; API prompt analysis is deferred to the v0.3 backlog and is not a v0.2 deliverable.
 - Preserve the existing JSON report contract throughout v0.2 wherever practical.
 - Keep diagnostic identifiers and meanings stable; add new diagnostics only with tests and documentation.
 - Produce standalone Windows and Linux binaries with a practical offline installation/use experience.
@@ -55,20 +55,12 @@ The product remains a local-first, offline-first, read-only static analyzer. A s
 - Investigate format variations across ComfyUI versions, including optional/unknown fields, node/widget metadata, links, subgraphs, groups, frontend serialization changes and malformed or partially populated structures.
 - Unknown fields should remain tolerated unless a specific field is required for safe interpretation.
 - Do not silently reinterpret an unknown or ambiguous structure as valid.
-- API prompt JSON is a separate representation. First document its actual shape and differences. Support is conditional on a distinct, explicit parser/format boundary, reliable semantics, fixtures and acceptance tests. If it cannot be implemented reliably within v0.2, document the limitation and defer it rather than shipping partial or misleading support.
+- API prompt JSON is a separate representation. The M10-C feasibility decision is complete: API prompt analysis is deferred to the v0.3 backlog. Keep heuristic classification and controlled rejection only; do not build an API parser, validation engine or API-specific diagnostics in v0.2.
 - Detect and report the input format explicitly where possible. Do not claim that a format is supported merely because JSON parsing succeeds.
 
 ### 3.2 Local inventory and privacy
 
-Any installed-environment or filesystem inventory is opt-in and separate from ordinary static workflow analysis.
-
-- The user must explicitly select the directories to inspect.
-- No default scan of home directories, whole disks, ComfyUI installations or arbitrary paths.
-- No hidden background discovery, telemetry, network lookup or upload.
-- No custom-node imports or execution.
-- Report only what can be verified from the selected local evidence. A folder/name match is not proof of runtime compatibility.
-- Document symlink handling, path boundaries, permission errors, excluded paths, output redaction and data retention.
-- If inventory is not required to meet the three defining v0.2 outcomes, defer it.
+Installed-environment and filesystem inventory are excluded from v0.2. No inventory command, background discovery, home-directory scan, ComfyUI installation scan, or arbitrary-path discovery is to be implemented in this milestone. Any future inventory capability belongs in the v0.3 backlog and would require explicit user-selected directories, privacy boundaries, symlink/path handling and separate approval.
 
 ### 3.3 Offline-first policy
 
@@ -111,7 +103,7 @@ The v0.2 deliverables include standalone binaries for Windows and Linux. The bin
 |---|---|---|---|
 | M10-A | P0 | v0.1 findings and corrective audit | Every accepted finding is fixed, tested, or explicitly deferred with rationale |
 | M10-B | P0 | ComfyUI UI workflow compatibility | Documented format contract and expanded regression coverage for supported UI workflow variations |
-| M10-C | P1 / conditional | API prompt JSON | Feasibility decision first; support only if reliable and testable |
+| M10-C | P1 / conditional | API prompt JSON | Complete — analysis deferred to v0.3; retain heuristic detection and controlled rejection only |
 | M10-D | P0 | Standalone Windows/Linux binaries | Clean-system offline execution without installed Python or runtime downloads |
 | M10-E | P0 | JSON report and diagnostic stability | v0.1 consumer contract retained or any approved change documented and tested |
 | M10-F | P0 | Security, privacy, offline and parser resilience | Bounded resource use, safe parsing, explicit inventory consent, no hidden network behavior |
@@ -137,16 +129,12 @@ The v0.2 deliverables include standalone binaries for Windows and Linux. The bin
 - Add regression tests for each supported variation and each accepted bug correction.
 - Document supported evidence and limitations; do not claim universal ComfyUI-version compatibility.
 
-### M10-C — API prompt JSON feasibility and conditional support
+### M10-C — API prompt JSON feasibility decision (complete; deferred)
 
-- Research the API prompt representation from authoritative ComfyUI behavior/source and permission-cleared examples.
-- Compare it with saved UI workflow JSON: node mapping, inputs, class_type, links, output nodes, metadata absence and semantic differences.
-- Decide whether the current analyzer's rules are meaningful for API prompts or require a separate validation model.
-- Write a short design/feasibility record before implementation.
-- If supported, expose an explicit format selection or unambiguous safe detection; never route API data through UI parsing merely because both are JSON.
-- Keep format-specific rules distinct and report the detected format.
-- Add valid, invalid, edge-case and cross-format negative fixtures.
-- If semantics are insufficient or schedule/risk is disproportionate, defer API support and document why.
+- The feasibility review is complete and recorded in [docs/m10-api-json-feasibility.md](m10-api-json-feasibility.md).
+- API prompt JSON remains unsupported in v0.2. The parser may classify credible API-shaped input as `api_prompt` and must reject it safely with the existing controlled input error (exit code 3).
+- Do not add an API parser, API validation engine, API-specific diagnostics or API support fixtures as part of M10.
+- Any future API analysis proposal belongs in the v0.3 backlog and requires a separate scope and acceptance decision.
 
 ### M10-D — Standalone binaries
 
@@ -175,7 +163,7 @@ The v0.2 deliverables include standalone binaries for Windows and Linux. The bin
 - Ensure malformed or adversarial inputs fail safely with controlled errors, not unhandled exceptions, hangs or unbounded memory use.
 - Test deeply nested JSON, huge arrays, duplicate identifiers, recursive subgraphs, pathological references and truncated files.
 - Prevent path traversal and unsafe symlink behavior in any optional inventory or file-output path.
-- Keep inventory explicitly opt-in and constrained to user-selected directories.
+- Do not implement local inventory in v0.2. It is deferred to the v0.3 backlog.
 - Verify normal operation with network disabled; use tests or system-level monitoring to demonstrate no outbound calls.
 - Do not execute workflow content, custom-node code or embedded commands.
 - Avoid logging secrets, full sensitive paths or unnecessary workflow contents.
@@ -222,7 +210,7 @@ v0.2 is ready for owner review only when all applicable criteria are met:
 
 1. Every accepted v0.1 finding is resolved or explicitly deferred with evidence and rationale.
 2. Supported saved UI workflow structures pass the expanded regression corpus.
-3. API prompt JSON is either supported with its own reliable parser/validation contract and tests, or explicitly deferred with a documented feasibility decision.
+3. API prompt JSON remains unsupported in v0.2; the completed feasibility decision and safe-rejection behavior are documented, with analysis deferred to the v0.3 backlog.
 4. Existing JSON report consumers remain compatible, or any approved change includes migration documentation and compatibility tests.
 5. Existing diagnostic codes retain their meanings; new/changed codes are documented and tested.
 6. Windows and Linux binaries run on clean supported systems without installed Python or development tooling.
@@ -253,7 +241,25 @@ Maintain these records as work proceeds:
 
 Do not create empty records as a substitute for completed work. Mark research, tests and reviews as pending until evidence exists.
 
-## 8. Guardrails for implementation agents
+## 8. Explicit v0.3 deferred backlog
+
+The following capabilities are **not v0.2 requirements and must not be pulled into M10 implementation**. They are recorded as candidates for a separately planned v0.3 release; this list is not automatic authorization or a commitment to implement every item.
+
+- API prompt JSON analysis and validation (M10-C feasibility decision complete; current behavior remains detect-and-reject).
+- NM501 missing/incomplete workflow metadata diagnostics.
+- macOS standalone binaries and macOS platform support.
+- Opt-in installed-environment/custom-node inventory over user-selected directories.
+- External metadata services, remote compatibility databases and online enrichment.
+- Dependency installation, custom-node installation/update, environment remediation and broad workflow portability management.
+- Automatic workflow repair or modification.
+- Workflow runtime execution, dynamic validation and custom-node execution/testing.
+- Bundling ComfyUI, models, checkpoints, custom nodes or their dependencies.
+- Telemetry, hosted analysis, workflow uploads, remote processing or mandatory network services.
+- PyPI publication; GitHub Releases remain the approved route unless a later distribution review and explicit approval changes that decision.
+
+Each candidate requires a separate v0.3 design, security/privacy/licensing review where applicable, acceptance criteria, and explicit owner approval before implementation. None is implied by this backlog entry.
+
+## 9. Guardrails for implementation agents
 
 - Work only on the M10 branch unless the owner directs otherwise.
 - Start by reading this plan and the current source/tests; do not assume the plan describes current code internals.
