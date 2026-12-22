@@ -204,8 +204,6 @@ class TestFormatDetectionPublicPath(unittest.TestCase):
             )
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class TestInputSizeLimit(unittest.TestCase):
@@ -276,4 +274,5 @@ class TestParserResourceLimits(unittest.TestCase):
             path.write_bytes(payload)
             with patch.object(parser, "MAX_INPUT_BYTES", len(payload)):
                 self.assertEqual(load_workflow(path).format, "saved_ui_workflow")
-
+if __name__ == "__main__":
+    unittest.main()
