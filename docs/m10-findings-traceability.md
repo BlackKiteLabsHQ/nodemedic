@@ -16,12 +16,12 @@ This register is not a substitute for the complete M10 acceptance matrix in [doc
 
 | # | Finding | Evidence / current observation | Classification | Disposition | Status |
 |---|---|---|---|---|---|
-| F-001 | NM501 (missing/incomplete workflow metadata) is not implemented | Existing diagnostic catalogue and README continue to identify NM501 as unimplemented | Deferred feature | Keep outside v0.2; retain as an explicit limitation | Deferred with rationale |
-| F-002 | API prompt JSON is not analyzed | M10-C feasibility record documents separate data model and validation requirements; parser classifies credible API-shaped JSON and rejects it | Known limitation / conditional feature | Defer API prompt analysis for v0.2; do not claim support | Complete — documented deferral |
+| F-001 | NM501 (missing/incomplete workflow metadata) is not implemented | Existing diagnostic catalogue and README continue to identify NM501 as unimplemented | Deferred feature | Defer to the v0.3 backlog; retain as an explicit v0.2 limitation | Deferred to v0.3 backlog |
+| F-002 | API prompt JSON is not analyzed | M10-C feasibility record documents the separate data model and validation requirements; parser heuristically classifies credible API-shaped JSON and rejects it | Known limitation / future feature | Defer API prompt analysis to the v0.3 backlog; preserve safe rejection and do not claim support in v0.2 | Complete — deferred to v0.3 backlog |
 | F-003 | No standalone Windows/Linux binaries | No standalone binary packaging implementation or binary acceptance evidence in the audited branch | Missing v0.2 deliverable | Complete M10-D, including clean/offline tests and distribution evidence | Open — P0 |
 | F-004 | Parser resource limits are incomplete | Parser defines a 10 MiB maximum and checks stat().st_size before read_text(); JSON/analyzer recursion failures are caught. No strict bounded read, node/link caps, explicit subgraph-depth or time/resource ceilings were found | Security/resilience gap | Complete M10-F with measured limits, bounded reads and adversarial regression tests | Partial — P0 |
 | F-005 | Python 3.12 is absent from the CI matrix | Current test and packaging matrices list Python 3.10 and 3.14; Python 3.12 was previously tested locally | CI coverage gap | Keep support claims limited to verified matrix or add 3.12 with owner-approved scope | Open — M10-H |
-| F-006 | macOS is not tested | Current approved v0.2 scope excludes macOS binaries absent separate justification and approval | Platform limitation | Do not claim macOS binary support | Deferred by scope |
+| F-006 | macOS is not tested | Current approved v0.2 scope excludes macOS binaries | Platform limitation | Defer macOS binaries to the v0.3 backlog; do not claim macOS support in v0.2 | Deferred to v0.3 backlog |
 | F-007 | No approved performance thresholds or reproducible benchmark report | M9 notes host-dependent timing observations; no M10 threshold or benchmark acceptance report found | Performance evidence gap | Define representative small/median/large cases and record time/memory/file/graph sizes | Open — M10-H |
 | F-008 | M9 independent human reviewer is pending | M9 expected results are maintainer-authored; no independent human reviewer is recorded | Governance/evidence gap | Obtain reviewer independent of parser/rule authors and expected-result authors; disposition findings | Open — M10-G |
 | F-009 | Parser skips non-dict node entries during normalization | Engine validates raw source and reports NM101; regression test exists | By design / no defect identified | Preserve parser/engine boundary; no code correction required | No defect |
@@ -60,7 +60,7 @@ The previously inspected cross-platform run for commit 2f2978c2d2f46de838bdcd829
 |---|---|
 | Every accepted finding has a disposition | Partial — 13 entries classified; source issue/PR evidence reconciliation remains to be confirmed |
 | Confirmed corrections have regression coverage | Partial — existing tests cover identified parser/engine behavior; no claim that all accepted v0.1 findings were reproduced |
-| Deferred items have owner-facing rationale | Complete for F-001, F-002, F-006 and F-013 |
+| Deferred items have owner-facing rationale | Complete for F-001, F-002 and F-006 as v0.3 backlog deferrals, and F-013 as a v0.1 release decision |
 | Test evidence is tied to the exact current candidate | Open — historical run exists; current branch-tip SHA/run pairing not established in this audit |
 | Traceability documentation reflects current code | Updated 2026-12-22; requires final review after remaining M10-F/D work |
 
