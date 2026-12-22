@@ -21,6 +21,9 @@ Workflow contents and local paths may be sensitive. Reports are written only whe
 | Subgraph definitions | 10,000 | Count across `subgraphs` arrays | Controlled input error, exit 3 |
 | Nested subgraph depth | 32 | Count nested `subgraphs` levels | Controlled input error, exit 3 |
 | Analyzer wall-clock budget | 15 seconds per workflow | Deadline checks in graph, node, link, definition and slot traversals | Controlled analysis error, exit 3 |
+| Batch JSON files | 10,000 files | Directory scanner before analysis | Controlled scan-limit result, exit 3 |
+| Batch directory traversal | 10,000 directories and 32 levels | Recursive scanner prunes symlinked directories and enforces count/depth limits | Controlled scan-limit result, exit 3 |
+| Batch total time | 120 seconds | Deadline checked during traversal and between files | Controlled scan-limit result, exit 3 |
 
 The byte cap is enforced on the actual read, so a file that grows after metadata inspection cannot cause an unbounded read. The JSON structural walk is iterative. JSON decoder recursion failures and analyzer recursion failures are converted to controlled errors.
 
@@ -30,6 +33,7 @@ The caps are explicit conservative safety ceilings, not claims that all ComfyUI 
 
 - Non-recursive directory scans inspect only immediate JSON files.
 - Recursive scans use `os.walk(..., followlinks=False)`, prune symlinked directories, and exclude symlinked JSON files.
+- Batch scans are capped at 10,000 JSON files, 10,000 directories, 32 directory levels and 120 seconds total.
 - A directly supplied workflow path may be a symlink because the caller explicitly selected that input path; this is not implicit directory discovery.
 - A report output path that is a symlink is rejected.
 - Report files are written to a temporary file in the destination directory, flushed, then atomically replaced. This avoids following an output symlink and avoids truncating a workflow through a hard-link/path race after the earlier input/output identity check.
@@ -50,6 +54,7 @@ These are source and CI design controls. The exact branch-tip workflows must pas
 - Explicit nested-subgraph depth ceiling.
 - Symlinked JSON file exclusion.
 - Symlinked directory pruning during recursive scans.
+- Batch file-count, directory-count, traversal-depth and total-time ceilings.
 - Report output symlink rejection without modifying the target.
 - Controlled CLI reporting when the analysis wall-clock budget is exceeded.
 
