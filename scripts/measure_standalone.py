@@ -74,6 +74,7 @@ def main() -> int:
         check=True,
         capture_output=True,
         text=True,
+        timeout=30,
     )
     startup_seconds = time.perf_counter() - started
 
@@ -97,7 +98,12 @@ def main() -> int:
             stderr=subprocess.PIPE,
             text=True,
         )
-        return_code = process.wait()
+        try:
+            return_code = process.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+            raise RuntimeError("Standalone 20,000-node benchmark exceeded 60 seconds")
         analysis_seconds = time.perf_counter() - child_started
         stderr = process.stderr.read() if process.stderr else ""
         if return_code != 0:
