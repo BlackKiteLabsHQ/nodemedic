@@ -3,7 +3,7 @@
 **Milestone:** M10 — v0.2 corrective, compatibility and offline distribution
 **Work package:** M10-E (P0) — JSON report and diagnostic compatibility
 **Branch:** feature/m10-v0.2-planning
-**Status:** Complete — compatibility tests added, contract documented
+**Status:** Implementation and golden compatibility tests are present. Final-candidate CI verification must still be tied to the exact branch-tip SHA before M10-E is accepted.
 
 ## 1. Compatibility policy
 
