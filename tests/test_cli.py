@@ -615,7 +615,7 @@ class TestJSONCompatibilityV01(unittest.TestCase):
 
     @staticmethod
     def _normalize_paths(payload: Any) -> Any:
-        """Normalize path separators (\\ -> /) for platform-independent comparison.
+        """Normalize path separators (\\ -> /) and OS error text for platform-independent comparison.
 
         Production path behavior is unchanged; this only normalizes values
         read back from JSON reports for cross-platform test comparison.
@@ -624,12 +624,22 @@ class TestJSONCompatibilityV01(unittest.TestCase):
         unreadable-file error message (e.g. ``tests//fixtures//...``); those
         are collapsed to single separators, but only within that message so
         arbitrary report strings are not altered.
+
+        Windows OS error messages (e.g. ``[WinError 2] The system cannot find the file specified``)
+        are normalized to the POSIX form used in v0.1 golden fixtures
+        (``[Errno 2] No such file or directory``).
         """
         if isinstance(payload, str):
             value = payload.replace("\\", "/")
             if value.startswith("Could not read '"):
                 import re as _re
                 value = _re.sub(r"/{2,}", "/", value)
+                # Normalize Windows OS error text to POSIX form for v0.1 comparison
+                value = _re.sub(
+                    r"\[WinError\s+\d+\]\s+[^:]+",
+                    "[Errno 2] No such file or directory",
+                    value,
+                )
             return value
         if isinstance(payload, dict):
             return {k: TestJSONCompatibilityV01._normalize_paths(v) for k, v in payload.items()}
