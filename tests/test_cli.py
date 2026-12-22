@@ -752,15 +752,20 @@ class TestJSONCompatibilityV01(unittest.TestCase):
         v01 = self._load_v01("batch_scan")
         v01_paths = {f["file"] for f in v01["files"]}
 
+        # Normalize paths before matching: Windows emits backslashes while
+        # the v0.1 golden fixtures use forward slashes.
+        v02_normalized_files = self._normalize_paths(v02["files"])
+
         # Filter v0.2 to the 4 files that existed in v0.1
-        v02_filtered_files = [f for f in v02["files"] if f["file"] in v01_paths]
+        v02_filtered_files = [
+            f for f in v02_normalized_files if f["file"] in v01_paths
+        ]
         self.assertEqual(
             len(v02_filtered_files), 4,
             "All four v0.1-era files must be present in the v0.2 batch result",
         )
 
-        # Normalize paths and strip only the additive format field
-        v02_filtered_files = self._normalize_paths(v02_filtered_files)
+        # Paths are already normalized; strip only the additive format field.
         for entry in v02_filtered_files:
             entry.pop("format", None)
 
