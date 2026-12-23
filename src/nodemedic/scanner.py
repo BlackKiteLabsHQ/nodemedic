@@ -105,10 +105,10 @@ def _enumerate_json_paths(directory: Path, recursive: bool, started: float) -> t
                         break
                     continue
                 if entry.is_file(follow_symlinks=False) and entry.name.lower().endswith(".json"):
-                    paths.append(Path(entry.path))
-                    if len(paths) > MAX_SCAN_FILES:
+                    if len(paths) >= MAX_SCAN_FILES:
                         error = f"Directory scan exceeds the maximum of {MAX_SCAN_FILES} JSON files."
                         break
+                    paths.append(Path(entry.path))
             except OSError as exc:
                 error = f"Could not inspect directory entry in '{current_path}': {exc}"
                 break
