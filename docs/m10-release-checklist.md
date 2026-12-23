@@ -25,7 +25,7 @@
 - [ ] Windows x86-64 executable builds and runs without Python on PATH.
 - [ ] Linux x86-64 executable builds on Ubuntu 22.04 and runs in an Ubuntu 22.04 container with no Python and `--network none`.
 - [ ] Each bundle contains NodeMedic `LICENSE`, Python and PyInstaller licence notices, CycloneDX SBOM, `BUILD-INFO.txt`, `PERFORMANCE.json` and `SHA256SUMS.txt`.
-- [ ] Checksums verify against every file in each bundle.
+- [ ] Generated CycloneDX 1.6 SBOM validates against the official JSON schema in both platform jobs.\n- [ ] Checksums verify against every file in each bundle.
 - [ ] Binary size, first-invocation latency, 20,000-node analysis time and peak working set/RSS are reviewed.
 - [ ] Antivirus/signing and supported-platform limitations are described accurately.
 - [ ] No ComfyUI, model, checkpoint, custom-node or user-environment content is bundled.
@@ -36,7 +36,7 @@
 - [ ] Saved UI compatibility claims match the tested fixtures and version evidence.
 - [ ] API prompt JSON remains rejected and documented as deferred to v0.3.
 - [ ] JSON report and diagnostic compatibility tests pass on the exact candidate.
-- [ ] Parser limits, time budget, symlink handling and atomic report output tests pass.
+- [ ] Parser limits, stack-depth regression, incremental scanner entry/time budgets, symlink handling and atomic report output tests pass.\n- [ ] Standalone measurement helper tests pass for Linux process-specific RSS and Windows peak working set.
 - [ ] Offline behavior evidence and residual security limitations are reviewed.
 - [ ] Independent human review is completed and all findings are dispositioned.
 - [ ] The validation report is updated with exact-head CI URLs, artifact names and reviewer sign-off.
