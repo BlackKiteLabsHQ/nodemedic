@@ -57,9 +57,10 @@ def peak_child_rss_bytes(process: subprocess.Popen, rusage=None) -> int:
     if rusage is not None:
         # ru_maxrss is in KiB on Linux
         return int(rusage.ru_maxrss * 1024)
-    import resource
-    peak = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
-    return int(peak * 1024)
+    if rusage is None:
+        raise ValueError("Linux peak RSS requires process-specific wait4 rusage")
+    # Linux reports ru_maxrss in KiB; wait4 supplies the specific child's value.
+    return int(rusage.ru_maxrss * 1024)
 
 
 def main() -> int:
