@@ -78,6 +78,20 @@ jobs:
       - name: Assemble notices, SBOM, provenance and checksums
         run: python scripts/prepare_standalone.py
 
+      - name: Download official CycloneDX 1.6 schema
+        shell: bash
+        run: |
+          mkdir -p build/schemas
+          curl --fail --silent --show-error --location \
+            https://cyclonedx.org/schema/bom-1.6.schema.json \
+            --output build/schemas/bom-1.6.schema.json
+
+      - name: Validate generated CycloneDX SBOM against official schema
+        run: >-
+          python scripts/validate_sbom.py
+          --sbom dist/standalone/SBOM.cyclonedx.json
+          --schema build/schemas/bom-1.6.schema.json
+
       - name: Smoke-test Windows executable without Python on PATH
         if: runner.os == 'Windows'
         shell: pwsh
