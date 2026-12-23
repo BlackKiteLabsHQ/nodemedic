@@ -164,3 +164,25 @@ No application code or CI workflow is changed by this audit document. The packag
 5. Request final owner acceptance only after the evidence gates above are satisfied.
 
 M10 implementation work, merging, tagging, publishing, and release-asset upload remain separately gated.
+
+## 7. Implementation and verification addendum — 2026-12-23
+
+This addendum records corrections made after the 2026-12-22 source inspection. It does not supersede historical audit statements; those statements describe the branch state at their stated audit time.
+
+### Corrections implemented
+
+- **Scanner enumeration:** replaced recursive `os.walk()` and non-recursive `list(Path.iterdir())` with incremental `os.scandir()` iterators. The scanner enforces its aggregate-entry and time budgets as entries are yielded, caps candidate paths at `MAX_SCAN_FILES`, preserves case-insensitive JSON matching, and excludes symlinks without following them.
+- **Scanner regression tests:** added deterministic tests for recursive and non-recursive enumeration that instrument yielded entries and prove the scanner stops at the entry limit rather than consuming the full directory listing.
+- **Parser stack regression:** added a `_stack_observer` test for wide arrays and dictionaries, asserting maximum traversal stack size remains bounded independently of collection width.
+- **Standalone measurement:** Linux peak RSS now requires the process-specific `wait4()` resource record; it no longer silently falls back to cumulative `RUSAGE_CHILDREN`. Added focused Linux unit-conversion and Windows peak-working-set/handle-cleanup tests.
+- **SBOM validation:** pinned `jsonschema` in the standalone build requirements, added a validator for CycloneDX 1.6 JSON, and made official schema validation a required step in both standalone build jobs.
+
+### Verification status
+
+- Earlier successful workflows on commit `506529850fe21b5133306f8b6054b0d81a1aecf78962a1e34c65b2de628ed99c` do not verify the later scanner cap, documentation or PR-description updates.
+- The final source/documentation SHA and its exact-head workflow results must be recorded after the last branch update. Do not treat queued or prior-commit jobs as final evidence.
+- The current candidate remains unaccepted. Independent human review, final M10-A owner disposition and explicit owner acceptance remain open.
+
+### Updated disposition
+
+The prior scanner enumeration finding is addressed in implementation, with deterministic regression tests added. Parser stack behavior now has the promised observer-based regression assertion. Linux/Windows measurement helper tests have been added. SBOM schema validation is wired into the standalone workflow. These corrections remain **implemented, not accepted**, until exact-head CI and artifact validation pass.
