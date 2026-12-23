@@ -32,8 +32,8 @@ The caps are explicit conservative safety ceilings, not claims that all ComfyUI 
 ## 3. Filesystem and report-output controls
 
 - Non-recursive directory scans inspect only immediate JSON files.
-- Recursive scans use `os.walk(..., followlinks=False)`, prune symlinked directories, and exclude symlinked JSON files.
-- Batch scans are capped at 10,000 JSON files, 10,000 directories, 32 directory levels and 120 seconds total.
+- Recursive and non-recursive scans use incremental `os.scandir()` iterators. They do not materialise directory listings; recursive traversal retains one iterator per active directory, prunes symlinked directories and excludes symlinked JSON files.
+- Batch scans are capped at 100,000 enumerated entries, 10,000 JSON files, 10,000 directories, 32 directory levels and 120 seconds total. Entry and time checks run as each entry is yielded; the candidate-path buffer is capped at 10,000.
 - A directly supplied workflow path may be a symlink because the caller explicitly selected that input path; this is not implicit directory discovery.
 - A report output path that is a symlink is rejected.
 - Report files are written to a temporary file in the destination directory, flushed, then atomically replaced. This avoids following an output symlink and avoids truncating a workflow through a hard-link/path race after the earlier input/output identity check.
@@ -54,7 +54,7 @@ These are source and CI design controls. The exact branch-tip workflows must pas
 - Explicit nested-subgraph depth ceiling.
 - Symlinked JSON file exclusion.
 - Symlinked directory pruning during recursive scans.
-- Batch file-count, directory-count, traversal-depth and total-time ceilings.
+- Batch file-count, aggregate-entry, directory-count, traversal-depth and total-time ceilings, including deterministic tests proving enumeration stops at the entry boundary without materialising the rest of a large directory.
 - Report output symlink rejection without modifying the target.
 - Controlled CLI reporting when the analysis wall-clock budget is exceeded.
 
