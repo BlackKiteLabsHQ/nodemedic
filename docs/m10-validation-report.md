@@ -29,7 +29,7 @@ External Comfyroll source is not vendored. Workflow contents remain outside the 
 - Saved UI workflow format detection is heuristic and tested through public parser/CLI paths.
 - API prompt JSON remains unsupported. Credible API-shaped input is heuristically classified and rejected with the controlled input error (exit code 3); API analysis is deferred to v0.3.
 - The v0.1 JSON report fields and diagnostic meanings are covered by selected golden comparisons; the additive `format` field is documented.
-- Parser limits (10 MiB, JSON depth 128, 100k nodes, 200k links, 10k subgraphs, subgraph depth 32), a cooperative 15-second analysis budget, batch scan limits (10k files/directories, depth 32, total 120 seconds), symlink handling and atomic report output have focused regression tests in `tests/test_parser.py`, `tests/test_cli.py` and `tests/test_scanner.py`.
+- Parser limits (10 MiB, JSON depth 128, 100k nodes, 200k links, 10k subgraphs, subgraph depth 32), a cooperative 15-second analysis budget, batch scan limits (100k enumerated entries, 10k files/directories, depth 32, total 120 seconds), incremental `os.scandir()` traversal, symlink handling and atomic report output have focused regression tests in `tests/test_parser.py`, `tests/test_cli.py` and `tests/test_scanner.py`. A deterministic parser stack-observer test covers wide arrays and dictionaries.
 - Synthetic performance cases are defined for 100, 5,000 and 20,000 nodes. The large-case budget is 15 seconds and 128 MiB of Python-traced allocations. This is a broad regression budget, not a hardware-independent performance claim.
 - Standalone binary size, first-invocation latency and peak working set/RSS are collected per target in `PERFORMANCE.json`.
 
@@ -42,9 +42,9 @@ The following must be recorded from the final PR head, not an earlier commit:
 - Linux x86-64 standalone build and network-disabled Ubuntu 22.04 smoke tests.
 - Windows x86-64 standalone build and no-Python-on-PATH smoke tests.
 - Benchmark JSON artifacts for each test matrix job.
-- Standalone `PERFORMANCE.json`, SBOM, licence notices, build info and checksums for both platforms.
+- Standalone `PERFORMANCE.json`, SBOM, licence notices, build info and checksums for both platforms; CycloneDX 1.6 SBOM schema validation is now a required standalone workflow step.
 
-Until these results are tied to the exact head and inspected, they remain pending. CI configuration is not itself evidence of success.
+The final source correction is on branch head `f7b334e442ca8cff4905e5965af008ce8be138e71fc358adf3dfd1b81dc8a936`. Exact-head workflow reruns for this SHA are pending; earlier successful runs on `5065298...` are historical evidence only and do not verify this final tip. CI configuration is not itself evidence of success.
 
 ## 5. Independent validation
 
