@@ -9,6 +9,60 @@ from nodemedic.scanner import scan_directory
 
 
 class ScannerSymlinkTests(unittest.TestCase):
+    def test_nonrecursive_enumeration_stops_at_entry_budget_without_materialising(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for index in range(20):
+                (root / f"{index:02}.json").write_text('{"nodes":[],"links":[]}', encoding="utf-8")
+            real_scandir = scanner.os.scandir
+            yielded = []
+
+            class CountingIterator:
+                def __init__(self, path):
+                    self.iterator = real_scandir(path)
+                def __iter__(self):
+                    return self
+                def __next__(self):
+                    item = next(self.iterator)
+                    yielded.append(item.name)
+                    return item
+                def close(self):
+                    self.iterator.close()
+
+            with patch.object(scanner, "MAX_SCAN_ENTRIES", 2), patch.object(
+                scanner.os, "scandir", side_effect=lambda path: CountingIterator(path)
+            ), patch.object(scanner.os, "walk", side_effect=AssertionError("os.walk must not be used")):
+                results = scan_directory(str(root), recursive=False)
+            self.assertEqual(len(yielded), 3)
+            self.assertEqual(results[0].analysis_error["type"], "scan_limit_error")
+
+    def test_recursive_enumeration_is_incremental_and_bounded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for index in range(20):
+                (root / f"{index:02}.json").write_text('{"nodes":[],"links":[]}', encoding="utf-8")
+            real_scandir = scanner.os.scandir
+            yielded = []
+
+            class CountingIterator:
+                def __init__(self, path):
+                    self.iterator = real_scandir(path)
+                def __iter__(self):
+                    return self
+                def __next__(self):
+                    item = next(self.iterator)
+                    yielded.append(item.name)
+                    return item
+                def close(self):
+                    self.iterator.close()
+
+            with patch.object(scanner, "MAX_SCAN_ENTRIES", 2), patch.object(
+                scanner.os, "scandir", side_effect=lambda path: CountingIterator(path)
+            ), patch.object(scanner.os, "walk", side_effect=AssertionError("os.walk must not be used")):
+                results = scan_directory(str(root), recursive=True)
+            self.assertEqual(len(yielded), 3)
+            self.assertEqual(results[0].analysis_error["type"], "scan_limit_error")
+
     def test_recursive_scan_does_not_traverse_symlinked_directories(self):
         with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as outside:
             root_path = Path(root)
