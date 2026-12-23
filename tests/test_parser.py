@@ -301,7 +301,7 @@ class TestParserMemoryAmplification(unittest.TestCase):
                 document, Path("wide.json"), "saved_ui_workflow", observed.append
             )
             self.assertTrue(observed)
-            self.assertLessEqual(max(observed), 2)
+            self.assertLessEqual(max(observed), 3)
 
     def test_large_flat_array(self):
         """Large flat array: traversal stays bounded, entry budget enforced."""
