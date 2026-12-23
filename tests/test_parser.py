@@ -289,6 +289,20 @@ class TestParserMemoryAmplification(unittest.TestCase):
             path.write_text(json.dumps(document), encoding="utf-8")
             return load_workflow(path)
 
+    def test_stack_observer_proves_wide_collections_do_not_expand_stack(self):
+        from nodemedic import parser
+
+        for document in (
+            {"metadata": list(range(20_000))},
+            {"metadata": {str(index): index for index in range(20_000)}},
+        ):
+            observed = []
+            parser._enforce_document_limits(
+                document, Path("wide.json"), "saved_ui_workflow", observed.append
+            )
+            self.assertTrue(observed)
+            self.assertLessEqual(max(observed), 2)
+
     def test_large_flat_array(self):
         """Large flat array: traversal stays bounded, entry budget enforced."""
         with tempfile.TemporaryDirectory() as directory:
