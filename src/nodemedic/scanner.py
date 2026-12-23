@@ -12,7 +12,7 @@ MAX_SCAN_FILES = 10_000
 MAX_SCAN_DIRECTORIES = 10_000
 MAX_SCAN_DEPTH = 32
 MAX_SCAN_SECONDS = 120.0
-MAX_SCAN_ENTRIES = 100_000  # Total directory entries (files + subdirs) budget
+MAX_SCAN_ENTRIES = 100_000  # Total directory entries (files + subdirs)
 
 
 def _scan_limit_result(directory: Path, message: str) -> ScanResult:
@@ -28,6 +28,100 @@ def _scan_limit_result(directory: Path, message: str) -> ScanResult:
     )
 
 
+def _enumerate_json_paths(directory: Path, recursive: bool, started: float) -> tuple[list[Path], str | None]:
+    """Enumerate candidate files incrementally, enforcing limits before buffering.
+
+    os.scandir() yields one entry at a time. The traversal retains at most one
+    iterator per active directory and buffers no more than MAX_SCAN_FILES paths.
+    No directory listing or unbounded candidate-path collection is created.
+    """
+    paths: list[Path] = []
+    total_entries = 0
+    directories_visited = 1
+    deadline = started + MAX_SCAN_SECONDS
+    iterators: list[tuple[Path, object, int]] = []
+
+    def check_time() -> str | None:
+        if time.monotonic() > deadline:
+            return f"Directory scan exceeded the {MAX_SCAN_SECONDS:.0f}-second time limit."
+        return None
+
+    def open_directory(path: Path, depth: int) -> str | None:
+        nonlocal directories_visited
+        error = check_time()
+        if error:
+            return error
+        try:
+            iterator = os.scandir(path)
+        except OSError as exc:
+            return f"Could not enumerate directory '{path}': {exc}"
+        iterators.append((path, iterator, depth))
+        return None
+
+    error = open_directory(directory, 0)
+    if error:
+        return paths, error
+
+    try:
+        while iterators:
+            error = check_time()
+            if error:
+                break
+            current_path, iterator, depth = iterators[-1]
+            try:
+                entry = next(iterator)
+            except StopIteration:
+                iterator.close()
+                iterators.pop()
+                continue
+            except OSError as exc:
+                error = f"Could not enumerate directory '{current_path}': {exc}"
+                break
+
+            total_entries += 1
+            if total_entries > MAX_SCAN_ENTRIES:
+                error = f"Directory scan exceeds the maximum of {MAX_SCAN_ENTRIES} directory entries."
+                break
+
+            error = check_time()
+            if error:
+                break
+            try:
+                # Never follow or include symlinks, including dangling links.
+                if entry.is_symlink():
+                    continue
+                if entry.is_dir(follow_symlinks=False):
+                    if not recursive:
+                        continue
+                    if depth >= MAX_SCAN_DEPTH:
+                        error = f"Directory scan exceeds the maximum depth of {MAX_SCAN_DEPTH}."
+                        break
+                    directories_visited += 1
+                    if directories_visited > MAX_SCAN_DIRECTORIES:
+                        error = f"Directory scan exceeds the maximum of {MAX_SCAN_DIRECTORIES} directories."
+                        break
+                    error = open_directory(Path(entry.path), depth + 1)
+                    if error:
+                        break
+                    continue
+                if entry.is_file(follow_symlinks=False) and entry.name.lower().endswith(".json"):
+                    paths.append(Path(entry.path))
+                    if len(paths) > MAX_SCAN_FILES:
+                        error = f"Directory scan exceeds the maximum of {MAX_SCAN_FILES} JSON files."
+                        break
+            except OSError as exc:
+                error = f"Could not inspect directory entry in '{current_path}': {exc}"
+                break
+    finally:
+        for _, iterator, _ in reversed(iterators):
+            try:
+                iterator.close()
+            except OSError:
+                pass
+
+    return sorted(paths[:MAX_SCAN_FILES]), error
+
+
 def scan_directory(directory_path: str, recursive: bool = False) -> list[ScanResult]:
     """Analyze a bounded number of JSON files in an explicitly selected directory."""
     directory = Path(directory_path)
@@ -35,73 +129,7 @@ def scan_directory(directory_path: str, recursive: bool = False) -> list[ScanRes
         return []
 
     started = time.monotonic()
-    walk_error = None
-    paths = []
-
-    if recursive:
-        directories_visited = 0
-        walk_errors = []
-        total_entries = 0
-        for current, directory_names, file_names in os.walk(directory, followlinks=False, onerror=walk_errors.append):
-            # Time check during entry processing
-            if time.monotonic() - started > MAX_SCAN_SECONDS:
-                walk_error = f"Directory scan exceeded the {MAX_SCAN_SECONDS:.0f}-second time limit."
-                break
-            directories_visited += 1
-            if directories_visited > MAX_SCAN_DIRECTORIES:
-                walk_error = f"Directory scan exceeds the maximum of {MAX_SCAN_DIRECTORIES} directories."
-                break
-            current_path = Path(current)
-            depth = len(current_path.relative_to(directory).parts)
-            # Count entries (files + subdirs) for this directory
-            total_entries += len(directory_names) + len(file_names)
-            if total_entries > MAX_SCAN_ENTRIES:
-                walk_error = f"Directory scan exceeds the maximum of {MAX_SCAN_ENTRIES} directory entries."
-                break
-            directory_names[:] = [
-                name for name in directory_names
-                if not (current_path / name).is_symlink()
-            ]
-            if depth >= MAX_SCAN_DEPTH and directory_names:
-                walk_error = f"Directory scan exceeds the maximum depth of {MAX_SCAN_DEPTH}."
-                break
-            # Check time during file processing
-            for name in file_names:
-                if time.monotonic() - started > MAX_SCAN_SECONDS:
-                    walk_error = f"Directory scan exceeded the {MAX_SCAN_SECONDS:.0f}-second time limit."
-                    break
-                candidate = current_path / name
-                if name.lower().endswith(".json") and not candidate.is_symlink():
-                    paths.append(candidate)
-                    if len(paths) > MAX_SCAN_FILES:
-                        walk_error = f"Directory scan exceeds the maximum of {MAX_SCAN_FILES} JSON files."
-                        break
-            if walk_error:
-                break
-        if walk_errors and not walk_error:
-            walk_error = f"Could not enumerate a directory: {walk_errors[0]}"
-    else:
-        try:
-            # Case-insensitive extension matching (consistent with recursive mode)
-            all_entries = list(directory.iterdir())
-            total_entries = 0
-            for candidate in all_entries:
-                if time.monotonic() - started > MAX_SCAN_SECONDS:
-                    walk_error = f"Directory scan exceeded the {MAX_SCAN_SECONDS:.0f}-second time limit."
-                    break
-                total_entries += 1
-                if total_entries > MAX_SCAN_ENTRIES:
-                    walk_error = f"Directory scan exceeds the maximum of {MAX_SCAN_ENTRIES} directory entries."
-                    break
-                if candidate.is_file() and not candidate.is_symlink() and candidate.name.lower().endswith(".json"):
-                    paths.append(candidate)
-                    if len(paths) > MAX_SCAN_FILES:
-                        walk_error = f"Directory scan exceeds the maximum of {MAX_SCAN_FILES} JSON files."
-                        break
-        except OSError as exc:
-            walk_error = f"Could not enumerate directory: {exc}"
-
-    paths = sorted(paths[:MAX_SCAN_FILES])
+    paths, walk_error = _enumerate_json_paths(directory, recursive, started)
     results: list[ScanResult] = []
     if walk_error:
         results.append(_scan_limit_result(directory, walk_error))
