@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 
 
-def peak_child_rss_bytes(process: subprocess.Popen) -> int:
+def peak_child_rss_bytes(process: subprocess.Popen, rusage=None) -> int:
     if sys.platform == "win32":
         import ctypes
         from ctypes import wintypes
@@ -52,9 +52,12 @@ def peak_child_rss_bytes(process: subprocess.Popen) -> int:
         finally:
             kernel32.CloseHandle(handle)
 
+    # Linux: use wait4 rusage if available (process-specific), else fall back
+    # to getrusage(RUSAGE_CHILDREN) with a documented limitation.
+    if rusage is not None:
+        # ru_maxrss is in KiB on Linux
+        return int(rusage.ru_maxrss * 1024)
     import resource
-
-    # The benchmark launches only one workload child; Linux reports KiB.
     peak = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
     return int(peak * 1024)
 
@@ -98,8 +101,32 @@ def main() -> int:
             stderr=subprocess.PIPE,
             text=True,
         )
+        rusage = None
         try:
-            return_code = process.wait(timeout=60)
+            if sys.platform == "win32":
+                return_code = process.wait(timeout=60)
+            else:
+                # Use os.wait4() to get process-specific rusage on Linux,
+                # avoiding contamination from the earlier --version child.
+                import os as _os
+                deadline = time.monotonic() + 60
+                while True:
+                    pid, status, ru = _os.wait4(process.pid, _os.WNOHANG)
+                    if pid != 0:
+                        rusage = ru
+                        if _os.WIFEXITED(status):
+                            return_code = _os.WEXITSTATUS(status)
+                        elif _os.WIFSIGNALED(status):
+                            return_code = -_os.WTERMSIG(status)
+                        else:
+                            return_code = -1
+                        break
+                    if time.monotonic() > deadline:
+                        process.kill()
+                        pid, status, ru = _os.wait4(process.pid, 0)
+                        rusage = ru
+                        raise RuntimeError("Standalone 20,000-node benchmark exceeded 60 seconds")
+                    time.sleep(0.05)
         except subprocess.TimeoutExpired:
             process.kill()
             process.wait()
@@ -108,7 +135,7 @@ def main() -> int:
         stderr = process.stderr.read() if process.stderr else ""
         if return_code != 0:
             raise RuntimeError(f"Standalone executable returned {return_code}: {stderr}")
-        peak_rss = peak_child_rss_bytes(process)
+        peak_rss = peak_child_rss_bytes(process, rusage)
 
     payload = {
         "binary": binary.name,
@@ -123,6 +150,8 @@ def main() -> int:
         "notes": [
             "The executable itself runs without an installed Python runtime.",
             "The measurement harness uses the CI Python runtime only to generate the workload and collect process metrics.",
+            "On Linux, peak RSS is measured via os.wait4() for the specific workload child, excluding the earlier --version startup child.",
+            "On Windows, peak RSS is measured via GetProcessMemoryInfo PeakWorkingSetSize.",
             "Peak RSS is a single-process high-water mark; Linux resource usage and Windows PeakWorkingSetSize are platform-specific measures.",
             "One synthetic graph is not a real-world workload distribution.",
         ],

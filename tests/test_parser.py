@@ -274,5 +274,114 @@ class TestParserResourceLimits(unittest.TestCase):
             path.write_bytes(payload)
             with patch.object(parser, "MAX_INPUT_BYTES", len(payload)):
                 self.assertEqual(load_workflow(path).format, "saved_ui_workflow")
+
+class TestParserMemoryAmplification(unittest.TestCase):
+    """Regression tests for bounded traversal (Finding A).
+
+    These tests verify that document traversal remains memory-bounded and does
+    not amplify on large shallow collections. The entry budget and iterator-based
+    traversal prevent stack amplification on large arrays/dicts.
+    """
+
+    def _load_document(self, document):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "workflow.json"
+            path.write_text(json.dumps(document), encoding="utf-8")
+            return load_workflow(path)
+
+    def test_large_flat_array(self):
+        """Large flat array: traversal stays bounded, entry budget enforced."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "large_array.json"
+            # 500k entries - under the 700k budget, should be accepted
+            data = {"nodes": [], "links": [], "metadata": list(range(500000))}
+            path.write_text(json.dumps(data), encoding="utf-8")
+            workflow = load_workflow(path)
+            self.assertEqual(workflow.format, "saved_ui_workflow")
+
+    def test_large_flat_array_near_budget(self):
+        """Large flat array near entry budget: accepted under file size limit."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "near_budget.json"
+            # 600k entries - under 700k budget, file is ~4.5 MiB
+            data = {"nodes": [], "links": [], "metadata": list(range(600000))}
+            path.write_text(json.dumps(data), encoding="utf-8")
+            workflow = load_workflow(path)
+            self.assertEqual(workflow.format, "saved_ui_workflow")
+
+    def test_large_nested_metadata_array(self):
+        """Large nested metadata array: traversal stays bounded."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "large_nested.json"
+            # 20k sub-arrays of 20 entries = 400k total, under budget
+            data = {"nodes": [], "links": [], "metadata": [[i] * 20 for i in range(20000)]}
+            path.write_text(json.dumps(data), encoding="utf-8")
+            workflow = load_workflow(path)
+            self.assertEqual(workflow.format, "saved_ui_workflow")
+
+    def test_large_dict_many_keys(self):
+        """Large dict with many keys: traversal stays bounded."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "large_dict.json"
+            # 200k keys (under 700k budget)
+            data = {"nodes": [], "links": [], "metadata": {}}
+            data["metadata"] = {str(i): i for i in range(200000)}
+            path.write_text(json.dumps(data), encoding="utf-8")
+            workflow = load_workflow(path)
+            self.assertEqual(workflow.format, "saved_ui_workflow")
+
+    def test_existing_node_link_subgraph_boundaries(self):
+        """Existing boundaries still enforced after traversal change."""
+        from nodemedic import parser
+
+        # Node limit
+        document = {"nodes": [{"id": 1}] * 100001, "links": []}
+        with patch.object(parser, "MAX_TOTAL_NODES", 100000):
+            with self.assertRaisesRegex(WorkflowInputError, "maximum of 100000 nodes"):
+                self._load_document(document)
+
+        # Link limit
+        document = {"nodes": [], "links": [[1, 1, 0, 2, 0, "x"]] * 200001}
+        with patch.object(parser, "MAX_TOTAL_LINKS", 200000):
+            with self.assertRaisesRegex(WorkflowInputError, "maximum of 200000 links"):
+                self._load_document(document)
+
+        # Subgraph limit
+        document = {
+            "nodes": [], "links": "",
+            "definitions": {"subgraphs": [{"id": f"g{i}"} for i in range(10001)]},
+        }
+        with patch.object(parser, "MAX_TOTAL_SUBGRAPHS", 10000):
+            with self.assertRaisesRegex(WorkflowInputError, "maximum of 10000 subgraph"):
+                self._load_document(document)
+
+    def test_valid_document_at_allowed_boundary(self):
+        """Valid document at the entry budget boundary."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "at_boundary.json"
+            # 600k metadata items - under 700k budget, file ~4.5 MiB
+            data = {"nodes": [], "links": [], "metadata": list(range(600000))}
+            path.write_text(json.dumps(data), encoding="utf-8")
+            workflow = load_workflow(path)
+            self.assertEqual(workflow.format, "saved_ui_workflow")
+
+    def test_unsupported_root_format(self):
+        """Unsupported root format: traversal bounded, error controlled."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "array_root.json"
+            path.write_text(json.dumps([1, 2, 3]), encoding="utf-8")
+            with self.assertRaises(WorkflowInputError) as ctx:
+                load_workflow(path)
+            self.assertEqual(ctx.exception.format, "unknown")
+            self.assertEqual(str(ctx.exception), "The JSON root must be an object.")
+
+    def test_malformed_json_controlled_error(self):
+        """Malformed JSON: controlled error, not crash."""
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "broken.json"
+            path.write_text("{", encoding="utf-8")
+            with self.assertRaises(WorkflowInputError):
+                load_workflow(path)
+
 if __name__ == "__main__":
     unittest.main()

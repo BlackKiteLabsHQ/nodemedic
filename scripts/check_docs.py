@@ -34,6 +34,17 @@ def visible_lines(path: Path) -> list[str]:
 
 
 def heading_slugs(lines: list[str]) -> set[str]:
+    """Generate GitHub-compatible heading anchors from Markdown lines.
+
+    Implements the GitHub heading slug algorithm:
+    1. Remove HTML tags.
+    2. Lowercase.
+    3. Remove characters that are not word characters, hyphens, or whitespace.
+    4. Replace each whitespace character with a hyphen (consecutive whitespace
+       produces consecutive hyphens, matching GitHub's behaviour).
+    5. Trim leading/trailing hyphens.
+    6. Append -1, -2, ... for duplicate headings.
+    """
     slugs = set()
     counts: dict[str, int] = {}
     for line in lines:
@@ -42,8 +53,10 @@ def heading_slugs(lines: list[str]) -> set[str]:
             continue
         heading = match.group(1).strip().lower()
         heading = re.sub(r"<[^>]+>", "", heading)
-        heading = re.sub(r"[^\w\- ]", "", heading)
-        heading = re.sub(r"\s+", "-", heading).strip("-")
+        heading = re.sub(r"[^\w\- \t]", "", heading)
+        # Replace each whitespace char individually (don't collapse)
+        heading = re.sub(r"\s", "-", heading)
+        heading = heading.strip("-")
         count = counts.get(heading, 0)
         counts[heading] = count + 1
         slugs.add(heading if count == 0 else f"{heading}-{count}")

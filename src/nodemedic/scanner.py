@@ -12,6 +12,7 @@ MAX_SCAN_FILES = 10_000
 MAX_SCAN_DIRECTORIES = 10_000
 MAX_SCAN_DEPTH = 32
 MAX_SCAN_SECONDS = 120.0
+MAX_SCAN_ENTRIES = 100_000  # Total directory entries (files + subdirs) budget
 
 
 def _scan_limit_result(directory: Path, message: str) -> ScanResult:
@@ -40,7 +41,9 @@ def scan_directory(directory_path: str, recursive: bool = False) -> list[ScanRes
     if recursive:
         directories_visited = 0
         walk_errors = []
+        total_entries = 0
         for current, directory_names, file_names in os.walk(directory, followlinks=False, onerror=walk_errors.append):
+            # Time check during entry processing
             if time.monotonic() - started > MAX_SCAN_SECONDS:
                 walk_error = f"Directory scan exceeded the {MAX_SCAN_SECONDS:.0f}-second time limit."
                 break
@@ -50,6 +53,11 @@ def scan_directory(directory_path: str, recursive: bool = False) -> list[ScanRes
                 break
             current_path = Path(current)
             depth = len(current_path.relative_to(directory).parts)
+            # Count entries (files + subdirs) for this directory
+            total_entries += len(directory_names) + len(file_names)
+            if total_entries > MAX_SCAN_ENTRIES:
+                walk_error = f"Directory scan exceeds the maximum of {MAX_SCAN_ENTRIES} directory entries."
+                break
             directory_names[:] = [
                 name for name in directory_names
                 if not (current_path / name).is_symlink()
@@ -57,7 +65,11 @@ def scan_directory(directory_path: str, recursive: bool = False) -> list[ScanRes
             if depth >= MAX_SCAN_DEPTH and directory_names:
                 walk_error = f"Directory scan exceeds the maximum depth of {MAX_SCAN_DEPTH}."
                 break
+            # Check time during file processing
             for name in file_names:
+                if time.monotonic() - started > MAX_SCAN_SECONDS:
+                    walk_error = f"Directory scan exceeded the {MAX_SCAN_SECONDS:.0f}-second time limit."
+                    break
                 candidate = current_path / name
                 if name.lower().endswith(".json") and not candidate.is_symlink():
                     paths.append(candidate)
@@ -70,12 +82,18 @@ def scan_directory(directory_path: str, recursive: bool = False) -> list[ScanRes
             walk_error = f"Could not enumerate a directory: {walk_errors[0]}"
     else:
         try:
-            candidates = directory.glob("*.json")
-            for candidate in candidates:
+            # Case-insensitive extension matching (consistent with recursive mode)
+            all_entries = list(directory.iterdir())
+            total_entries = 0
+            for candidate in all_entries:
                 if time.monotonic() - started > MAX_SCAN_SECONDS:
                     walk_error = f"Directory scan exceeded the {MAX_SCAN_SECONDS:.0f}-second time limit."
                     break
-                if not candidate.is_symlink() and candidate.is_file():
+                total_entries += 1
+                if total_entries > MAX_SCAN_ENTRIES:
+                    walk_error = f"Directory scan exceeds the maximum of {MAX_SCAN_ENTRIES} directory entries."
+                    break
+                if candidate.is_file() and not candidate.is_symlink() and candidate.name.lower().endswith(".json"):
                     paths.append(candidate)
                     if len(paths) > MAX_SCAN_FILES:
                         walk_error = f"Directory scan exceeds the maximum of {MAX_SCAN_FILES} JSON files."

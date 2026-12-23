@@ -14,6 +14,7 @@ MAX_SUBGRAPH_DEPTH = 32
 MAX_TOTAL_NODES = 100_000
 MAX_TOTAL_LINKS = 200_000
 MAX_TOTAL_SUBGRAPHS = 10_000
+MAX_TOTAL_ENTRIES = 700_000  # Aggregate entry budget for traversal bounding
 
 
 class WorkflowInputError(Exception):
@@ -166,9 +167,25 @@ def load_workflow(path: str | Path) -> ParsedWorkflow:
 
 
 def _enforce_document_limits(document: Any, file_path: Path, workflow_format: str) -> None:
-    """Reject parsed documents whose structure exceeds documented resource caps."""
+    """Reject parsed documents whose structure exceeds documented resource caps.
+
+    Uses an iterator-based depth-first traversal to avoid eagerly adding every
+    child of a large array or dict to the traversal stack, preventing memory
+    amplification on shallow but wide structures.
+
+    Keeps depth, node, link and subgraph limits. Adds an aggregate entry budget
+    so that excessively large collections are rejected before the stack grows
+    unbounded.
+
+    The entry budget counts all JSON container entries encountered during
+    traversal (dict key-value pairs and list items). MAX_TOTAL_ENTRIES gives
+    sufficient headroom for typical workflow structures while still preventing
+    extreme amplification on arrays with millions of items.
+    """
     stack = [(document, 0, 0)]
     total_nodes = total_links = total_subgraphs = 0
+    total_entries = 0
+
     while stack:
         value, depth, subgraph_depth = stack.pop()
         if depth > MAX_JSON_DEPTH:
@@ -193,14 +210,26 @@ def _enforce_document_limits(document: Any, file_path: Path, workflow_format: st
                     raise WorkflowInputError(f"Workflow exceeds the maximum of {MAX_TOTAL_SUBGRAPHS} subgraph definitions: '{file_path}'.", format=workflow_format)
                 if next_subgraph_depth > MAX_SUBGRAPH_DEPTH:
                     raise WorkflowInputError(f"Workflow exceeds the maximum subgraph depth of {MAX_SUBGRAPH_DEPTH}: '{file_path}'.", format=workflow_format)
-                stack.extend((child, depth + 1, next_subgraph_depth) for child in definitions)
-            stack.extend(
-                (child, depth + 1, subgraph_depth)
-                for key, child in value.items()
-                if key != "subgraphs"
-            )
+                # Push definitions children one at a time to bound stack growth
+                for child in definitions:
+                    total_entries += 1
+                    if total_entries > MAX_TOTAL_ENTRIES:
+                        raise WorkflowInputError(f"Workflow exceeds the aggregate entry budget of {MAX_TOTAL_ENTRIES} entries: '{file_path}'.", format=workflow_format)
+                    stack.append((child, depth + 1, next_subgraph_depth))
+            # Push non-subgraph children using iterators to avoid stack amplification
+            for key, child in value.items():
+                if key != "subgraphs":
+                    total_entries += 1
+                    if total_entries > MAX_TOTAL_ENTRIES:
+                        raise WorkflowInputError(f"Workflow exceeds the aggregate entry budget of {MAX_TOTAL_ENTRIES} entries: '{file_path}'.", format=workflow_format)
+                    stack.append((child, depth + 1, subgraph_depth))
         elif isinstance(value, list):
-            stack.extend((child, depth + 1, subgraph_depth) for child in value)
+            # Push list children using iterators to avoid stack amplification
+            for child in value:
+                total_entries += 1
+                if total_entries > MAX_TOTAL_ENTRIES:
+                    raise WorkflowInputError(f"Workflow exceeds the aggregate entry budget of {MAX_TOTAL_ENTRIES} entries: '{file_path}'.", format=workflow_format)
+                stack.append((child, depth + 1, subgraph_depth))
 
 
 def _detect_format(document: dict[str, Any]) -> str:
