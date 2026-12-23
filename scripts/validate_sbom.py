@@ -18,7 +18,7 @@ def main() -> int:
     bom = json.loads(args.sbom.read_text(encoding="utf-8"))
     Draft7Validator.check_schema(schema)
     errors = sorted(
-        Draft7Validator(schema).iter_errors(bom),
+        Draft7Validator(schema, format_checker=Draft7Validator.FORMAT_CHECKER).iter_errors(bom),
         key=lambda error: tuple(str(part) for part in error.absolute_path),
     )
     if errors:
