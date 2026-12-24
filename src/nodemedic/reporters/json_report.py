@@ -43,7 +43,7 @@ def render_batch(results: list[ScanResult]) -> str:
 
     for result in results:
         if result.analysis_error is not None and result.analysis_error.get("type") in {
-            "scan_limit", "permission", "enumeration", "directory_error"
+            "scan_limit", "permission", "enumeration", "directory_error", "output_path_error"
         }:
             error_type = result.analysis_error.get("type", "enumeration")
             scan_errors.append({
