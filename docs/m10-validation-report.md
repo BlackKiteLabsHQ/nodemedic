@@ -38,16 +38,16 @@ No third-party workflow contents are vendored or included in NodeMedic's reposit
 
 ## 4. Exact-head CI evidence
 
-The six matrix jobs in Tests and Packaging validation and both standalone jobs passed on verified implementation head `e9922254cc52aaa7f891ed5f93cc3f2111761390f8aed8f1ff70f7fecd877620`. Both push-triggered and PR-triggered workflows passed; exact run IDs and artifact inspection are recorded in section 10 below.
+The six matrix jobs in Tests and Packaging validation and both standalone jobs passed on verified implementation head `1988cab7a207315b7cbc076c193f757f1ddc4cbc25f35773f46d8cf30cfe9e19`. Both push-triggered and PR-triggered workflows passed; exact run IDs and artifact inspection are recorded in section 10 below.
 
 ## 5. Independent validation
 
 **Status: Pending.**
 
-No independent human reviewer has been assigned. A reviewer must not have authored the relevant parser/rules or expected-result labels. The reviewer should:
+No independent human reviewer has been assigned. A reviewer must not have authored the relevant parser/rules or expected-result labels. The required deterministic review corpus is maintainer-authored synthetic data; supplementary external workflow checks are not required to be redistributed and are not an accuracy denominator. The reviewer should:
 - inspect the supported-format contract and synthetic expected results;
-- review representative external workflow cases only where review and handling are authorised;
-- record false positives, false negatives and indeterminate outcomes with reproducible evidence;
+- review supplementary external workflow observations only where review and handling are authorised; raw third-party workflow files and identifying details remain excluded from the repository and release;
+- record TP/TN/FP/FN/indeterminate outcomes against the maintainer-authored synthetic expected results. Do not include unlabeled external samples in accuracy metrics;
 - review parser/security behavior and any diagnostics disagreements;
 - sign and date the review record.
 
@@ -132,41 +132,41 @@ No independent expected-result reviewer has established TP/TN/FP/FN/indeterminat
 
 ## 10. Exact-head CI and artifact inspection — 2026-12-24
 
-**Verified branch head:** `e9922254cc52aaa7f891ed5f93cc3f2111761390f8aed8f1ff70f7fecd877620`. The push workflows tested the branch head directly. The PR workflows tested the merge result for PR #10.
+**Verified branch head:** 1988cab7a207315b7cbc076c193f757f1ddc4cbc25f35773f46d8cf30cfe9e19. The push workflows tested the branch head directly. PR workflows tested the PR merge result. This head includes documentation-only acceptance-scope clarification after the implementation changes; all six test jobs, six packaging jobs and both standalone jobs passed in both event types.
 
 ### Push-triggered and PR-triggered CI
 
 | Workflow | Push run | PR run | Result |
 |---|---:|---:|---|
-| Tests | [51623104118](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51623104118) | [51623111761](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51623111761) | **6/6 jobs passed in each run** |
-| Packaging validation | [51623104230](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51623104230) | [51623111924](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51623111924) | **6/6 jobs passed in each run** |
-| Standalone binaries | [51623104275](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51623104275) | [51623111952](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51623111952) | **2/2 jobs passed in each run** |
+| Tests | [51624488926](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51624488926) | [51624502020](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51624502020) | **6/6 jobs passed in each run** |
+| Packaging validation | [51624488925](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51624488925) | [51624502040](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51624502040) | **6/6 jobs passed in each run** |
+| Standalone binaries | [51624489244](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51624489244) | [51624501954](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51624501954) | **2/2 jobs passed in each run** |
 
-The test and packaging matrices covered Ubuntu and Windows with Python 3.10, 3.12 and 3.14. The standalone targets were Windows x86-64 and Ubuntu 22.04/Linux x86-64. Both standalone workflows passed the extended CLI contract smoke test: help/version, restricted child PATH, `check` and `scan`, Unicode/spaced absolute and relative paths, JSON report output, input/output alias rejection, read-only input, exit codes 1/3 and large input. Linux also passed its network-disabled Ubuntu 22.04 container smoke test; Windows passed its no-Python-on-PATH smoke test. Both SBOMs validated against the official CycloneDX 1.6 schema, and both bundles passed checksum verification.
+The test and packaging matrices covered Ubuntu and Windows with Python 3.10, 3.12 and 3.14. Standalone targets were Windows x86-64 and Ubuntu 22.04/Linux x86-64. Both standalone workflows passed the extended CLI contract smoke test: help/version, restricted child PATH, check/scan, Unicode/spaced absolute and relative paths, JSON report output, input/output alias rejection, read-only input, exit codes 1/3 and large input. Linux also passed its network-disabled Ubuntu 22.04 container smoke test; Windows passed its no-Python-on-PATH smoke test. Both SBOMs validated against the official CycloneDX 1.6 schema, and both bundles passed checksum verification.
 
 ### Manual bundle inspection
 
-The exact-head push artifacts `nodemedic-0.2.0-linux-x86_64-glibc-2.35` (artifact `17783053924`) and `nodemedic-0.2.0-windows-x86_64` (artifact `17782164852`) from [standalone run 51623104275](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51623104275) were downloaded and inspected. Each contained the executable, NodeMedic licence, Python and PyInstaller licence notices, CycloneDX SBOM, `BUILD-INFO.txt`, `PERFORMANCE.json`, `README.txt` and `SHA256SUMS.txt`. Every listed file hash in both bundles was recomputed and matched. Both SBOMs declared CycloneDX 1.6 and identified Python 3.14.11 and the PyInstaller 6.22.3 bootloader. `BUILD-INFO.txt` in both bundles recorded the exact branch head `e9922254...`.
+The exact-head push artifacts `nodemedic-0.2.0-linux-x86_64-glibc-2.35` (artifact `17783079109`) and `nodemedic-0.2.0-windows-x86_64` (artifact `17784750125`) from [standalone run 51624489244](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51624489244) were downloaded and inspected. Each contained the executable, NodeMedic licence, Python and PyInstaller licence notices, CycloneDX SBOM, `BUILD-INFO.txt`, `PERFORMANCE.json`, `README.txt` and `SHA256SUMS.txt`. Every listed file hash in both bundles was recomputed and matched. Both SBOMs declared CycloneDX 1.6 and identified Python 3.14.11 and the PyInstaller 6.22.3 bootloader. `BUILD-INFO.txt` in both bundles recorded the exact branch head `1988cab7...`.
 
 | Target | Executable size | First `--version` startup | 20,000-node analysis | Peak process working set/RSS |
 |---|---:|---:|---:|---:|
-| Windows x86-64 | 10,232,234 bytes | 0.837042 s | 0.897764 s | 6,701,056 bytes |
-| Linux x86-64 | 24,514,736 bytes | 0.334969 s | 0.551820 s | 37,531,648 bytes |
+| Windows x86-64 | 10,232,234 bytes | 0.691082 s | 1.116042 s | 6,729,728 bytes |
+| Linux x86-64 | 24,514,736 bytes | 0.429317 s | 0.702343 s | 37,560,320 bytes |
 
 The benchmark uses one synthetic graph with 20,000 nodes and no links; these are host-specific observations, not a representative workload distribution or universal performance guarantee. The measurement harness used CI Python 3.14.11 only to generate the workload and collect process metrics; the executable itself was smoke-tested without an installed Python runtime. Linux peak RSS and Windows peak working set are platform-specific measures.
 
-A representative `performance-benchmark-ubuntu-latest-py3.10` artifact (`17782414129`) was also inspected: 100/5,000/20,000-node cases completed in 0.0020/0.0912/0.4095 seconds with 10.01/10.00/17.31 MiB Python-traced peak allocation. Six benchmark artifacts were uploaded by the matrix; `tracemalloc` values are not process RSS.
+A representative `performance-benchmark-ubuntu-latest-py3.10` artifact (`17782908047`) was also inspected: 100/5,000/20,000-node cases completed in 0.0020/0.0901/0.4083 seconds with 10.01/10.00/17.31 MiB Python-traced peak allocation. Six benchmark artifacts were uploaded by the matrix; `tracemalloc` values are not process RSS.
 
-The generated `README.txt` explicitly documents the PyInstaller one-file temporary extraction behavior, the Linux `noexec` limitation, the need for an execution-enabled `TMPDIR`, and the possibility of temporary extraction directories remaining after abnormal termination.
+The generated `README.txt` explicitly documents PyInstaller one-file temporary extraction behavior, the Linux `noexec` limitation, the need for an execution-enabled `TMPDIR`, and the possibility of temporary extraction directories remaining after abnormal termination.
 
 ### Updated acceptance status
 
 - Exact-head push and PR test, packaging and standalone CI passed.
 - Both standalone bundles and their checksums/notices/SBOM/performance records were manually inspected.
 - The extended standalone CLI smoke test passed on both operating systems.
-- The public supplementary workflow sample set remains excluded and is not cleared for redistribution or commercial bundling.
+- Maintainer-authored synthetic workflows remain the deterministic regression and expected-result basis. Supplementary external samples remain excluded from public distribution and accuracy metrics.
 - M10-A source mapping to merged PR history is complete; final owner disposition remains open.
-- M10-G independent human review remains open; AI-assisted review does not satisfy this gate.
+- M10-G independent human review of the synthetic corpus and implementation remains open.
 - M10-J explicit owner acceptance remains open.
 
 **Disposition:** M10 implementation and technical CI gates are substantially complete, but M10 is not yet accepted or ready for merge. No merge, tag, release publication or release-asset upload is authorised by this report.
