@@ -70,4 +70,4 @@ These are source and CI design controls. The recorded Linux network-disabled con
 
 ## 7. Acceptance status
 
-Implementation and focused regression tests are present. Exact-head Windows/Linux × Python 3.10/3.12/3.14 tests, packaging validation and both standalone builds passed on verified head `e9922254`, including the extended standalone CLI smoke test. Independent human review and owner acceptance remain open; M10-F is not independently signed off.
+Implementation and focused regression tests are present. Post-audit exact-head push and PR tests, packaging validation and both standalone builds passed on a581f699; the test matrix covered Windows and Ubuntu with Python 3.10, 3.12 and 3.14. Independent human review and owner acceptance remain open; M10-F is not independently signed off.
