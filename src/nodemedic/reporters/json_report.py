@@ -38,8 +38,24 @@ def render_batch(results: list[ScanResult]) -> str:
     total_errors = 0
     total_warnings = 0
     total_info = 0
+    scan_errors: list[dict[str, Any]] = []
+    scan_statuses: list[str] = []
 
     for result in results:
+        if result.analysis_error is not None and result.analysis_error.get("type") in {
+            "scan_limit", "permission", "enumeration", "directory_error"
+        }:
+            error_type = result.analysis_error.get("type", "enumeration")
+            scan_errors.append({
+                "type": error_type,
+                "directory": result.file_path,
+                "message": result.analysis_error.get("message", "Directory scan failed."),
+            })
+            scan_statuses.append(
+                "truncated" if error_type == "scan_limit" else "failed"
+            )
+            continue
+
         file_payload: dict[str, Any] = {"file": result.file_path, "exit_code": result.exit_code, "format": result.format}
         if result.analysis_error is not None:
             error_files += 1
@@ -78,9 +94,15 @@ def render_batch(results: list[ScanResult]) -> str:
                     total_info += 1
         files.append(file_payload)
 
+    batch_status = (
+        "failed" if "failed" in scan_statuses
+        else "truncated" if "truncated" in scan_statuses
+        else "completed"
+    )
     payload = {
         "schema_version": SCHEMA_VERSION,
-        "batch_status": "completed",
+        "batch_status": batch_status,
+        "scan_errors": scan_errors,
         "files": files,
         "summary": {
             "total_files": len(files),
