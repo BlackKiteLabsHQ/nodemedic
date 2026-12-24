@@ -1,7 +1,7 @@
 # NodeMedic v0.2 Release Hardening Checklist
 
 **Milestone:** M10
-**Status:** Candidate checklist; the previously recorded a581f699 verification is historical. Follow-up parser, scanner and standalone-bundle corrections are awaiting exact-head CI and artifact verification. No release is authorised by this document.
+**Status:** Candidate checklist; source head 098c2708 passed exact-head push and PR test, packaging and standalone CI. Remaining owner, independent-review, performance-review and release-approval gates are open. No release is authorised by this document.
 **Official distribution:** GitHub Releases only. PyPI remains deferred.
 
 ## 1. Candidate identity
@@ -14,19 +14,19 @@
 
 ## 2. CI and package verification
 
-- [ ] Tests pass on Ubuntu and Windows for Python 3.10, 3.12 and 3.14.
-- [ ] Packaging validation passes on Ubuntu and Windows for Python 3.10, 3.12 and 3.14.
+- [x] Tests pass on Ubuntu and Windows for Python 3.10, 3.12 and 3.14.
+- [x] Packaging validation passes on Ubuntu and Windows for Python 3.10, 3.12 and 3.14.
 - [ ] Wheel and sdist metadata, contents, hashes and clean-venv installs are verified.
 - [ ] Exact-head performance benchmark artifacts are retained and reviewed.
-- [ ] Markdown/link checks are run and their exact tools/results recorded.
+- [x] Markdown/link checks are run and their exact tools/results recorded.
 
 ## 3. Standalone binary verification
 
-- [ ] Windows x86-64 executable builds and runs without Python on PATH; the standalone CLI contract smoke test passes.
-- [ ] Linux x86-64 executable builds on Ubuntu 22.04 and runs in an Ubuntu 22.04 container with no Python and `--network none`; the standalone CLI contract smoke test passes.
-- [ ] Each bundle contains NodeMedic `LICENSE`, Python and PyInstaller licence notices, CycloneDX SBOM, `BUILD-INFO.txt`, `PERFORMANCE.json` and `SHA256SUMS.txt`.
-- [ ] Generated CycloneDX 1.6 SBOM validates against the official JSON schema in both platform jobs.
-- [ ] Checksums verify against every file in each bundle.
+- [x] Windows x86-64 executable builds and runs without Python on PATH; the standalone CLI contract smoke test passes.
+- [x] Linux x86-64 executable builds on Ubuntu 22.04 and runs in an Ubuntu 22.04 container with no Python and `--network none`; the standalone CLI contract smoke test passes.
+- [x] Each bundle contains NodeMedic `LICENSE`, Python and PyInstaller licence notices, CycloneDX SBOM, `BUILD-INFO.txt`, `PERFORMANCE.json` and `SHA256SUMS.txt`.
+- [x] Generated CycloneDX 1.6 SBOM validates against the official JSON schema in both platform jobs.
+- [x] Checksums verify against every file in each bundle.
 - [ ] Binary size, first-invocation latency, 20,000-node analysis time and peak working set/RSS are reviewed.
 - [x] Antivirus/signing and supported-platform limitations are described accurately.
 - [x] No ComfyUI, model, checkpoint, custom-node or user-environment content is bundled.
@@ -37,9 +37,9 @@
 - [x] Saved UI compatibility claims match the tested fixtures and version evidence.
 - [x] API prompt JSON remains rejected and documented as deferred to v0.3.
 - [x] JSON report and diagnostic compatibility tests pass on the exact candidate.
-- [ ] Parser limits, stack-depth regression, incremental scanner entry/time budgets, symlink handling and atomic report output tests pass.
+- [x] Parser limits, stack-depth regression, incremental scanner entry/time budgets, symlink handling and atomic report output tests pass.
 - [x] Standalone measurement helper tests pass for Linux process-specific RSS and Windows peak working set.
-- [ ] Offline behavior evidence and residual security limitations are reviewed.
+- [x] Offline behavior evidence and residual security limitations are reviewed.
 - [ ] Independent human review is completed and all findings are dispositioned.
 - [ ] The validation report is updated with exact-head CI URLs, artifact names and reviewer sign-off.
 - [ ] No unsupported accuracy, runtime-compatibility or universal-platform claims remain.
