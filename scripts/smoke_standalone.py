@@ -46,6 +46,9 @@ def require(condition: bool, message: str, result: subprocess.CompletedProcess[s
 
 def verify_bundle_manifest(bundle_dir: Path) -> None:
     """Require exact, safe, hash-valid coverage of every bundle file."""
+    is_junction = getattr(bundle_dir, "is_junction", lambda: False)
+    if bundle_dir.is_symlink() or is_junction():
+        raise SystemExit("Standalone bundle directory must not be a symlink or junction.")
     manifest = bundle_dir / "SHA256SUMS.txt"
     if not manifest.is_file() or manifest.is_symlink():
         raise SystemExit("Standalone SHA256SUMS.txt is missing or unsafe.")
