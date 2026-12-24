@@ -29,7 +29,15 @@ def sha256(path: Path) -> str:
 
 
 def main() -> None:
-    OUTPUT.mkdir(parents=True, exist_ok=True)
+    # The output is a fixed repository-local build directory. Refuse symlinks
+    # and remove stale contents so prior builds cannot contaminate this bundle.
+    if OUTPUT.is_symlink():
+        raise RuntimeError(f"Refusing to assemble into symlinked output directory: {OUTPUT}")
+    if OUTPUT.exists():
+        if OUTPUT.resolve().parent != DIST.resolve():
+            raise RuntimeError(f"Standalone output escaped the dist directory: {OUTPUT}")
+        shutil.rmtree(OUTPUT)
+    OUTPUT.mkdir(parents=True, exist_ok=False)
     executable_name = "nodemedic.exe" if sys.platform == "win32" else "nodemedic"
     executable = DIST / executable_name
     if not executable.is_file():
@@ -59,7 +67,11 @@ def main() -> None:
     )
 
     source_commit = os.environ.get("GITHUB_SHA", "local-unknown")
-    source_epoch = int(os.environ.get("SOURCE_DATE_EPOCH", "0"))
+    source_epoch_value = os.environ.get("SOURCE_DATE_EPOCH") or "0"
+    try:
+        source_epoch = int(source_epoch_value)
+    except ValueError as exc:
+        raise SystemExit("SOURCE_DATE_EPOCH must be an integer Unix timestamp when set.") from exc
     sbom = {
         "bomFormat": "CycloneDX",
         "specVersion": "1.6",
@@ -78,6 +90,8 @@ def main() -> None:
                 {"name": "build.pyinstaller", "value": PYINSTALLER_VERSION},
                 {"name": "build.pyinstaller_hooks_contrib", "value": importlib.metadata.version("pyinstaller-hooks-contrib")},
                 {"name": "build.platform", "value": platform.platform()},
+                {"name": "build.runner_image_os", "value": os.environ.get("ImageOS", "unknown")},
+                {"name": "build.runner_image_version", "value": os.environ.get("ImageVersion", "unknown")},
             ],
         },
         "components": [
@@ -87,6 +101,12 @@ def main() -> None:
                 "version": PYTHON_VERSION,
                 "licenses": [{"license": {"id": "PSF-2.0"}}],
                 "description": "Bundled Python interpreter and standard library runtime.",
+            },
+            {
+                "type": "library",
+                "name": "pyinstaller-hooks-contrib",
+                "version": importlib.metadata.version("pyinstaller-hooks-contrib"),
+                "description": "Build-time hook collection used by PyInstaller to discover and configure bundled dependencies.",
             },
             {
                 "type": "application",
@@ -103,6 +123,8 @@ def main() -> None:
         f"source_commit={os.environ.get('GITHUB_SHA', 'local-unknown')}\n"
         f"workflow={os.environ.get('GITHUB_WORKFLOW', 'local')}\n"
         f"runner_os={os.environ.get('RUNNER_OS', platform.system())}\n"
+        f"runner_image_os={os.environ.get('ImageOS', 'unknown')}\n"
+        f"runner_image_version={os.environ.get('ImageVersion', 'unknown')}\n"
         f"python={PYTHON_VERSION}\n"
         f"pyinstaller={PYINSTALLER_VERSION}\n"
         f"platform={platform.platform()}\n"
