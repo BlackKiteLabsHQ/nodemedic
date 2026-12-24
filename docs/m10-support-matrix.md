@@ -1,6 +1,6 @@
 # NodeMedic v0.2 Candidate Support Matrix
 
-**Status:** Candidate support declaration. The a581f699 candidate passed its recorded exact-head push and PR CI, but later parser, scanner and standalone-bundle hardening changes are awaiting exact-head verification. The declared support matrix remains Python 3.10, 3.12 and 3.14 on Windows and Ubuntu. Do not treat the historical CI/artifact evidence as verification of the latest branch head. Final release qualification still requires current exact-head CI, bundle inspection, independent human review and owner acceptance.
+**Status:** Candidate support declaration. Source head 098c2708432bc90ab457c5e5140b07212e0989cd0b85e723526429f0e173d94e passed exact-head push and PR CI: tests and packaging passed 6/6 each, and standalone targets passed 2/2. The test matrix covered Python 3.10, 3.12 and 3.14 on Windows and Ubuntu. Follow-up bundle validation required all documented files and verified manifest coverage/hashes. The declared support matrix remains limited to the platforms and versions below; final release qualification still requires independent human review and owner acceptance.
 **Target release:** v0.2.0
 
 ## Source package
