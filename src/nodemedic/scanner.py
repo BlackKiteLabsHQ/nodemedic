@@ -70,7 +70,7 @@ def _enumerate_json_paths(directory: Path, recursive: bool, started: float) -> t
 
     error = open_directory(directory, 0)
     if error:
-        return paths, error
+        return paths, error, walk_error_type
 
     try:
         while iterators:
