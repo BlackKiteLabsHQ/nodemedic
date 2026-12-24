@@ -153,17 +153,11 @@ def main(argv: list[str] | None = None) -> int:
             return 3
         from nodemedic.scanner import scan_directory
 
-        results = scan_directory(str(args.directory), recursive=args.recursive)
-        if args.output:
-            for result in results:
-                if _same_file(Path(result.file_path), args.output):
-                    message = "report output must not refer to an input workflow file"
-                    if args.format == "json":
-                        error = {"type": "output_path_error", "message": message, "file": str(args.output)}
-                        print(_render_report("json", [], error, workflow_format="unknown"))
-                    else:
-                        print(f"nodemedic: {_safe_cli_text(message)}", file=sys.stderr)
-                    return 3
+        results = scan_directory(
+            str(args.directory),
+            recursive=args.recursive,
+            output_path=args.output,
+        )
         report = _render_batch_report(args.format, results)
         if not _write_or_print_report(report, args.output):
             return 3
