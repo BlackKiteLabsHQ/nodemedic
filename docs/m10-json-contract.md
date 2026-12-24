@@ -77,7 +77,7 @@ NodeMedic v0.2 preserves the v0.1 JSON report contract. The following rules are 
 | 2 | Invalid CLI arguments / usage error |
 | 3 | Input/read/parse failure, safe-depth failure, directory failure, report-write failure |
 
-For batch scans, per-file input/safe-depth failures take precedence over workflow errors. Directory enumeration and permission failures are recorded in the top-level `scan_errors` array and set `batch_status` to `failed`. Resource-limit exhaustion records a scan error and sets `batch_status` to `truncated`. A completed scan with no scan-level failure uses `batch_status: "completed"`. Scan-level errors do not inflate `summary.total_files`, `clean_files`, or `error_files`.
+For batch scans, per-file input/safe-depth failures take precedence over workflow errors. Directory enumeration and permission failures are recorded in the top-level `scan_errors` array and set `batch_status` to `failed`. Resource-limit exhaustion records a scan error and sets `batch_status` to `truncated`. A completed scan with no scan-level failure uses `batch_status: "completed"`. Scan-level errors do not inflate `summary.total_files`, `clean_files`, or `error_files`. If enumeration is incomplete and `--output` names an existing path, the scanner also refuses report output because it cannot prove that the existing path is not an undiscovered input (including a hard-link alias). The refusal is reported as an `output_path_error`; the existing file is preserved.
 
 ## 4. Additive format classification
 
