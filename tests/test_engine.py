@@ -125,6 +125,35 @@ class EngineTests(unittest.TestCase):
         self.assertNotIn("NM401", {item.code for item in findings})
         self.assertNotIn("NM302", {item.code for item in findings})
 
+    def test_referenced_subgraph_definition_accepts_null_links(self):
+        sub_id = "abababab-abab-4bab-8bab-abababababab"
+        findings = self.analyze({
+            "nodes": [{"id": 1, "type": sub_id, "inputs": [], "outputs": []}],
+            "links": [],
+            "definitions": {"subgraphs": [{
+                "id": sub_id,
+                "nodes": [{"id": 2, "type": "Inside", "inputs": [], "outputs": []}],
+                "links": None,
+                "inputNode": {},
+                "outputNode": {},
+            }]},
+        })
+        self.assertNotIn("NM402", {item.code for item in findings})
+
+    def test_unreferenced_subgraph_definition_accepts_null_links(self):
+        findings = self.analyze({
+            "nodes": [],
+            "links": [],
+            "definitions": {"subgraphs": [{
+                "id": "acacacac-acac-4cac-8cac-acacacacacac",
+                "nodes": [{"id": 2, "type": "Inside", "inputs": [], "outputs": []}],
+                "links": None,
+                "inputNode": {},
+                "outputNode": {},
+            }]},
+        })
+        self.assertNotIn("NM402", {item.code for item in findings})
+
     def test_missing_root_subgraph_definition_is_reported(self):
         self.assertIn("NM401", self.codes({
             "nodes": [{"id": 1, "type": "22222222-2222-4222-8222-222222222222"}],
