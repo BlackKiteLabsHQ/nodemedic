@@ -186,6 +186,26 @@ def scan_directory(directory_path: str, recursive: bool = False, output_path: st
                         format="unknown",
                     )
                 ]
+        # A failed or truncated enumeration means the scanner cannot prove
+        # that an existing output file is not an undiscovered input (for
+        # example, a later JSON entry after the file/entry budget was reached).
+        # Do not atomically replace an existing file when that proof is absent.
+        if walk_error and output.exists():
+            results.append(
+                ScanResult(
+                    file_path=str(output),
+                    analysis_error={
+                        "type": "output_path_error",
+                        "message": (
+                            "cannot safely write report to an existing path because "
+                            "directory enumeration was incomplete"
+                        ),
+                        "file": str(output),
+                    },
+                    exit_code=3,
+                    format="unknown",
+                )
+            )
 
     deadline = started + MAX_SCAN_SECONDS
     for path in paths:
