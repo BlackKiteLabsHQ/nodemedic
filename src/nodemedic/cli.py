@@ -51,6 +51,11 @@ def _render_report(output_format: str, diagnostics: list, analysis_error: dict[s
         return json_report.render(diagnostics, analysis_error=analysis_error, workflow_format=workflow_format)
     return terminal.render(diagnostics, analysis_error=analysis_error)
 
+def _safe_cli_text(value: Any) -> str:
+    """Escape terminal control and formatting characters in CLI error text."""
+    return terminal._safe_terminal_text(value)
+
+
 def _write_or_print_report(report: str, output_path: Path | None) -> bool:
     if output_path is None:
         print(report)
@@ -78,7 +83,7 @@ def _write_or_print_report(report: str, output_path: Path | None) -> bool:
                 temporary_path.unlink(missing_ok=True)
             except OSError:
                 pass
-        print(f"nodemedic: could not write report '{output_path}': {exc}", file=sys.stderr)
+        print(f"nodemedic: could not write report '{_safe_cli_text(output_path)}': {_safe_cli_text(exc)}", file=sys.stderr)
         return False
     return True
 
@@ -98,7 +103,7 @@ def main(argv: list[str] | None = None) -> int:
                 error = {"type": "output_path_error", "message": message, "file": str(args.workflow)}
                 print(_render_report("json", [], error, workflow_format="unknown"))
             else:
-                print(f"nodemedic: {message}", file=sys.stderr)
+                print(f"nodemedic: {_safe_cli_text(message)}", file=sys.stderr)
             return 3
         try:
             workflow = load_workflow(args.workflow)
