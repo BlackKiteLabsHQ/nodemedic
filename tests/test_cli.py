@@ -75,7 +75,9 @@ class CliTests(unittest.TestCase):
             code = main(["scan", str(missing), "--format", "json", "--output", str(output)])
             payload = json.loads(output.read_text(encoding="utf-8"))
             self.assertEqual(code, 3)
-            self.assertEqual(payload["analysis_error"]["type"], "directory_error")
+            self.assertEqual(payload["batch_status"], "failed")
+            self.assertEqual(payload["files"], [])
+            self.assertEqual(payload["scan_errors"][0]["type"], "directory_error")
 
     def test_missing_file_writes_structured_json_report(self):
         with tempfile.TemporaryDirectory() as directory:
