@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
-from nodemedic.cli import main
+from nodemedic.cli import main, _write_or_print_report
 from nodemedic.models import ScanResult
 
 class CliTests(unittest.TestCase):
