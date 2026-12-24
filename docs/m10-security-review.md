@@ -1,7 +1,7 @@
 # M10-F — Security, Privacy and Parser Resilience Review
 
 **Review type:** Source-level security and resilience review for v0.2
-**Status:** The previously recorded controls and regression tests passed exact-head push and PR CI on `e9922254`. Additional parser, engine, terminal-output and build-pipeline hardening is now implemented locally; fresh exact-head CI and independent human reviewer confirmation remain pending.
+**Status:** Post-audit code candidate a581f699 passed exact-head push and PR tests, packaging and standalone CI. The latest documentation-only branch head 1d6bdd also passed full push and PR CI. The 193-test matrix covered Python 3.10, 3.12 and 3.14 on Ubuntu and Windows. Independent human reviewer confirmation and owner acceptance remain open.
 **Scope:** Local file parsing, graph traversal, directory scanning, report output and offline behavior. This is not a penetration test or a formal security certification.
 
 ## 1. Threat model and data boundary
