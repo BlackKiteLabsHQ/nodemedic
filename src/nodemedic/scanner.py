@@ -33,7 +33,7 @@ def _scan_limit_result(directory: Path, message: str, error_type: str = "scan_li
     )
 
 
-def _enumerate_json_paths(directory: Path, recursive: bool, started: float) -> tuple[list[Path], str | None]:
+def _enumerate_json_paths(directory: Path, recursive: bool, started: float) -> tuple[list[Path], str | None, str | None]:
     """Enumerate candidate files incrementally, enforcing limits before buffering.
 
     os.scandir() yields one entry at a time. The traversal retains at most one
@@ -45,6 +45,7 @@ def _enumerate_json_paths(directory: Path, recursive: bool, started: float) -> t
     directories_visited = 1
     deadline = started + MAX_SCAN_SECONDS
     iterators: list[tuple[Path, object, int]] = []
+    walk_error_type: str | None = None
 
     def check_time() -> str | None:
         if time.monotonic() > deadline:
@@ -52,13 +53,17 @@ def _enumerate_json_paths(directory: Path, recursive: bool, started: float) -> t
         return None
 
     def open_directory(path: Path, depth: int) -> str | None:
-        nonlocal directories_visited
+        nonlocal directories_visited, walk_error_type
         error = check_time()
         if error:
             return error
         try:
             iterator = os.scandir(path)
+        except PermissionError as exc:
+            walk_error_type = "permission"
+            return f"Could not enumerate directory '{path}': {exc}"
         except OSError as exc:
+            walk_error_type = "enumeration"
             return f"Could not enumerate directory '{path}': {exc}"
         iterators.append((path, iterator, depth))
         return None
@@ -79,7 +84,12 @@ def _enumerate_json_paths(directory: Path, recursive: bool, started: float) -> t
                 iterator.close()
                 iterators.pop()
                 continue
+            except PermissionError as exc:
+                walk_error_type = "permission"
+                error = f"Could not enumerate directory '{current_path}': {exc}"
+                break
             except OSError as exc:
+                walk_error_type = "enumeration"
                 error = f"Could not enumerate directory '{current_path}': {exc}"
                 break
 
@@ -114,7 +124,12 @@ def _enumerate_json_paths(directory: Path, recursive: bool, started: float) -> t
                         error = f"Directory scan exceeds the maximum of {MAX_SCAN_FILES} JSON files."
                         break
                     paths.append(Path(entry.path))
+            except PermissionError as exc:
+                walk_error_type = "permission"
+                error = f"Could not inspect directory entry in '{current_path}': {exc}"
+                break
             except OSError as exc:
+                walk_error_type = "enumeration"
                 error = f"Could not inspect directory entry in '{current_path}': {exc}"
                 break
     finally:
@@ -124,7 +139,9 @@ def _enumerate_json_paths(directory: Path, recursive: bool, started: float) -> t
             except OSError:
                 pass
 
-    return sorted(paths[:MAX_SCAN_FILES]), error
+    if error and walk_error_type is None:
+        walk_error_type = "scan_limit"
+    return sorted(paths[:MAX_SCAN_FILES]), error, walk_error_type
 
 
 def scan_directory(directory_path: str, recursive: bool = False) -> list[ScanResult]:
@@ -134,14 +151,16 @@ def scan_directory(directory_path: str, recursive: bool = False) -> list[ScanRes
         return []
 
     started = time.monotonic()
-    paths, walk_error = _enumerate_json_paths(directory, recursive, started)
+    paths, walk_error, walk_error_type = _enumerate_json_paths(directory, recursive, started)
     results: list[ScanResult] = []
     if walk_error:
-        # Distinguish enumeration failures from resource-limit truncation.
-        if "Could not enumerate" in walk_error:
-            results.append(_scan_limit_result(directory, walk_error, error_type="enumeration"))
-        else:
-            results.append(_scan_limit_result(directory, walk_error))
+        results.append(
+            _scan_limit_result(
+                directory,
+                walk_error,
+                error_type=walk_error_type or "enumeration",
+            )
+        )
 
     deadline = started + MAX_SCAN_SECONDS
     for path in paths:
