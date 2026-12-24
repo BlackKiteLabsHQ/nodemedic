@@ -132,7 +132,7 @@ Golden fixtures are stored in `tests/fixtures/expected-v01/`.
 - `docs/architecture.md` — Component and data-flow overview
 
 
-Current post-audit local regression suite: 192 tests passed on Python 3.14.9. Fresh exact-head cross-platform CI remains pending.
+The post-audit regression suite contains 193 tests. Exact-head push and PR test matrices passed on Python 3.10, 3.12 and 3.14 across Ubuntu and Windows.
 
 ## 9. Batch scan aggregate semantics
 
