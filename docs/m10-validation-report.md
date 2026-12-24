@@ -40,18 +40,15 @@ No third-party workflow contents are vendored or included in NodeMedic's reposit
 
 The six matrix jobs in Tests and Packaging validation and both standalone jobs passed on verified implementation head `1988cab7a207315b7cbc076c193f757f1ddc4cbc25f35773f46d8cf30cfe9e19`. Both push-triggered and PR-triggered workflows passed; exact run IDs and artifact inspection are recorded in section 10 below.
 
-## 5. Independent validation
+## 5. Independent validation — owner disposition
 
-**Status: Pending.**
+**Status: Not performed; independent-review requirement waived by the repository owner on 2026-12-24.**
 
-No independent human reviewer has been assigned. A reviewer must not have authored the relevant parser/rules or expected-result labels. The required deterministic review corpus is maintainer-authored synthetic data; supplementary external workflow checks are not required to be redistributed and are not an accuracy denominator. The reviewer should:
-- inspect the supported-format contract and synthetic expected results;
-- review supplementary external workflow observations only where review and handling are authorised; raw third-party workflow files and identifying details remain excluded from the repository and release;
-- record TP/TN/FP/FN/indeterminate outcomes against the maintainer-authored synthetic expected results. Do not include unlabeled external samples in accuracy metrics;
-- review parser/security behavior and any diagnostics disagreements;
-- sign and date the review record.
+No suitably qualified independent reviewer is available to the owner. The owner accepts the existing maintainer-authored synthetic regression corpus, automated test evidence and supplementary validation as sufficient for the intended v0.2 scope, and accepts the resulting evidence limitation.
 
-AI-assisted review, including this report, is not a substitute for that human review.
+**Limitation:** No blind independent assessment was performed. The expected-result labels remain maintainer-authored and have not been independently verified. This owner decision is not an independent review, does not turn the corpus into an independent oracle, and does not establish an independently measured TP/TN/FP/FN/indeterminate result. No accuracy percentage or broad compatibility guarantee is claimed. Supplementary external workflow samples remain excluded from public distribution and accuracy metrics.
+
+The supported-format and static-analysis scope remains as stated in this report. NodeMedic does not execute workflows or establish runtime compatibility with ComfyUI, custom nodes or models. Any future independent-validation claim requires a separately completed review.
 
 ## 6. Claims explicitly not made
 
@@ -271,3 +268,15 @@ The repository owner approved all 13 M10-A finding classifications and dispositi
 - **Merge/release: NOT AUTHORIZED.** PR #10 remains draft/unmerged; no merge, tag, release publication or release-asset upload is authorized.
 
 This is an owner-disposition update, not an M10 acceptance sign-off. It does not change the validation evidence, expand v0.2 scope, remove limitations, or authorize redistribution of supplementary third-party workflow/model material.
+
+
+## 15. Owner M10-G disposition — 2026-12-24
+
+The repository owner approved replacing the independent human-review requirement with an owner-accepted evidence limitation for this v0.2 candidate. No suitably qualified independent reviewer is available. The blind review was not performed; maintainer-authored expected-result labels remain independently unverified.
+
+- **M10-A: APPROVED / CLOSED.** All 13 owner dispositions are approved.
+- **M10-G: CLOSED BY OWNER WAIVER — LIMITATION ACCEPTED.** The owner accepts the existing synthetic regression corpus, automated test evidence and supplementary validation as sufficient for the intended v0.2 scope. This is not independent review or independent validation.
+- **M10-J: OPEN.** Explicit overall M10 acceptance has not been given.
+- **Merge/release: NOT AUTHORIZED.** PR #10 remains draft/unmerged; no merge, tag, release publication or release-asset upload is authorized.
+
+This disposition does not expand v0.2 claims or remove the report's stated limitations.
