@@ -171,7 +171,7 @@ The v0.2 deliverables include standalone binaries for Windows and Linux. The bin
 
 ### M10-G — Independent validation and real-world evidence
 
-- Retain the six M9 synthetic fixtures and expected-result baselines.
+- Retain the six M9 synthetic fixtures and expected-result baselines, plus the seven M10 maintainer-authored synthetic saved-UI fixtures.
 - Do not add third-party saved-workflow files as NodeMedic examples or fixtures. Use the maintainer-authored synthetic corpus for expected-result and regression evidence. External real-world workflow validation is supplementary only, may be performed locally/read-only where handling is authorised, and must not be redistributed or used to claim accuracy without independently established ground truth. API prompt examples and analysis are deferred to v0.3.
 - Cover varied serialization structures, graph sizes, subgraphs and uncommon but valid structures in the synthetic corpus. Record actual ComfyUI version information for supplementary external observations only when known and authorised.
 - Keep source/version/provenance, handling permission and sanitisation records for supplementary external inputs outside the public repository. For any material proposed for redistribution, require explicit permission covering every included component. Record independent expected-result review and regression linkage for maintainer-authored synthetic cases.
@@ -210,7 +210,7 @@ Do not postpone binary feasibility until the end. A packaging proof of concept i
 v0.2 is ready for owner review only when all applicable criteria are met:
 
 1. Every accepted v0.1 finding is resolved or explicitly deferred with evidence and rationale.
-2. Supported saved UI workflow structures pass the expanded regression corpus.
+2. Supported saved UI workflow structures pass the expanded maintainer-authored synthetic regression corpus; supplementary external checks remain local/read-only and do not become repository examples or an accuracy denominator.
 3. API prompt JSON remains unsupported in v0.2; the completed feasibility decision and safe-rejection behavior are documented, with analysis deferred to the v0.3 backlog.
 4. Existing JSON report consumers remain compatible, or any approved change includes migration documentation and compatibility tests.
 5. Existing diagnostic codes retain their meanings; new/changed codes are documented and tested.
