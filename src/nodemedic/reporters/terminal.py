@@ -54,8 +54,17 @@ def render_batch(results: list) -> str:
     total_errors = 0
     total_warnings = 0
     total_info = 0
+    scan_errors = []
+    scan_statuses = []
 
     for result in results:
+        if result.analysis_error is not None and result.analysis_error.get("type") in {
+            "scan_limit", "permission", "enumeration", "directory_error"
+        }:
+            error_type = result.analysis_error.get("type", "enumeration")
+            scan_errors.append(result)
+            scan_statuses.append("truncated" if error_type == "scan_limit" else "failed")
+            continue
         lines.append(_safe_terminal_text(result.file_path))
         if result.analysis_error is not None:
             error_files += 1
@@ -87,9 +96,21 @@ def render_batch(results: list) -> str:
                 else:
                     total_info += 1
 
+    for result in scan_errors:
+        lines.append(
+            f"Scan {result.analysis_error.get('type', 'error')}: "
+            f"{_safe_terminal_text(result.file_path)}: "
+            f"{_safe_terminal_text(result.analysis_error.get('message', 'Directory scan failed.'))}"
+        )
+    batch_status = (
+        "failed" if "failed" in scan_statuses
+        else "truncated" if "truncated" in scan_statuses
+        else "completed"
+    )
+    lines.append(f"Batch status: {batch_status}")
     lines.append("")
     lines.append(
-        f"Summary: {len(results)} files, "
+        f"Summary: {len(results) - len(scan_errors)} files, "
         f"{clean_files} clean, {error_files} with issues, "
         f"{total_diagnostics} diagnostics "
         f"({total_errors} errors, {total_warnings} warnings, {total_info} info)"
