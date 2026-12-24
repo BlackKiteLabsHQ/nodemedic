@@ -44,10 +44,10 @@ The six matrix jobs in Tests and Packaging validation and both standalone jobs p
 
 **Status: Pending.**
 
-No independent human reviewer has been assigned. A reviewer must not have authored the relevant parser/rules or expected-result labels. The reviewer should:
+No independent human reviewer has been assigned. A reviewer must not have authored the relevant parser/rules or expected-result labels. The required deterministic review corpus is maintainer-authored synthetic data; supplementary external workflow checks are not required to be redistributed and are not an accuracy denominator. The reviewer should:
 - inspect the supported-format contract and synthetic expected results;
-- review representative external workflow cases only where review and handling are authorised;
-- record false positives, false negatives and indeterminate outcomes with reproducible evidence;
+- review supplementary external workflow observations only where review and handling are authorised; raw third-party workflow files and identifying details remain excluded from the repository and release;
+- record TP/TN/FP/FN/indeterminate outcomes against the maintainer-authored synthetic expected results. Do not include unlabeled external samples in accuracy metrics;
 - review parser/security behavior and any diagnostics disagreements;
 - sign and date the review record.
 
