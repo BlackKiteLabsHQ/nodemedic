@@ -1,17 +1,18 @@
 # M10 Acceptance Audit — v0.2
 
-**Audit date:** 2026-12-22
+**Original audit date:** 2026-12-22
+**Current evidence update:** 2026-12-24
 **Repository:** BlackKiteLabsHQ/nodemedic
 **Audited branch:** `feature/m10-v0.2-planning`
 **Baseline:** M9 merge commit `d240541e9078591d53fa9cf6a087ba3e75c1b7080f0ed78d28f59261e9832615`
 **Branch comparison:** 22 commits ahead of `main`, 0 behind at audit time
-**Disposition:** **Implementation substantially advanced; not ready for milestone acceptance or release until exact-head CI and independent review gates are satisfied.**
+**Historical disposition at the 2026-12-22 audit point:** Implementation substantially advanced; exact-head CI and independent review gates were then outstanding. The current disposition is in the final “Current audit update” section, which supersedes historical status statements.
 
-**Evidence update — 2026-12-24:** Nine owner-supplied workflow files were checked locally. Their subgraph object-link serialization exposed an M10-B gap; a local correction and regression tests now pass the corpus and 176-test suite. The corpus provenance and independent expected-result review remain pending, and the local patch has not been verified by exact-head CI. See [M10 validation report](m10-validation-report.md).
+**Historical evidence update — 2026-12-24, before the verified implementation head:** Nine mixed-origin supplementary workflow samples were checked locally. Their subgraph object-link serialization exposed an M10-B gap; the correction and regression tests were subsequently committed and passed exact-head CI on `79fb9a42`. Corpus provenance and independent expected-result review remain incomplete. See [M10 validation report](m10-validation-report.md) for the current evidence record.
 
 This is an evidence-based documentation and source-inspection audit of the branch state available on 2026-12-22. It is not a penetration test, a human independent review, a clean-system binary test, or a fresh CI run against a verified branch-tip SHA. Statuses below distinguish implementation from acceptance evidence.
 
-## Implementation update — 2026-12-22
+## Historical implementation update — 2026-12-22
 
 This update supersedes the earlier implementation-state observations below where they conflict. The branch now contains:
 
@@ -27,7 +28,7 @@ Remaining evidence gates:
 - M10-D/F/H: exact branch-tip tests, packaging, binary jobs and benchmark artifacts must pass. The CI definitions themselves are not proof of success.
 - Owner acceptance and release authorization remain separate.
 
-## 1. Executive assessment
+## 1. Historical executive assessment — 2026-12-22
 
 M10 implementation has started. The branch contains parser/CLI/report changes, UI-format fixtures, v0.1 JSON golden fixtures, and related documentation. Earlier statements that M10 implementation had not started are stale.
 
@@ -42,19 +43,19 @@ The current implementation status is:
 
 M10-A final owner disposition review, M10-G independent human review, and M10-J owner acceptance remain open. M10-B evidence remains limited; no broad ComfyUI-version or accuracy claim is made.
 
-## 2. Acceptance matrix
+## 2. Acceptance matrix at original audit — 2026-12-22
 
 | Work package / gate | Acceptance requirement | Evidence observed | Status |
 |---|---|---|---|
-| M10-A (P0) | Every accepted v0.1 finding fixed, tested, or explicitly deferred with rationale | Traceability register has 13 dispositions; source issue/PR evidence reconciliation and final owner disposition review remain outstanding | **PARTIAL** |
-| M10-B (P0) | Supported saved-UI structures documented and covered by regression tests; no universal-version claim | Seven synthetic UI fixtures plus nine owner-supplied exploratory workflows; object-form subgraph links identified and corrected in the current local working tree; provenance and independent expected-result review remain pending | **IMPLEMENTED — LIMITED EVIDENCE; LOCAL FIX NOT CI-VERIFIED** |
+| M10-A (P0) | Every accepted v0.1 finding fixed, tested, or explicitly deferred with rationale | 13 entries are classified and mapped to the available merged PR history; final owner disposition review remains outstanding | **PARTIAL — OWNER DISPOSITION PENDING** |
+| M10-B (P0) | Supported saved-UI structures documented and covered by regression tests; no universal-version claim | Seven synthetic UI fixtures plus nine mixed-origin supplementary samples; object-form subgraph links corrected and exact-head CI-verified on `79fb9a42`; provenance and independent expected-result review remain pending | **IMPLEMENTED — LIMITED EVIDENCE** |
 | M10-C (conditional P1) | Complete feasibility decision and preserve safe unsupported-input handling; no API implementation required in v0.2 | Feasibility record documents separate data model and validation requirements; API-shaped JSON is heuristically classified and rejected, not analyzed | **COMPLETE — DEFERRED TO v0.3 BACKLOG** |
-| M10-D (P0) | Standalone Windows and Linux binaries; clean supported systems; offline execution; licences, notices, SBOM, checksums and provenance | Pinned PyInstaller build and clean/offline smoke-test workflow added for Windows x86-64 and Ubuntu 22.04/Linux x86-64; notices, SBOM, checksums and provenance assembly added. Exact-head jobs not yet verified | **IMPLEMENTED — CI/ARTIFACT VERIFICATION PENDING** |
-| M10-E (P0) | Preserve v0.1 JSON fields/types/meanings and diagnostic IDs; golden compatibility tests | Six v0.1 expected-report fixtures and CLI comparisons are present; `format` is documented as additive; exact final-tip CI remains unverified in this audit | **IMPLEMENTED — FINAL VERIFICATION PENDING** |
-| M10-F (P0) | Measured byte, JSON nesting, node, link, subgraph-depth and resource limits; adversarial tests; offline/read-only/privacy and filesystem/output-path safety evidence | Actual bounded 10 MiB read; 128-level JSON cap; 100k node, 200k link, 10k definition and 32-level subgraph caps; cooperative 15-second analyzer deadline; symlink-safe scans; atomic report output; focused tests. Exact-head CI and independent review pending | **IMPLEMENTED — CI/REVIEW PENDING** |
+| M10-D (P0) | Standalone Windows and Linux binaries; clean supported systems; offline execution; licences, notices, SBOM, checksums and provenance | Prior exact-head builds and smoke tests passed; both bundles and checksums were manually inspected. Expanded CLI contract test passed locally on Linux; fresh Windows/Ubuntu 22.04 CI is pending | **IMPLEMENTED — FOLLOW-UP CI PENDING** |
+| M10-E (P0) | Preserve v0.1 JSON fields/types/meanings and diagnostic IDs; golden compatibility tests | Six v0.1 expected-report fixtures and CLI comparisons are present; `format` is additive; exact-head tests and packaging passed on `79fb9a42`; follow-up CI is required for the final candidate | **IMPLEMENTED — FOLLOW-UP CI PENDING** |
+| M10-F (P0) | Measured byte, JSON nesting, node, link, subgraph-depth and resource limits; adversarial tests; offline/read-only/privacy and filesystem/output-path safety evidence | Actual bounded 10 MiB read; structural ceilings; cooperative analyzer deadline; symlink-safe scans; atomic report output; focused tests. Exact-head CI passed on `79fb9a42`; independent human review remains pending | **IMPLEMENTED — CI PASSED; HUMAN REVIEW PENDING** |
 | M10-G (P1) | Independent human review and representative, permission-cleared real-world evidence | Six M9 synthetic fixtures plus supplementary external workflow inspection; no independent human reviewer or ground-truth-labelled M10 corpus is recorded | **OPEN / EVIDENCE-GATED** |
-| M10-H (P1) | Supported CI/build matrix, performance evidence and release materials | Test/packaging matrices cover Python 3.10/3.12/3.14; packaging push covers `feature/**`; standalone build workflow and synthetic benchmark budgets added. Exact-head results and real-export performance evidence remain pending | **PARTIAL — VERIFICATION PENDING** |
-| M10-I (P1) | Release notes, support matrix, known limitations, rollback/recovery, release checklist and exact evidence records | [Release checklist](m10-release-checklist.md) and [validation report](m10-validation-report.md) added; final CI URLs, artifact values and reviewer sign-off remain pending | **PARTIAL — EVIDENCE PENDING** |
+| M10-H (P1) | Supported CI/build matrix, performance evidence and release materials | Test/packaging matrices and standalone targets passed on `79fb9a42`; benchmark artifacts and representative performance outputs were inspected. Permission-cleared real-export timing and follow-up CI remain open | **PARTIAL — FOLLOW-UP CI / REAL-WORLD EVIDENCE LIMITED** |
+| M10-I (P1) | Release notes, support matrix, known limitations, rollback/recovery, release checklist and exact evidence records | Release records are present; exact-head URLs, bundle contents, checksums and performance evidence are recorded. Follow-up CI, independent reviewer sign-off and owner acceptance remain pending | **PARTIAL — REVIEW / FOLLOW-UP CI PENDING** |
 | M10-J (P1) | Owner reviews complete evidence and explicitly accepts PR/release gates | Draft PR #10 exists; owner acceptance and separate merge/release approvals have not been recorded | **OPEN — OWNER REVIEW REQUIRED** |
 | Owner/release gate | Final evidence review and explicit owner approval | No M10 acceptance approval; no merge/release authorization | **NOT APPROVED** |
 
@@ -66,11 +67,11 @@ The existing register contains 13 entries, but it is not yet a complete acceptan
 
 The 13-entry register has been refreshed against the current implementation. F-003/F-004/F-005/F-007/F-011 now distinguish implemented controls from exact-head verification; F-001/F-002/F-006 remain explicit v0.3 deferrals; F-009/F-010 remain by-design findings; F-012 is implemented; F-013 remains the approved source-only v0.1 release decision.
 
-M10-A remains partial until every entry is mapped to its originating v0.1 issue, PR, release note or accepted decision and the final disposition is reviewed. No unresolved v0.1 issue is silently reclassified as a v0.3 feature.
+M10-A source mapping to the available merged PR history is complete; no standalone issue records were found. M10-A remains partial until the repository owner reviews and approves the final disposition of all 13 entries. No unresolved v0.1 issue is silently reclassified as a v0.3 feature.
 
 ### 3.2 M10-B — ComfyUI saved UI format compatibility
 
-The parser recognizes a saved UI workflow by a top-level `nodes` array, tolerates unknown fields, defaults absent/null links to an empty array, and reports selected malformed structures through the engine. Seven synthetic fixtures remain the deterministic regression basis. An owner-supplied exploratory corpus of nine workflow files additionally exposed object-form links inside subgraph definitions; the local working tree now normalizes that representation for validation and retains array-only root-graph handling. This correction has passed local regression and corpus checks but has not yet passed exact-head CI.
+The parser recognizes a saved UI workflow by a top-level `nodes` array, tolerates unknown fields, defaults absent/null links to an empty array, and reports selected malformed structures through the engine. Seven synthetic fixtures remain the deterministic regression basis. A mixed-origin supplementary set of nine workflow samples exposed object-form links inside subgraph definitions; the implementation normalizes that representation for validation and retains array-only root-graph handling. The correction was committed and exact-head CI-verified on `79fb9a42`.
 
 This remains limited evidence, not the full acceptance claim of broad ComfyUI compatibility. The nine owner-supplied files are supplementary exploratory evidence only: their upstream provenance, export versions, redistribution permissions and independent expected-result labels are not recorded. The six externally sourced samples remain supplementary visual-open evidence only. Neither corpus proves broad analyzer accuracy, semantic correctness or runtime execution.
 
@@ -123,7 +124,7 @@ No release assets may be uploaded and no release published without separate owne
 
 The [release hardening checklist](m10-release-checklist.md), [candidate support matrix](m10-support-matrix.md), [draft release notes](release-notes-v0.2.0-draft.md) and [validation report](m10-validation-report.md) are now present. They are working records, not completed approvals. Exact-head workflow URLs, binary performance values, independent human reviewer sign-off and final owner dispositions must be entered before M10-I/J can close. No merge, tag, release publication or asset upload is authorised by this PR.
 
-## 3.8 Explicit v0.3 deferred backlog
+## 3.9 Explicit v0.3 deferred backlog
 
 The following capabilities are outside M10/v0.2 and are recorded for consideration in a separately planned v0.3 release. They are not v0.2 acceptance criteria and are not authorization to implement them:
 
@@ -207,9 +208,9 @@ This addendum supersedes earlier statements in this audit that the local subgrap
 
 M10-B's object-form subgraph-link correction is now committed, pushed and exact-head CI-verified. This closes the specific code/CI verification gap for that correction; it does **not** establish broad ComfyUI-version compatibility, independent expected-result accuracy, semantic correctness, or runtime compatibility.
 
-The nine owner-supplied workflow files remain supplementary exploratory evidence. Their per-file source/version/permission/sanitisation register is [docs/m10-workflow-provenance.md](m10-workflow-provenance.md). Original source and author, backend ComfyUI release, redistribution permission and complete sanitisation remain unverified. M10-G therefore remains open/evidence-gated.
+The nine mixed-origin workflow samples remain supplementary exploratory evidence. The generic handling and provenance limitations are recorded in [docs/m10-workflow-provenance.md](m10-workflow-provenance.md); no per-file identity or permission register is published. Original source and author, backend ComfyUI release, redistribution permission and complete sanitisation remain unverified. M10-G therefore remains open/evidence-gated.
 
-M10-A source issue/PR reconciliation, independent human review, final artifact/performance inspection, M10-I evidence review and explicit M10-J owner acceptance remain open. **M10 is not accepted; PR #10 is not approved for merge; no release or asset publication is authorised.**
+M10-A final owner disposition, independent human review and explicit M10-J owner acceptance remain open. Prior exact-head CI and manual artifact/performance inspection are recorded in the current audit update and validation report; the expanded standalone CLI test still requires cross-platform CI. **M10 is not accepted; PR #10 is not approved for merge; no release or asset publication is authorised.**
 
 
 ### 3.8 Supplementary sample provenance and handling — 2026-12-24
@@ -227,3 +228,12 @@ A limited review of the supplementary inputs identified unresolved third-party r
 A limited component-rights review informed this exclusion decision. This public project documentation intentionally does not identify individual workflow, model, checkpoint or custom-node names. Repository-level licences must not be assumed to cover separately distributed weights, derivatives, embedded assets or referenced implementations.
 
 **Acceptance consequence:** the supplementary sample corpus is **not cleared for public redistribution or commercial bundling**. Keep the raw workflows and model assets outside the repository and release assets. M10-G remains open pending independent review and permission-cleared evidence. NodeMedic examples must be independently authored or demonstrably permission-cleared for the intended distribution.
+
+
+## Current audit update — 2026-12-24
+
+The verified implementation head `79fb9a42ee4834a1af21f9635a5eb081057acdb697d64922cb168773ea422234` passed both push- and PR-triggered CI: Tests 6/6, Packaging validation 6/6 and Standalone binaries 2/2 in each event. Both platform bundles were downloaded; required files, CycloneDX 1.6 declarations and all listed SHA-256 checksums were inspected and verified. Binary performance values and a representative synthetic benchmark artifact are recorded in [the validation report](m10-validation-report.md).
+
+The latest local verification on that implementation head passed 176 tests, documentation checks for 21 Markdown files, compileall and `git diff --check`. This audit then identified and corrected additional documentation issues: stale exact-head/CI status wording, remaining identifying labels for supplementary third-party workflows, literal escaped newline characters in the release checklist, and an omitted PyInstaller one-file temporary-directory/noexec limitation. The generated standalone README now carries that operational caveat. The standalone CI was also extended to exercise restricted child PATH, Unicode/spaced absolute and relative paths, JSON output, input/output alias rejection, read-only input, exit codes 1/3 and a large input. The extended standalone CLI test, generated-bundle notice and documentation follow-ups require a new exact-head CI run. The expanded CLI test passed locally against a Linux one-file build produced with PyInstaller 6.22.3/Python 3.14.9 on glibc 2.43; the generated README, CycloneDX 1.6 SBOM declaration and all local bundle hashes also passed inspection. This local build does not validate the Ubuntu 22.04/glibc 2.35 baseline or Windows; M10-D remains pending cross-platform CI.
+
+**Current gate decision:** M10-F implementation and prior exact-head CI evidence are substantially closed. M10-D prior binary builds, smoke tests and bundle inspection passed; the expanded CLI contract test passed locally on Linux but still requires cross-platform CI. M10-A source mapping to merged PR history is complete; final owner disposition remains open. M10-G remains open because no independent human reviewer has completed expected-result and implementation review. M10-J remains open pending explicit owner acceptance. M10 is therefore **not accepted and not ready for merge**. No merge, tag, release publication or release-asset upload is authorised.

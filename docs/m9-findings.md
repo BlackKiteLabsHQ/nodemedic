@@ -61,13 +61,13 @@ No raw external workflow contents are included in the repository. The evidence i
 
 All 6 committed fixtures currently have disposition `matches`: observed analyzer output equals the maintainer-authored expected baseline. **No independent false-positive or false-negative assessment has been performed.** The corpus is too small and synthetic to support claims about analyzer accuracy, sensitivity, specificity, or absence of diagnostic gaps. No such accuracy claim is made by this evaluation.
 
-The supplementary external template validation produced NM302 diagnostics on two Modular workflows, but without a ground-truth oracle these cannot be classified as true positives or false positives. The missing-node references were confirmed structurally, but author intent was not established.
+The supplementary external workflow validation produced NM302 diagnostics on two samples, but without a ground-truth oracle these cannot be classified as true positives or false positives. The missing-node references were confirmed structurally, but author intent was not established.
 
 ## Independent review evidence
 
 Each fixture entry in `tests/expected-results-m9.json` carries `review_status: maintainer_authored` and `independent_reviewer: pending`. No independent reviewer, approval, review date, or sign-off has been assigned. Maintainer-authored expected results are not independent review and must not be represented as such.
 
-An AI-assisted read-only audit was completed against the pre-correction PR head on 2026-12-21. It found no P0/P1 blocking implementation defect and identified three P2 recommendations: validate the visual-open and Modular structural evidence schema, remove redundant `observed_*` baseline fields, and normalize timestamp formatting. All three recommendations were implemented on the final PR head and verified by the final CI matrices. This AI-assisted audit is not human independent review or human sign-off. The per-fixture `independent_reviewer: pending` metadata remains accurate.
+An AI-assisted read-only audit was completed against the pre-correction PR head on 2026-12-21. It found no P0/P1 blocking implementation defect and identified three P2 recommendations: validate the visual-open and supplementary structural evidence schema, remove redundant `observed_*` baseline fields, and normalize timestamp formatting. All three recommendations were implemented on the final PR head and verified by the final CI matrices. This AI-assisted audit is not human independent review or human sign-off. The per-fixture `independent_reviewer: pending` metadata remains accurate.
 
 ## Performance observations
 

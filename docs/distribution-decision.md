@@ -25,12 +25,12 @@ Document the distribution-channel decision for NodeMedic and verify packaging re
 - Local builds used `--no-isolation` because isolated venvs cannot be created.
 - Local testing was limited to Android/Python 3.14.6 only.
 
-**Current (GitHub Actions CI — authoritative):**
-- The current PR head is verified by the Tests and Packaging validation workflows. The PR Checks tab is the authoritative record of run IDs, exact commit SHA, matrix jobs and outcomes; earlier-run results are not proof for a later commit.
-- The matrix is ubuntu-latest + windows-latest × Python 3.10 + 3.14 (4 jobs per workflow).
+**M8/v0.1-era CI state (GitHub Actions at the time of this decision):**
+- The final M8 PR #8 head was verified by the Tests and Packaging validation workflows. Its run IDs, exact commit SHA, matrix jobs and outcomes are recorded below; those historical runs are not evidence for later M10 commits.
+- The M8 matrix was ubuntu-latest + windows-latest × Python 3.10 + 3.14 (4 jobs per workflow). M10 subsequently expanded the test and packaging matrices to Python 3.10, 3.12 and 3.14; see the current [M10 support matrix](m10-support-matrix.md).
 - Packaging CI performs isolated wheel and sdist builds, `twine check`, clean virtual-environment installs, module and console-script smoke tests, artifact-content inspection, and SHA-256 recording.
 - Exact build-tool versions and GitHub Actions commit pins are recorded in `requirements-build.txt` and `.github/workflows/packaging.yml`.
-- The artifact hashes below remain historical evidence from their explicitly identified provenance commit; they are not represented as artifacts built from the current PR head.
+- The artifact hashes below remain historical evidence from their explicitly identified provenance commit; they are not represented as artifacts built from any later M10 candidate head.
 
 ## Options compared
 
@@ -63,20 +63,20 @@ Upload wheel and sdist to PyPI under the name `nodemedic`. Users install with `p
 
 **Decided matrix:** Ubuntu + Windows × Python 3.10 and 3.14.
 
-This matches both CI workflows (`.github/workflows/tests.yml` and `.github/workflows/packaging.yml`):
+This was the M8/v0.1 decision matrix, reflected in the workflows at the time:
 
 | OS | Python versions | CI-validated by packaging workflow |
 |---|---|---|
 | ubuntu-latest | 3.10, 3.14 | Yes — run 50672055634 |
 | windows-latest | 3.10, 3.14 | Yes — run 50672055634 |
 
-**Historical testing (not in current CI matrix):**
-- Python 3.12 on Windows was tested locally during PR #6 (M6 release preparation) — the full 102-test suite passed on Windows with Python 3.10, 3.12, and 3.14, and wheel build/install/smoke tests passed on all three versions. This was local Windows testing, not CI-validated, and Python 3.12 is not in the current CI matrix.
+**Historical testing (outside the M8/v0.1 CI matrix):**
+- Python 3.12 on Windows was tested locally during PR #6 (M6 release preparation) — the full 102-test suite passed on Windows with Python 3.10, 3.12, and 3.14, and wheel build/install/smoke tests passed on all three versions. This was local Windows testing, not CI-validated by the M8 matrix; Python 3.12 was subsequently added to the M10 CI matrix.
 - macOS has never been tested.
 
 **Still awaiting validation:** macOS (all Python versions). No scope approval has been given to add macOS to the matrix.
 
-CI installs the package with `pip install --no-deps .` (tests.yml) or builds wheel/sdist and installs both into clean venvs (packaging.yml). Build isolation, `twine check`, and artifact hash recording are all performed by the packaging workflow.
+At the M8 decision point, CI installed the package with `pip install --no-deps .` (tests.yml) or built wheel/sdist and installed both into clean venvs (packaging.yml). Build isolation, `twine check`, and artifact hash recording were performed by the packaging workflow. The current M10 matrix and standalone binary validation are documented separately in the M10 support and validation records.
 
 ## Packaging verification
 
@@ -157,7 +157,7 @@ Both wheel and sdist installed successfully into isolated `--target` directories
 
 ## Corrections to v0.1.0 Release and documentation
 
-1. **Release body claim about Python 3.12:** The published v0.1.0 Release body states Windows validation on Python 3.10 and 3.14; it does not claim Python 3.12 validation. Separately, PR #6 records historical local Windows testing on Python 3.10, 3.12, and 3.14, with all 102 tests passing and wheel build/install/smoke tests on those versions. Python 3.12 is not in the current CI matrix (`.github/workflows/tests.yml` and `.github/workflows/packaging.yml`, which cover 3.10 and 3.14).
+1. **Release body claim about Python 3.12:** The published v0.1.0 Release body states Windows validation on Python 3.10 and 3.14; it does not claim Python 3.12 validation. Separately, PR #6 records historical local Windows testing on Python 3.10, 3.12, and 3.14, with all 102 tests passing and wheel build/install/smoke tests on those versions. The M8-era CI matrix covered Python 3.10 and 3.14; M10 later extended `.github/workflows/tests.yml` and `.github/workflows/packaging.yml` to Python 3.10, 3.12 and 3.14.
 2. **Release assets:** The v0.1.0 Release has zero build artifacts — it is a source/tag release only. There are no wheel or sdist files attached to the Release to download. GitHub-only distribution instructions direct users to install from the checkout or tag, not to download artifacts from the Release.
 3. **Build commit and PR verification:** The artifact-producing commit is `eb89c29` (run `50672055634`). Earlier PR head `64b805d` was verified by runs `50672751720` (tests) and `50672751735` (packaging); it is historical, not the final PR head. Final PR head `e6e51bc` passed tests run `50675754083` and packaging run `50675754089` (4 jobs each). PR #8 was merged to `main` as squash commit `bc57b5b2e011fc6080c0afc66865842458dd520293de171e2d1ff1ce845a0549`. Artifact hashes remain associated with `eb89c29`.
 4. **Artifact hashes:** Previous hashes were from a local pre-`MANIFEST.in` build; corrected to post-`MANIFEST.in` CI-verified hashes from run 50672055634.
@@ -177,7 +177,7 @@ Both wheel and sdist installed successfully into isolated `--target` directories
 | If PyPI rejected, reason and GitHub workflow documented | ✅ |
 
 **Out-of-scope validation:**
-- macOS is not tested; the approved M8 support matrix is Ubuntu and Windows on Python 3.10 and 3.14. No scope approval was given to add macOS.
+- macOS is not tested; the approved M8/v0.1 support matrix was Ubuntu and Windows on Python 3.10 and 3.14; the M10 candidate adds Python 3.12 for v0.2. No scope approval was given to add macOS.
 - No remaining M8 acceptance-criteria gaps. The distribution decision was approved by the repository owner on 2026-12-20.
 
 The distribution decision is approved. M8 completion criteria are satisfied: the GitHub-only decision is approved, the release procedure and pinned build toolchain are documented, and the final implementation commit passed all four Tests jobs and all four Packaging validation jobs on the Ubuntu/Windows × Python 3.10/3.14 matrix. The current v0.1.0 Release remains source/tag-only.

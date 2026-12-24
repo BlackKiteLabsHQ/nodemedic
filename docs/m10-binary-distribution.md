@@ -1,7 +1,7 @@
 # M10-D — Standalone Binary Design and Licensing Record
 
 **Decision:** Use PyInstaller 6.22.3 in one-file console mode for the v0.2 Windows x86-64 and Linux x86-64 deliverables.
-**Status:** Implementation added; clean-runner build and offline smoke-test evidence must pass on the exact PR head before M10-D is accepted.
+**Status as of 2026-12-24:** Both standalone targets built and passed the recorded offline/clean smoke tests on verified head `79fb9a42`; bundle contents and checksums were manually inspected. The expanded standalone CLI contract test added in this audit requires a fresh exact-head CI run before M10-D can be accepted.
 
 ## 1. Requirements
 
@@ -20,7 +20,7 @@
 | Nuitka standalone/one-file | Bundles the Python runtime and required dependencies; can create a one-file executable | Compiles Python modules and requires a C toolchain/build orchestration; greater build complexity for a standard-library-only CLI | AGPLv3 with a created-binaries exception; still requires review of bundled runtime and compiler-related components | Viable alternative; not selected for v0.2 |
 | Python zipapp | Packages Python application code in a ZIP-based executable archive | Simple standard-library tooling | Does not bundle the Python interpreter; target machine still needs a compatible Python runtime | Rejected: fails the no-Python requirement |
 
-The product does not need native-code compilation for performance or IP protection. PyInstaller therefore offers the smaller build-system and maintenance surface for this standard-library-only CLI. Its one-file extraction behavior is explicitly tested and documented; if endpoint protection or startup behavior proves unacceptable, reconsider Nuitka or PyInstaller one-folder mode in a separately reviewed change.
+The product does not need native-code compilation for performance or IP protection. PyInstaller therefore offers the smaller build-system and maintenance surface for this standard-library-only CLI. A one-file executable extracts its bundled runtime into a temporary `_MEI*` directory before launch; on Linux, a temporary filesystem mounted `noexec` is incompatible with this mode. Users in that environment must provide an execution-enabled temporary location (for example through `TMPDIR`) or use a separately approved one-folder build. A process terminated abnormally may also leave its temporary extraction directory behind. These are operational constraints, not a universal Linux compatibility claim. If endpoint protection or startup behavior proves unacceptable, reconsider Nuitka or PyInstaller one-folder mode in a separately reviewed change.
 
 ## 3. Selected build configuration
 
@@ -53,12 +53,12 @@ No third-party Python runtime packages are declared by NodeMedic (`dependencies 
 - Uses a pinned PyInstaller toolchain.
 - Runs the executable with Python removed from PATH on Windows.
 - Runs Linux binary smoke tests in an Ubuntu 22.04 container with `--network none`, no Python runtime and read-only mounted input.
-- Exercises version, help-adjacent CLI behavior, a known-good workflow and JSON report format.
+- Exercises help/version, check/scan commands, known-good and invalid workflows, JSON report output, input/output alias rejection, read-only input, Unicode/spaced absolute and relative paths, exit codes 1/3 and a large input through `scripts/smoke_standalone.py`; the Linux container test separately verifies offline execution.
 - Measures executable size, first `--version` invocation latency, and peak working set/RSS while analysing a 20,000-node synthetic workflow; records these in `PERFORMANCE.json`.
 - Generates licence notices, CycloneDX SBOM, build provenance and SHA-256 checksums, including the performance record.
 - Uploads workflow artifacts for review; it does not create a GitHub Release or publish assets.
 
-The workflow itself is not evidence of a passing build until both target jobs have completed successfully on the exact PR head. Antivirus reputation/signing, broader Windows clean-VM testing, and multiple Linux distributions remain limitations to record rather than assume away.
+A local Linux one-file build passed the extended CLI contract smoke test on Python 3.14.9/glibc 2.43; generated README, CycloneDX 1.6 SBOM declaration and bundle hashes were also inspected. This is supplemental local evidence only, not validation of the Ubuntu 22.04/glibc 2.35 baseline or Windows target. The workflow itself is not evidence of a passing build until both target jobs have completed successfully on the exact PR head. Antivirus reputation/signing, broader Windows clean-VM testing, and multiple Linux distributions remain limitations to record rather than assume away.
 
 ## 6. Reproduction
 
@@ -78,6 +78,7 @@ Build separately on each target operating system. For stable builds, use a fixed
 - [PyInstaller manual](https://pyinstaller.org/en/stable/)
 - [PyInstaller licence and bootloader exception](https://pyinstaller.org/en/stable/license.html)
 - [PyInstaller installation and platform-specific build guidance](https://pyinstaller.org/en/stable/installation.html)
+- [PyInstaller one-file extraction behavior and temporary-directory requirements](https://pyinstaller.org/en/stable/operating-mode.html)
 - [Nuitka deployment modes](https://nuitka.net/tours/deployment.html)
 - [Nuitka licence](https://nuitka.net/doc/download.html)
 - [CPython 3.14 licence source](https://github.com/python/cpython/blob/3.14/LICENSE)

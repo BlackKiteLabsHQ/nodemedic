@@ -13,7 +13,7 @@ This roadmap separates documentation close-out, distribution decisions, evidence
 | M7 | Post-release documentation and planning | Correct stale pre-release statements and establish an accurate project record | Approved documentation work on `feature/m7-post-release-roadmap` |
 | M8 | Distribution decision and packaging readiness | Select and validate the GitHub-only distribution route | Complete; GitHub-only approved, PyPI deferred; packaging and CI gates passed on PR #8 |
 | M9 | Representative workflow validation | Validate a synthetic regression corpus, with external real-world workflows as supplementary evidence | Complete; six synthetic fixtures, supplementary external evidence, audit corrections, and final CI/packaging gates passed; PR #9 squash-merged |
-| M10 | v0.2 corrective, compatibility and offline distribution | Correct accepted v0.1 findings, improve saved UI workflow compatibility, and deliver standalone Windows/Linux binaries | Implementation in progress on PR #10; M10-C deferred to v0.3; M10-D/F implemented with exact-head CI pending; M10-A/G evidence gates remain open |
+| M10 | v0.2 corrective, compatibility and offline distribution | Correct accepted v0.1 findings, improve saved UI workflow compatibility, and deliver standalone Windows/Linux binaries | Implementation and exact-head CI substantially complete; M10-A source reconciliation, M10-G independent review and M10-J owner acceptance remain open |
 
 ---
 
@@ -148,7 +148,7 @@ M8 closes with an approved distribution decision and verified packaging procedur
 - The six committed synthetic fixtures cover: minimal/clean graphs (m9-01, m9-07), a warning-only inconsistent link (m9-02), a structural missing-node error (m9-03), a nested-subgraph with boundary definitions (m9-05), and a large synthetic stress fixture with branching (m9-06).
 - Supplementary external template validation provides additional coverage beyond the committed corpus: real-world templates with custom-node types, reroutes, notes, large graphs and model/conditioning/latent/VAE connections.
 - Set an explicit minimum corpus size (six committed fixtures across five categories) before collection begins.
-- External validation has no independent ground-truth oracle. For the two Modular files, direct JSON inspection confirms the referenced endpoints are absent from the serialized graph, but cannot establish author intent or classify the analyzer result as a false positive/negative. The owner-observed visual-open success is a separate check and does not negate the serialized inconsistency.
+- External validation has no independent ground-truth oracle. For the two affected samples, direct JSON inspection confirms the referenced endpoints are absent from the serialized graph, but cannot establish author intent or classify the analyzer result as a false positive/negative. The owner-observed visual-open success is a separate check and does not negate the serialized inconsistency.
 - Record analyzer/runtime versions, command-line options, platform and Python version for each run.
 - Define representative large-file/large-graph performance cases and record file size, node/link counts and elapsed time. No predeclared performance threshold is approved.
 - Treat the corpus as a regression set, not a complete specification of all ComfyUI workflow variants.
@@ -194,7 +194,7 @@ Each candidate needs its own v0.3 scope, design, acceptance criteria and owner a
 
 ## M10 — v0.2 corrective, compatibility and offline distribution
 
-**Status as of 2026-12-22:** Implementation is underway; acceptance remains evidence-gated. M10-B has seven synthetic compatibility fixtures plus supplementary external visual-open evidence; broad version compatibility and independent expected-result review remain open. M10-C is complete as a v0.3 deferral. M10-D now has a pinned PyInstaller build, Windows/Linux offline smoke-test workflow, licence/notice/SBOM/checksum assembly, and build instructions; both platform jobs must pass on the exact PR head. M10-E has v0.1 golden compatibility tests; exact-head CI remains pending. M10-F now enforces bounded reads, JSON/graph/subgraph ceilings, a cooperative analysis deadline, symlink-safe scanning and atomic report output; exact-head CI remains pending. M10-A source-evidence reconciliation, M10-G independent human review, and M10-H measured benchmark/CI evidence remain open. See [acceptance audit](m10-acceptance-audit.md), [binary distribution record](m10-binary-distribution.md), and [security review](m10-security-review.md).
+**Status as of 2026-12-24:** Implementation and exact-head CI are substantially complete. Tests and packaging passed on Ubuntu/Windows × Python 3.10/3.12/3.14; standalone Windows and Linux jobs passed on the verified candidate head. Both binary bundles and checksums were inspected, and performance/SBOM evidence was reviewed. A broader standalone CLI contract smoke test has since been added and must pass on the next exact-head CI run. M10-A final owner disposition remains open; M10-G independent human review and M10-J explicit owner acceptance remain open. The supplementary sample set is not cleared for redistribution or bundling. See [acceptance audit](m10-acceptance-audit.md), [validation report](m10-validation-report.md), [binary distribution record](m10-binary-distribution.md), and [security review](m10-security-review.md).
 
 **Goal:** Deliver a corrective v0.2 release that resolves accepted v0.1 findings, improves compatibility with ComfyUI workflow formats, and provides practical standalone offline installation through Windows and Linux binaries.
 
@@ -319,4 +319,4 @@ These controls apply to M7-M10 and any follow-on work:
 
 ## Current execution boundary
 
-M7 and M8 are complete. M8 implementation and verification are recorded in merged PR #8 (squash merge `bc57b5b2e011fc6080c0afc66865842458dd520293de171e2d1ff1ce845a0549`). M8 completion does not authorize attaching binary assets to v0.1.0 or publishing to PyPI. M9 is complete. M10 planning documentation is underway on `feature/m10-v0.2-planning`; implementation requires separate explicit approval.
+M7, M8 and M9 are complete. M8 implementation and verification are recorded in merged PR #8 (squash merge `bc57b5b2e011fc6080c0afc66865842458dd520293de171e2d1ff1ce845a0549`). M8 completion does not authorize attaching binary assets to v0.1.0 or publishing to PyPI. M10 implementation is active on `feature/m10-v0.2-planning`; it remains unaccepted pending M10-A source-evidence/owner disposition, M10-G independent review and M10-J owner acceptance.

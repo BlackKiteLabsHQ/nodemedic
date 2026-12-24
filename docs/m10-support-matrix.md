@@ -1,6 +1,6 @@
 # NodeMedic v0.2 Candidate Support Matrix
 
-**Status:** Candidate support declaration; final support claims require exact-head CI and artifact inspection.
+**Status:** Candidate support declaration; exact-head CI and binary bundle inspection have passed for the recorded candidate head. The expanded standalone CLI smoke test passed locally on Linux but still requires the Windows and Ubuntu 22.04 exact-head CI run; final release qualification also requires independent human review and owner acceptance.
 **Target release:** v0.2.0
 
 ## Source package
@@ -21,12 +21,12 @@ The package metadata minimum remains Python 3.10. This is not a claim that every
 | Windows `nodemedic.exe` | GitHub-hosted Windows Server 2022, x86-64 | Windows x86-64; exact supported Windows client/server versions remain limited to the CI validation evidence | No installed Python or pip; standard Windows system libraries |
 | Linux `nodemedic` | Ubuntu 22.04, x86-64 | Ubuntu 22.04 / glibc 2.35 baseline; do not infer universal Linux support | No installed Python or pip; compatible glibc/system libraries |
 
-No ARM64, macOS, Alpine/musl, or older-glibc binary is produced by v0.2. No cross-compilation is used. Binaries are built separately on their target operating systems.
+No ARM64, macOS, Alpine/musl, or older-glibc binary is produced by v0.2. No cross-compilation is used. Binaries are built separately on their target operating systems. The Linux one-file executable also requires an execution-enabled temporary extraction location; a `noexec` temporary mount is incompatible unless the user configures an alternate executable temporary directory.
 
 ## ComfyUI workflow formats
 
 - Primary input: saved ComfyUI UI workflow JSON.
-- Format compatibility: seven M10 synthetic structures plus the M9 synthetic regression corpus; external externally sourced workflow samples are supplementary visual-open evidence only.
+- Format compatibility: seven M10 synthetic structures plus the M9 synthetic regression corpus; supplementary external samples provide exploratory static-analysis evidence, while the separate six-sample visual-open observation remains owner-reported supplementary evidence only.
 - No broad version guarantee is made for every ComfyUI frontend export.
 - API prompt JSON is unsupported in v0.2 and deferred to v0.3.
 - Workflow execution, custom-node import/execution, model loading and runtime dependency validation are not supported.

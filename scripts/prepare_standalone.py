@@ -50,6 +50,9 @@ def main() -> None:
         "Run: nodemedic --help\n"
         "The executable is platform-specific and must be used on the matching operating system\n"
         "and architecture. Linux builds target the Ubuntu 22.04 (glibc 2.35) baseline.\n"
+        "PyInstaller one-file mode extracts to a temporary directory; Linux temporary\n"
+        "locations mounted noexec are incompatible. Configure an executable TMPDIR if\n"
+        "needed. Abnormal termination may leave a temporary extraction directory.\n"
         "Review LICENSE and THIRD_PARTY_NOTICES before redistribution.\n",
         encoding="utf-8",
     )

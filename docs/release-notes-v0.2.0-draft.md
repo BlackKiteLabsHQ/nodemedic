@@ -37,7 +37,7 @@ API prompt JSON analysis, NM501 metadata diagnostics, macOS binaries, installed/
 
 - Compatibility evidence is bounded by synthetic fixtures and supplementary external workflow sample visual-open checks; no universal ComfyUI-version guarantee or accuracy rate is claimed.
 - Static analysis does not establish runtime compatibility with custom nodes, models or environment-specific dependencies.
-- Linux binary compatibility is limited to the declared Ubuntu 22.04/glibc 2.35 baseline; macOS, ARM64 and musl-based Linux are not supported by this candidate.
+- Linux binary compatibility is limited to the declared Ubuntu 22.04/glibc 2.35 baseline; macOS, ARM64 and musl-based Linux are not supported by this candidate. PyInstaller one-file mode also requires an execution-enabled temporary extraction location; Linux `noexec` temporary mounts are incompatible unless an alternate temporary directory is configured.
 - Windows antivirus reputation and code signing are not guaranteed.
 - Independent human validation remains pending.
 

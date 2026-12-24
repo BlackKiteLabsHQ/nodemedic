@@ -92,6 +92,15 @@ jobs:
           --sbom dist/standalone/SBOM.cyclonedx.json
           --schema build/schemas/bom-1.6.schema.json
 
+      - name: Exercise standalone CLI contract with Python removed from child PATH
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            python scripts/smoke_standalone.py --binary dist/nodemedic.exe
+          else
+            python scripts/smoke_standalone.py --binary dist/nodemedic
+          fi
+
       - name: Smoke-test Windows executable without Python on PATH
         if: runner.os == 'Windows'
         shell: pwsh

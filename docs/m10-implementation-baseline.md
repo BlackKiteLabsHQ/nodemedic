@@ -164,7 +164,7 @@
 
 **Safety:** Report output path cannot alias an input workflow file (direct path, symlink, hard link). Source workflow files are never modified. Warnings do not cause exit code 1. For batch scans, input/safe-depth failures take precedence over workflow errors.
 
-## 10. Current CI matrix
+## 10. CI matrix at Phase 0 baseline capture (historical)
 
 | Job | OS | Python | Trigger |
 |---|---|---|---|
@@ -205,13 +205,13 @@
 - test_parser.py: 13 tests (all pass)
 - test_reporters.py: 27 tests (all pass)
 
-## 13. Known implementation limitations
+## 13. Known implementation limitations at Phase 0 baseline capture (historical)
 
 | Limitation | Details |
 |---|---|
 | No standalone binaries | Source-only distribution via pip/GitHub; M10-D addresses this |
 | No API prompt JSON support | Rejected as non-UI-workflow input error; M10-C conditional investigation |
-| Parser resource limits | Current branch adds a 10 MiB pre-read `stat()` size check and controlled JSON/analyzer `RecursionError` handling. The check-then-`read_text()` pattern is not a strict bounded read; node-count, link-count, explicit subgraph-depth and time/resource limits remain unimplemented (M10-F partial) |
+| Parser resource limits | At the Phase 0 baseline, the parser used a pre-read `stat()` size check and controlled JSON/analyzer `RecursionError` handling. The check-then-`read_text()` pattern was not a strict bounded read; node-count, link-count, explicit subgraph-depth and time/resource limits were not yet implemented (subsequently addressed in M10-F) |
 | No independent review | M9 baselines are maintainer-authored; independent_reviewer=pending (M9, M10-G) |
 | No real-world fixtures in corpus | External externally sourced workflow samples are supplementary evidence only, not committed (M9) |
 | No local inventory | Environment/custom-node discovery is not implemented (deferred per PLAN.md) |
@@ -221,7 +221,7 @@
 | No model download/verification | Runtime assets not checked |
 | macOS binaries | Not in scope for v0.2 (M10-D explicitly excludes unless separately justified) |
 | Performance thresholds | No predeclared thresholds; M9 timing observations are host-dependent only |
-| Python 3.12 CI | Tested manually per README but not in CI matrix (3.10 and 3.14 only) |
+| Python 3.12 CI | Not included in the Phase 0 baseline CI matrix (3.10 and 3.14 only); subsequently added to the M10 matrix |
 
 ## 14. Historical application-source baseline
 

@@ -1,7 +1,7 @@
 # M10 supplementary workflow validation record
 
 **Record date:** 2026-12-24
-**Purpose:** Record the scope, outcome, handling restrictions and limitations of supplementary local validation using externally sourced and owner-supplied ComfyUI saved-workflow samples.
+**Purpose:** Record the scope, outcome, handling restrictions and limitations of supplementary local validation using mixed-origin ComfyUI saved-workflow samples (externally sourced and owner-assembled).
 **Evidence location:** Raw inputs and detailed machine-generated results are retained locally by the project owner, outside this repository.
 
 ## 1. Scope and handling

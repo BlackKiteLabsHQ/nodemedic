@@ -3,7 +3,7 @@
 **Milestone:** M10 — v0.2 corrective, compatibility and offline distribution
 **Work package:** M10-B (P0) — ComfyUI saved UI workflow compatibility
 **Branch:** feature/m10-v0.2-planning
-**Status:** Synthetic fixture coverage is supplemented by exploratory checks of nine owner-supplied workflow files. Broader ComfyUI-version compatibility acceptance remains open because corpus provenance/version details and independent expected-result review are pending.
+**Status as of 2026-12-24:** Seven maintainer-authored synthetic fixtures and the M9 synthetic corpus form the deterministic regression basis. Nine mixed-origin supplementary samples were checked locally; the observed subgraph-link variation is covered by regression tests and exact-head CI passed on the recorded implementation head. Broader ComfyUI-version compatibility and independent expected-result review remain open because provenance/version details and independent labels are incomplete.
 
 ## 1. Supported format
 
@@ -28,7 +28,7 @@ The format is reported as an additive `format` field at the top level of single-
 
 ## 3. Supported UI workflow structures (synthetic coverage only)
 
-The following structures are handled by the parser and engine. Coverage includes **seven synthetic fixtures** created for M10-B and an exploratory owner-supplied corpus of nine saved workflow files. The exploratory corpus exposed object-form links inside subgraph definitions. Its upstream provenance, exact export versions and redistribution permissions have not been independently documented, and expected results have not been independently reviewed. Do not interpret this section as a claim of broad ComfyUI-version compatibility.
+The following structures are handled by the parser and engine. Coverage includes **seven synthetic fixtures** created for M10-B and an exploratory mixed-origin supplementary set of nine saved-workflow files. The exploratory corpus exposed object-form links inside subgraph definitions. Its upstream provenance, exact export versions and redistribution permissions have not been independently documented, and expected results have not been independently reviewed. Do not interpret this section as a claim of broad ComfyUI-version compatibility.
 
 The parser reads only `nodes`, `links`, and `definitions`. All other root-level fields are ignored safely.
 
@@ -151,7 +151,7 @@ All six M9 synthetic fixtures remain part of the regression corpus:
 - No format version is extracted from the `version` field (tolerated but not interpreted).
 - Widget values are tolerated but not validated against node type expectations.
 - Slot bounds are only checked when the saved workflow contains the corresponding node slot metadata.
-- **Coverage basis:** Deterministic regression coverage includes seven synthetic fixtures. Nine owner-supplied workflow files were also checked locally; the corpus is supplementary exploratory evidence only because exact source/export provenance, redistribution permissions and independent expected-result labels are not recorded. Do not claim broad schema support or an accuracy rate from this sample.
+- **Coverage basis:** Deterministic regression coverage includes seven synthetic fixtures. Nine mixed-origin supplementary workflow samples were also checked locally; the corpus is supplementary exploratory evidence only because exact source/export provenance, redistribution permissions and independent expected-result labels are not recorded. Do not claim broad schema support or an accuracy rate from this sample.
 - **No version verification:** No ComfyUI version has been identified as supported. The parser tolerates unknown fields but does not verify version-specific behavior.
 
 ## 9. Related documents

@@ -2,7 +2,7 @@
 
 A local-first, read-only diagnostic tool for saved ComfyUI UI workflow JSON files.
 
-> **Project status:** v0.1.0 released. M1-M9 are complete. M8 records the approved GitHub-only distribution decision (PyPI deferred); M9's synthetic regression corpus and supplementary external validation are complete through [PR #9](https://github.com/BlackKiteLabsHQ/nodemedic/pull/9). M10's v0.2 scope is approved and implementation is in progress on `feature/m10-v0.2-planning`; the milestone is not yet accepted or release-ready. Current evidence shows UI-format and JSON-contract implementation, API prompt JSON deferred, bounded parser and incremental scanner hardening, and Windows/Linux binary build pipelines implemented. Exact-head CI and independent human review remain outstanding. See [docs/roadmap.md](docs/roadmap.md), [docs/m10-plan.md](docs/m10-plan.md), and the [M10 acceptance audit](docs/m10-acceptance-audit.md).
+> **Project status:** v0.1.0 released. M1-M9 are complete. M8 records the approved GitHub-only distribution decision (PyPI deferred); M9's synthetic regression corpus and supplementary external validation are complete through [PR #9](https://github.com/BlackKiteLabsHQ/nodemedic/pull/9). M10's v0.2 scope is approved and implementation is in progress on `feature/m10-v0.2-planning`; the milestone is not yet accepted or release-ready. Current evidence shows UI-format and JSON-contract implementation, API prompt JSON deferred, bounded parser and incremental scanner hardening, and Windows/Linux binary build pipelines implemented. Exact-head CI passed on the latest verified implementation head; the documentation audit is applying follow-up corrections, and independent human review remains outstanding. See [docs/roadmap.md](docs/roadmap.md), [docs/m10-plan.md](docs/m10-plan.md), and the [M10 acceptance audit](docs/m10-acceptance-audit.md).
 
 NodeMedic statically inspects workflow files without launching ComfyUI, loading models, importing custom-node code, or requiring a GPU. It identifies detectable graph-structure problems and produces actionable diagnostics before a workflow is used or shared.
 
@@ -95,7 +95,7 @@ The approved M10 scope remains a corrective, ComfyUI compatibility and offline-d
 - Enforce bounded parser/graph/subgraph limits, a cooperative analysis time budget, symlink-safe scans and atomic report writes.
 - Keep analysis local, offline and read-only. Do not bundle ComfyUI, models or custom nodes.
 
-The branch contains binary build workflows and scripts for notices, SBOM, checksums and provenance. These are not release assets: both platform jobs and the full CI matrix must pass on the exact PR head. Independent human review remains pending. GitHub Releases remain the approved distribution channel; v0.2 publication and asset upload require separate approval. See [the M10 implementation specification](docs/m10-plan.md), [binary distribution decision](docs/m10-binary-distribution.md), [security review](docs/m10-security-review.md), [validation report](docs/m10-validation-report.md), [support matrix](docs/m10-support-matrix.md), [draft release notes](docs/release-notes-v0.2.0-draft.md), [release checklist](docs/m10-release-checklist.md), and [acceptance audit](docs/m10-acceptance-audit.md).
+The branch contains binary build workflows and scripts for notices, SBOM, checksums and provenance. These are not release assets. The full test/packaging matrix and both standalone jobs passed on the verified implementation head; follow-up documentation/build-notice and extended standalone CLI smoke-test corrections require a fresh exact-head run. Independent human review remains pending. GitHub Releases remain the approved distribution channel; v0.2 publication and asset upload require separate approval. See [the M10 implementation specification](docs/m10-plan.md), [binary distribution decision](docs/m10-binary-distribution.md), [security review](docs/m10-security-review.md), [validation report](docs/m10-validation-report.md), [support matrix](docs/m10-support-matrix.md), [draft release notes](docs/release-notes-v0.2.0-draft.md), [release checklist](docs/m10-release-checklist.md), and [acceptance audit](docs/m10-acceptance-audit.md).
 
 ## Deferred to v0.3
 
@@ -111,7 +111,7 @@ python -m unittest discover -s tests -v
 
 ## Limitations
 
-Static analysis cannot guarantee runtime execution. Dynamic node behavior, custom-node availability, model assets, and environment-specific compatibility are not checked. Slot bounds are only checked when the saved workflow contains the corresponding node slot metadata. Unknown fields are tolerated.
+Static analysis cannot guarantee runtime execution. Dynamic node behavior, custom-node availability, model assets, and environment-specific compatibility are not checked. Slot bounds are only checked when the saved workflow contains the corresponding node slot metadata. Unknown fields are tolerated. The standalone Linux one-file binary extracts its runtime to a temporary directory and cannot run when that location is mounted `noexec`; configure an execution-enabled temporary location (such as `TMPDIR`) or use a separately approved alternative build.
 
 ## Diagnostic codes
 

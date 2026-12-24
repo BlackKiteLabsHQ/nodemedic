@@ -1,7 +1,7 @@
 # M10 — v0.2 Corrective, Compatibility and Offline Distribution Plan
 
 **Milestone:** M10 — v0.2 planning and implementation specification
-**Status:** Implementation in progress; acceptance is not yet achieved. See [docs/m10-acceptance-audit.md](m10-acceptance-audit.md) for the 2026-12-22 evidence-based gate assessment.
+**Status as of 2026-12-24:** Implementation and the recorded exact-head CI are substantially complete; the expanded standalone CLI contract test and generated-bundle notice corrections require a fresh run. M10 acceptance remains blocked by M10-A final owner disposition, M10-G independent human review, and M10-J explicit owner acceptance. See [docs/m10-acceptance-audit.md](m10-acceptance-audit.md) for the current gate assessment.
 **Branch:** feature/m10-v0.2-planning
 **Baseline:** M9 complete; PR #9 squash merge d240541e9078591d53fa9cf6a087ba3e75c1b7080f0ed78d28f59261e9832615
 **Target:** Deliver a corrective v0.2 release with stronger ComfyUI workflow-format compatibility and practical standalone offline distribution for Windows and Linux.
@@ -88,7 +88,7 @@ The v0.2 deliverables include standalone binaries for Windows and Linux. The bin
 - Bundle the Python runtime and the minimum runtime dependencies needed by NodeMedic.
 - Do not bundle ComfyUI, models, custom nodes or unrelated third-party software.
 - Users should not need Python, pip, an internet connection or a package download to run the binary on a supported clean system.
-- Use the documented PyInstaller/Nuitka/zipapp comparison in [docs/m10-binary-distribution.md](m10-binary-distribution.md); PyInstaller is selected for the standard-library-only CLI, with its one-file extraction and licensing constraints explicitly tested and reviewed.
+- Use the documented PyInstaller/Nuitka/zipapp comparison in [docs/m10-binary-distribution.md](m10-binary-distribution.md); PyInstaller is selected for the standard-library-only CLI, with its one-file extraction and licensing constraints documented and reviewed.
 - Build separately for each supported OS/architecture. State architecture and minimum OS requirements precisely.
 - Linux binary compatibility must be tested against a declared baseline distribution/runtime ABI; do not claim universal Linux compatibility.
 - Windows binaries must be tested on a clean supported Windows environment without Python installed.
@@ -144,7 +144,7 @@ The v0.2 deliverables include standalone binaries for Windows and Linux. The bin
 - Define supported CPU architectures and OS baselines.
 - Bundle only Python and minimum NodeMedic runtime requirements.
 - Verify no network access or dependency installation is needed at runtime.
-- Test command-line arguments, exit codes, stdout/stderr, Unicode paths, spaces, relative/absolute paths, read-only source handling, report output, permissions and large files.
+- Run `scripts/smoke_standalone.py` against each built binary to exercise help/version output, restricted child PATH, check/scan commands, Unicode/spaced absolute and relative paths, JSON report output, input/output alias rejection, read-only input, exit codes 1/3 and a large input. Retain the separate network-disabled Linux container smoke test.
 - Test clean machines/VMs with no Python, pip, NodeMedic package or development tools installed.
 - Record startup time, artifact size and memory use.
 - Produce per-platform hashes, SBOM, notices, licence texts, build provenance and reproducible build instructions.

@@ -3,7 +3,7 @@
 **Milestone:** M10 — v0.2 corrective, compatibility and offline distribution
 **Work package:** M10-E (P0) — JSON report and diagnostic compatibility
 **Branch:** feature/m10-v0.2-planning
-**Status:** Implementation and golden compatibility tests are present. Final-candidate CI verification must still be tied to the exact branch-tip SHA before M10-E is accepted.
+**Status as of 2026-12-24:** Implementation and golden compatibility tests are present; exact-head test and packaging CI passed on verified head `79fb9a42`. Follow-up standalone workflow changes require a fresh final-candidate run before M10-E is accepted.
 
 ## 1. Compatibility policy
 
