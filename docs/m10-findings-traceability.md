@@ -122,7 +122,7 @@ These are supplemental audit findings, not additions to or reclassification of t
 | F-005 | **Implemented corrective deliverable.** Python 3.10, 3.12 and 3.14 are covered by the Ubuntu/Windows CI matrix. |
 | F-006 | **Deferred platform.** Defer macOS binaries/support to v0.3; do not claim v0.2 macOS support. |
 | F-007 | **Implemented performance evidence with limitation.** Synthetic benchmark cases, thresholds and CI artifacts are accepted; real-world performance evidence remains limited. |
-| F-008 | **Open independent-review gate.** The finding classification is accepted, but the required independent human review remains open under M10-G. |
+| F-008 | **Accepted finding with evidence limitation.** No independent blind review was performed; the owner waived the requirement for this v0.2 candidate and accepted the unverified maintainer-authored expected-result limitation under M10-G. |
 | F-009 | **No defect identified.** Engine validation handles malformed non-dictionary node entries and reports NM101; no parser normalization change is required. |
 | F-010 | **No defect identified.** Engine validation handles malformed link entries and reports NM301; no parser normalization change is required. |
 | F-011 | **Implemented distribution evidence with limitation.** SBOM generation/schema validation, licence notices and checksum verification are implemented. Final owner review of redistribution obligations remains separate. |
