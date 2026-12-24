@@ -150,7 +150,6 @@ def main(argv: list[str] | None = None) -> int:
             if not _write_or_print_report(report, args.output):
                 return 3
             return 3
-            return 3
         from nodemedic.scanner import scan_directory
 
         results = scan_directory(
@@ -159,6 +158,21 @@ def main(argv: list[str] | None = None) -> int:
             output_path=args.output,
         )
         report = _render_batch_report(args.format, results)
+        output_error = next(
+            (
+                result for result in results
+                if result.analysis_error is not None
+                and result.analysis_error.get("type") == "output_path_error"
+            ),
+            None,
+        )
+        if output_error is not None:
+            message = output_error.analysis_error.get("message", "Invalid report output path.")
+            if args.format == "json":
+                print(report)
+            else:
+                print(f"nodemedic: {_safe_cli_text(message)}", file=sys.stderr)
+            return 3
         if not _write_or_print_report(report, args.output):
             return 3
         has_input_errors = any(r.exit_code == 3 for r in results)
