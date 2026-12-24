@@ -868,5 +868,29 @@ class TestReportOutputSymlinkSafety(unittest.TestCase):
                 self.assertEqual(main(["check", str(workflow), "--output", str(output_link)]), 3)
             self.assertEqual(target.read_text(encoding="utf-8"), "keep this content")
             self.assertTrue(output_link.is_symlink())
+class TestSameFileRegression(unittest.TestCase):
+    def test_same_file_missing_input_reports_input_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            missing = root / "missing.json"
+            output = root / "report.json"
+            output.write_text("existing output", encoding="utf-8")
+            code = main([
+                "check", str(missing), "--format", "json", "--output", str(output)
+            ])
+            payload = json.loads(output.read_text(encoding="utf-8"))
+        self.assertEqual(code, 3)
+        self.assertEqual(payload["analysis_error"]["type"], "input_error")
+
+    def test_report_write_error_escapes_terminal_control_characters(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "missing\x1b[31m-parent" / "report.txt"
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                self.assertFalse(_write_or_print_report("report", output))
+        self.assertNotIn("\x1b", stderr.getvalue())
+        self.assertIn("\\x1b", stderr.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()
