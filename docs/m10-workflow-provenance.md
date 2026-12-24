@@ -53,9 +53,9 @@ Permission status must be updated per file when its original source and licence/
 
 ## 4. Sanitisation review
 
-A preliminary automated static scan was run against the nine raw JSON files on 2026-12-24. The scan looked for common patterns associated with local absolute paths, Windows paths, email addresses and credential-like strings/field names.
+A preliminary automated static scan was run against the nine raw JSON files on 2026-12-24. The scan looked for common patterns associated with local absolute paths, Windows paths and email addresses, and flagged credential-related field names for inspection. It did not run a dedicated high-entropy/API-token value detector or a complete human review of every string value.
 
-**Observed scan result:** no matches for email addresses, Unix-style absolute local paths, Windows absolute paths, or literal credential values were reported. URL-bearing values were present in model metadata and text-widget fields. The credential-keyword heuristic also matched ordinary node/widget identifiers such as token-count settings; those matches are not evidence of embedded credentials.
+**Observed scan result:** no matches for email addresses, Unix-style absolute local paths or Windows absolute paths were reported. URL-bearing values were present in model metadata and text-widget fields. The credential-keyword heuristic matched ordinary node/widget identifiers such as token-count settings; those matches are not evidence of embedded credentials. Because no dedicated secret-value scan or complete manual review was performed, this scan makes no claim that credential values or other secrets are absent.
 
 **Status: PARTIALLY ASSESSED — NOT CERTIFIED SANITISED.**
 
