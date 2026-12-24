@@ -53,8 +53,9 @@ NodeMedic v0.2 preserves the v0.1 JSON report contract. The following rules are 
 | Field | Type | Nullable | Meaning |
 |---|---|---|---|
 | `schema_version` | string | No | Report schema version ("1.0") |
-| `batch_status` | string | No | `"completed"` |
-| `files` | array | No | Per-file results |
+| `batch_status` | string | No | `"completed"`, `"truncated"`, or `"failed"` |
+| `scan_errors` | array | No | Scan-level enumeration, permission, directory, or resource-limit errors; these are not file results |
+| `files` | array | No | Per-file results only; scan-level errors are excluded |
 | `summary` | object | No | `{total_files, clean_files, error_files, total_diagnostics, errors, warnings, info}` |
 
 ### Per-file batch entry
@@ -76,7 +77,7 @@ NodeMedic v0.2 preserves the v0.1 JSON report contract. The following rules are 
 | 2 | Invalid CLI arguments / usage error |
 | 3 | Input/read/parse failure, safe-depth failure, directory failure, report-write failure |
 
-For batch scans, input/safe-depth failures take precedence over workflow errors.
+For batch scans, per-file input/safe-depth failures take precedence over workflow errors. Directory enumeration and permission failures are recorded in the top-level `scan_errors` array and set `batch_status` to `failed`. Resource-limit exhaustion records a scan error and sets `batch_status` to `truncated`. A completed scan with no scan-level failure uses `batch_status: "completed"`. Scan-level errors do not inflate `summary.total_files`, `clean_files`, or `error_files`.
 
 ## 4. Additive format classification
 
@@ -136,4 +137,4 @@ The post-audit regression suite contains 193 tests. Exact-head push and PR test 
 
 ## 9. Batch scan aggregate semantics
 
-The batch summary is intentionally not a count of warning-free workflows. A file with warning-only diagnostics has exit code 0 and contributes to clean_files, while its per-file workflow_status may still be issues_found. Likewise, batch_status=completed means directory enumeration and report assembly completed; it does not mean every discovered file was valid. Consumers must inspect each file's workflow_status and analysis_error, plus the top-level exit code. Input, read, directory and scan-limit failures produce exit code 3 and take precedence over workflow-error exit code 1.
+The batch summary is intentionally not a count of warning-free workflows. A file with warning-only diagnostics has exit code 0 and contributes to clean_files, while its per-file workflow_status may still be issues_found. `batch_status` describes the directory-scan operation, not the validity of individual workflows. `completed` means enumeration and report assembly completed; `truncated` means a configured scan resource limit stopped enumeration or analysis; `failed` means directory enumeration, permission, or directory access failed. Scan-level failures are represented in `scan_errors`, not as synthetic entries in `files`, and do not contribute to per-file totals. Consumers must inspect each file's workflow_status and analysis_error, plus the top-level exit code. Input, read, directory and scan-limit failures produce exit code 3 and take precedence over workflow-error exit code 1.
