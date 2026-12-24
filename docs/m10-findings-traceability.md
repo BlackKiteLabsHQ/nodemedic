@@ -4,7 +4,7 @@
 **Work package:** M10-A (P0) — v0.1 findings and corrective audit  
 **Branch:** feature/m10-v0.2-planning  
 **Audit reconciliation:** 2026-12-24
-**Status:** Original 13 findings are mapped to merged PR history; classification arithmetic is corrected (13/13). A separate post-audit hardening pass addresses newly reproduced parser, graph, reporter, CLI and build-pipeline defects. Exact-head push and PR test, packaging and standalone CI passed on a581f699; final owner disposition and independent review remain open.
+**Status:** Original 13 findings are mapped to merged PR history; classification arithmetic is corrected (13/13). The a581f699 hardening candidate passed its recorded exact-head CI and artifact inspection. A subsequent source audit identified additional parser-budget and incomplete-scan output-safety gaps, now corrected with regression tests; exact-head CI for those follow-up changes is pending. Final owner disposition and independent review remain open.
 
 ## Method
 
@@ -92,3 +92,18 @@ Exact-head verification for commit `e9922254cc52aaa7f891ed5f93cc3f2111761390f8ae
 ## Next step
 
 The source mapping to merged PR history is complete; keep M10-A open until the repository owner reviews and approves the 13 final classifications/dispositions. M10-D/F implementation and expanded standalone CLI smoke tests were verified on the earlier candidate. Exact-head CI on e9922254 is historical pre-hardening evidence; final post-audit push and PR workflows passed on a581f699. Independent human review remains a separate blocker.
+
+## Supplemental code audit — 2026-12-24
+
+A follow-up source audit after the a581f699 verification found four additional issues outside the original 13-finding register:
+
+| Area | Confirmed gap | Correction | Regression/evidence |
+|---|---|---|---|
+| Parser resource accounting | The iterator excluded every `subgraphs` key from generic traversal, including malformed non-array values. Nested data under such a value could bypass JSON-depth and aggregate-entry checks. | Generic traversal now includes malformed non-array values; valid arrays continue through the dedicated bounded subgraph path. | `test_malformed_subgraphs_value_is_still_counted` |
+| Batch report safety | If directory enumeration stopped early, an existing `--output` path not among the discovered candidates could still be replaced even though it might be an undiscovered workflow or hard-link alias. | When enumeration is incomplete and the output path already exists, report writing is refused; partial results remain available on stdout. | `test_incomplete_enumeration_refuses_existing_output_path` |
+| Standalone bundle integrity | The smoke validator verified manifest coverage but did not independently require the executable and all documented distribution notices/provenance files, and did not reject Windows drive/ADS or reserved-name paths in the manifest. | Require the executable and documented bundle files; reject unsafe cross-platform manifest paths before hashing. | Extended standalone smoke test; exact-head workflow pending |
+| Build-directory safety | Standalone assembly rejected a symlinked output directory but did not reject a symlinked `dist` parent before cleanup. | Refuse a symlinked `dist` parent. | Standalone workflow verification pending |
+
+The JSON contract document also contained a duplicated `scan_errors` table row; the duplicate was removed and the incomplete-enumeration output rule documented.
+
+These are supplemental audit findings, not additions to or reclassification of the original 13 entries. They do not change the 13/13 classification arithmetic or close M10-A. Exact-head push and PR tests, packaging validation and standalone builds for these follow-up commits must pass before these corrections are treated as verified. M10-A owner disposition, M10-G independent human review and M10-J explicit owner acceptance remain open.
