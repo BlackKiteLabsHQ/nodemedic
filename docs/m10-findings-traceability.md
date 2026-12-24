@@ -4,7 +4,7 @@
 **Work package:** M10-A (P0) — v0.1 findings and corrective audit  
 **Branch:** feature/m10-v0.2-planning  
 **Audit reconciliation:** 2026-12-24
-**Status:** Original 13 findings are mapped to merged PR history; classification arithmetic is corrected (13/13). The a581f699 hardening candidate and the follow-up candidate 098c2708 passed their recorded exact-head push/PR CI. The latest follow-up added parser-budget, incomplete-scan output-safety and standalone-bundle hardening with regression coverage. Final owner disposition and independent review remain open.
+**Status:** Repository owner approved all 13 proposed finding classifications and dispositions in full on 2026-12-24. M10-A owner disposition is **APPROVED / CLOSED**. F-008 remains open solely as the M10-G independent human-review gate. M10-G and M10-J remain open; this approval is not M10-J acceptance or merge/release authorization.
 
 ## Method
 
@@ -36,7 +36,7 @@ This register is not a substitute for the complete M10 acceptance matrix in [doc
 |---|---:|
 | Deferred feature / limitation | 2 (F-001, F-002) |
 | Implemented corrective deliverables | 5 (F-003, F-004, F-005, F-007, F-011) |
-| Open P1 evidence/approval gate | 1 (F-008) |
+| Open P1 independent-review gate | 1 (F-008; M10-G) |
 | Deferred by approved platform scope | 1 (F-006) |
 | By design / no defect | 2 (F-009, F-010) |
 | Implemented enhancement | 1 (F-012) |
@@ -63,7 +63,7 @@ A repository-wide GitHub issue search returned no standalone issue records for t
 | F-012 — input format detection | M10 approved scope in [M10 plan](m10-plan.md), [PR #10](https://github.com/BlackKiteLabsHQ/nodemedic/pull/10), `src/nodemedic/parser.py`, `tests/test_parser.py`, `tests/test_cli.py` |
 | F-013 — v0.1 source-only release | [PR #8](https://github.com/BlackKiteLabsHQ/nodemedic/pull/8) approved GitHub-only distribution decision; no retroactive asset change |
 
-The source mapping is now reconciled to the available merged PR history; no separate issue IDs exist to add. M10-A remains open until the repository owner reviews and approves the final disposition of each entry. This approval is separate from independent human implementation/expected-result review.
+The source mapping is reconciled to the available merged PR history; no separate issue IDs exist to add. The repository owner approved all 13 classifications and dispositions on 2026-12-24. This closes M10-A only; independent human implementation/expected-result review remains a separate M10-G gate.
 
 ## Regression and verification evidence
 
@@ -83,15 +83,15 @@ Exact-head verification for commit `e9922254cc52aaa7f891ed5f93cc3f2111761390f8ae
 
 | Criterion | Status |
 |---|---|
-| Every accepted finding has a disposition | Partial — 13 entries classified and mapped to available merged PR sources; final owner disposition remains pending |
+| Every accepted finding has a disposition | Complete — repository owner approved all 13 classifications and dispositions on 2026-12-24; F-008 remains open under the separate M10-G independent-review gate |
 | Confirmed corrections have regression coverage | Partial — existing tests cover identified parser/engine behavior; no claim that all accepted v0.1 findings were reproduced |
 | Deferred items have owner-facing rationale | Complete for F-001, F-002 and F-006 as v0.3 backlog deferrals, and F-013 as a v0.1 release decision |
 | Test evidence is tied to the verified candidate | Complete for verified head `e9922254`; the documentation/build-notice changes and expanded binary smoke test passed exact-head push and PR CI |
-| Traceability documentation reflects current code | Updated 2026-12-24; source mapping reconciled, final owner disposition remains open |
+| Traceability documentation reflects current code | Complete for this owner-disposition record; technical evidence and limitations remain as documented |
 
 ## Next step
 
-The source mapping to merged PR history is complete; keep M10-A open until the repository owner reviews and approves the 13 final classifications/dispositions. M10-D/F implementation and expanded standalone CLI smoke tests were verified on the earlier candidate. Exact-head CI on e9922254 is historical pre-hardening evidence; final post-audit push and PR workflows passed on a581f699. Independent human review remains a separate blocker.
+The source mapping to merged PR history is complete and the owner has approved all 13 final classifications/dispositions. M10-A is closed. F-008 remains open under M10-G pending independent human review; M10-J remains a separate owner-acceptance gate.
 
 ## Supplemental code audit — 2026-12-24
 
@@ -107,3 +107,32 @@ A follow-up source audit after the a581f699 verification found four additional i
 The JSON contract document also contained a duplicated `scan_errors` table row; the duplicate was removed and the incomplete-enumeration output rule documented.
 
 These are supplemental audit findings, not additions to or reclassification of the original 13 entries. They do not change the 13/13 classification arithmetic or close M10-A. Exact-head source head `098c2708432bc90ab457c5e5140b07212e0989cd0b85e723526429f0e173d94e` passed push and PR Tests (6/6 each; 204 tests), Packaging validation (6/6 each) and Standalone binaries (2/2 each). Run IDs and artifact digests are recorded in [the validation report](m10-validation-report.md). M10-A owner disposition, M10-G independent human review and M10-J explicit owner acceptance remain open.
+
+
+## Owner disposition approval — 2026-12-24
+
+**Decision:** The repository owner approved all 13 proposed classifications and dispositions in full, including the stated limitations. This is the authoritative M10-A owner disposition record and supersedes earlier statements in this document that owner disposition was pending.
+
+| Finding | Owner-approved classification and disposition |
+|---|---|
+| F-001 | **Deferred feature.** Defer NM501 metadata completeness to v0.3; retain the limitation in v0.2 documentation. |
+| F-002 | **Deferred feature / known limitation.** Defer API prompt JSON analysis to v0.3; retain heuristic detection and controlled rejection in v0.2; do not claim API analysis support. |
+| F-003 | **Implemented corrective deliverable.** Windows x86-64 and Linux x86-64 standalone binaries are implemented and have recorded build/packaging/smoke evidence. |
+| F-004 | **Implemented corrective deliverable with limitation.** Parser and scanner resource controls, limits, timeouts and regression coverage are implemented. Internal scan errors still use a file-shaped `ScanResult`; the external batch contract separates scan-level errors, but there is no full internal model redesign. |
+| F-005 | **Implemented corrective deliverable.** Python 3.10, 3.12 and 3.14 are covered by the Ubuntu/Windows CI matrix. |
+| F-006 | **Deferred platform.** Defer macOS binaries/support to v0.3; do not claim v0.2 macOS support. |
+| F-007 | **Implemented performance evidence with limitation.** Synthetic benchmark cases, thresholds and CI artifacts are accepted; real-world performance evidence remains limited. |
+| F-008 | **Open independent-review gate.** The finding classification is accepted, but the required independent human review remains open under M10-G. |
+| F-009 | **No defect identified.** Engine validation handles malformed non-dictionary node entries and reports NM101; no parser normalization change is required. |
+| F-010 | **No defect identified.** Engine validation handles malformed link entries and reports NM301; no parser normalization change is required. |
+| F-011 | **Implemented distribution evidence with limitation.** SBOM generation/schema validation, licence notices and checksum verification are implemented. Final owner review of redistribution obligations remains separate. |
+| F-012 | **Implemented enhancement.** Input-format detection distinguishes saved UI workflows, API-shaped prompts and unknown formats; heuristic limitations remain documented. |
+| F-013 | **No defect under approved policy.** v0.1.0 remains a source/tag-only release under the approved GitHub-only distribution policy; no retroactive binary assets are required. |
+
+**Classification arithmetic (13 total):** 5 implemented corrective deliverables (F-003, F-004, F-005, F-007, F-011); 2 deferred features/limitations (F-001, F-002); 1 deferred platform (F-006); 2 no-defect findings (F-009, F-010); 1 implemented enhancement (F-012); 1 no-defect-by-policy finding (F-013); and 1 accepted finding whose independent-review gate remains open (F-008). These categories describe the 13 finding dispositions and do not imply that all M10 acceptance gates are closed.
+
+**Gate state after approval:**
+- **M10-A: APPROVED / CLOSED** — all 13 owner dispositions accepted.
+- **M10-G: OPEN** — independent human blind review remains required; F-008 stays open.
+- **M10-J: OPEN** — explicit owner acceptance of M10 has not been given.
+- **Merge/release: NOT AUTHORIZED** — PR #10 remains draft and unmerged; no tag, release publication or release-asset upload is authorized by this decision.
