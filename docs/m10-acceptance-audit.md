@@ -247,8 +247,24 @@ The candidate now contains regression-backed corrections for those issues. In pa
 
 The audit also corrected the findings classification table (13 entries now sum to 13), stale JSON-format/version/test-count documentation, the PLAN closing status, the misleading warning-only golden fixture name, and the documentation link check's treatment of inline code.
 
-Local verification: 192 tests passed, 21 Markdown checks passed, compileall passed, the synthetic benchmark met its configured budgets, and git diff --check passed. Fresh exact-head push/PR CI for the hardening candidate is still required.
+Local verification: Initial local run: 192 tests passed before the final integer-boundary regression; the final exact-head CI ran 193 tests successfully, and 21 Markdown checks passed, compileall passed, the synthetic benchmark met its configured budgets, and git diff --check passed. Fresh exact-head push/PR CI for the hardening candidate is still required.
 
 The sibling-definition behavior was not treated as an unsupported guess: current ComfyUI traversal registers definitions before validating graph nodes, and the upstream frontend issue record documents and closes a sibling-definition ordering bug. The NodeMedic regression now verifies a nested definition can resolve a sibling in its parent definition list.
 
 **Gate status remains unchanged:** M10-A owner disposition, M10-G independent human review and M10-J owner acceptance are open. This update does not mark M10 complete or make PR #10 merge-ready.
+
+
+### 3.12 Final post-audit exact-head CI and standalone bundle inspection — 2026-12-24
+
+Verified candidate head: a581f6998cad3e821194f72b5206345635cea861f0ec1a244c09e1c08aebe7a1.
+
+- Push Tests: run 51628701179, 6/6 jobs passed; logs confirm 193 tests passed.
+- Push Packaging validation: run 51628701150, 6/6 jobs passed.
+- Push Standalone binaries: run 51628701054, 2/2 jobs passed.
+- PR Tests: run 51628709413, 6/6 jobs passed.
+- PR Packaging validation: run 51628709405, 6/6 jobs passed.
+- PR Standalone binaries: run 51628709402, 2/2 jobs passed.
+
+The Windows x86-64 and Linux x86-64/glibc 2.35 push artifacts were downloaded and inspected. All eight manifest-listed hashes matched in both bundles. Each bundle contains the application executable, NodeMedic licence, Python and PyInstaller notices, CycloneDX 1.6 SBOM, provenance, performance record and README. Both SBOMs contain Python and the PyInstaller bootloader and were validated against the pinned CycloneDX 1.6.1 schema. BUILD-INFO records the exact candidate head, Python 3.14.11 and PyInstaller 6.22.3. The extended standalone CLI contract passed on both platforms.
+
+**Technical CI and artifact gates are complete for this candidate.** This does not satisfy M10-G: the required independent blind review of the synthetic expected-result corpus remains outstanding. M10-A final owner disposition and M10-J explicit owner acceptance also remain open. PR #10 must remain draft/unmerged until those gates close.
