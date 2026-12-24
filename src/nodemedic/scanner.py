@@ -15,13 +15,18 @@ MAX_SCAN_SECONDS = 120.0
 MAX_SCAN_ENTRIES = 100_000  # Total directory entries (files + subdirs)
 
 
-def _scan_limit_result(directory: Path, message: str) -> ScanResult:
+def _scan_limit_result(directory: Path, message: str, error_type: str = "scan_limit") -> ScanResult:
+    """Create a scan limit result.
+
+    error_type should be one of: "scan_limit", "permission", "enumeration".
+    The file_path is set to the directory only when the error prevents
+    file enumeration entirely; partial results use actual file paths.
+    """
     return ScanResult(
         file_path=str(directory),
         analysis_error={
-            "type": "scan_limit_error",
+            "type": error_type,
             "message": message,
-            "file": str(directory),
         },
         exit_code=3,
         format="unknown",
@@ -132,7 +137,11 @@ def scan_directory(directory_path: str, recursive: bool = False) -> list[ScanRes
     paths, walk_error = _enumerate_json_paths(directory, recursive, started)
     results: list[ScanResult] = []
     if walk_error:
-        results.append(_scan_limit_result(directory, walk_error))
+        # Distinguish enumeration failures from resource-limit truncation.
+        if "Could not enumerate" in walk_error:
+            results.append(_scan_limit_result(directory, walk_error, error_type="enumeration"))
+        else:
+            results.append(_scan_limit_result(directory, walk_error))
 
     deadline = started + MAX_SCAN_SECONDS
     for path in paths:
@@ -141,6 +150,7 @@ def scan_directory(directory_path: str, recursive: bool = False) -> list[ScanRes
                 _scan_limit_result(
                     directory,
                     f"Directory analysis exceeded the {MAX_SCAN_SECONDS:.0f}-second time limit.",
+                    error_type="scan_limit",
                 )
             )
             break

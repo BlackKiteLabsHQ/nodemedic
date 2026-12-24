@@ -30,9 +30,19 @@ def build_parser() -> argparse.ArgumentParser:
 
 def _same_file(input_path: Path, output_path: Path) -> bool:
     try:
-        if input_path.resolve() == output_path.resolve():
+        input_resolved = input_path.resolve()
+        output_resolved = output_path.resolve()
+        if input_resolved == output_resolved:
             return True
-        return output_path.exists() and os.path.samefile(input_path, output_path)
+        # Only check samefile if input file exists — avoid misclassifying
+        # a missing input and an existing output as the same file.
+        # Also handle the case where output doesn't exist yet (e.g. during
+        # scan + write), which should not be treated as the same file.
+        if not input_path.exists():
+            return False
+        if not output_path.exists():
+            return False
+        return os.path.samefile(input_path, output_path)
     except OSError:
         return True
 

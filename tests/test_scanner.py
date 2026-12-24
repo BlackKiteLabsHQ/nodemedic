@@ -34,7 +34,7 @@ class ScannerSymlinkTests(unittest.TestCase):
             ), patch.object(scanner.os, "walk", side_effect=AssertionError("os.walk must not be used")):
                 results = scan_directory(str(root), recursive=False)
             self.assertEqual(len(yielded), 3)
-            self.assertEqual(results[0].analysis_error["type"], "scan_limit_error")
+            self.assertEqual(results[0].analysis_error["type"], "scan_limit")
 
     def test_recursive_enumeration_is_incremental_and_bounded(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -61,7 +61,7 @@ class ScannerSymlinkTests(unittest.TestCase):
             ), patch.object(scanner.os, "walk", side_effect=AssertionError("os.walk must not be used")):
                 results = scan_directory(str(root), recursive=True)
             self.assertEqual(len(yielded), 3)
-            self.assertEqual(results[0].analysis_error["type"], "scan_limit_error")
+            self.assertEqual(results[0].analysis_error["type"], "scan_limit")
 
     def test_recursive_scan_does_not_traverse_symlinked_directories(self):
         with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as outside:
@@ -81,7 +81,7 @@ class ScannerSymlinkTests(unittest.TestCase):
             (root / "b.json").write_text('{"nodes":[],"links":[]}', encoding="utf-8")
             with patch.object(scanner, "MAX_SCAN_FILES", 1):
                 results = scan_directory(str(root))
-        self.assertTrue(any(result.analysis_error and result.analysis_error["type"] == "scan_limit_error" for result in results))
+        self.assertTrue(any(result.analysis_error and result.analysis_error["type"] == "scan_limit" for result in results))
 
     def test_recursive_scan_depth_limit_is_reported(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -89,13 +89,13 @@ class ScannerSymlinkTests(unittest.TestCase):
             (root / "child").mkdir()
             with patch.object(scanner, "MAX_SCAN_DEPTH", 0):
                 results = scan_directory(str(root), recursive=True)
-        self.assertEqual(results[0].analysis_error["type"], "scan_limit_error")
+        self.assertEqual(results[0].analysis_error["type"], "scan_limit")
 
     def test_batch_time_limit_is_reported(self):
         with tempfile.TemporaryDirectory() as directory:
             with patch.object(scanner, "MAX_SCAN_SECONDS", -1):
                 results = scan_directory(directory, recursive=True)
-        self.assertEqual(results[0].analysis_error["type"], "scan_limit_error")
+        self.assertEqual(results[0].analysis_error["type"], "scan_limit")
 
     def test_recursive_scan_does_not_follow_symlinked_json_files(self):
         with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as outside:
