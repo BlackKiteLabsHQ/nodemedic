@@ -1,7 +1,7 @@
 {
   "2": {
     "inputs": {
-      "ckpt_name": "DreamShaper_8_pruned.safetensors"
+      "ckpt_name": "example-checkpoint.safetensors"
     },
     "class_type": "CheckpointLoaderSimple",
     "_meta": {

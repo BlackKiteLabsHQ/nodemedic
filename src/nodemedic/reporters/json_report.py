@@ -5,7 +5,7 @@ from nodemedic.models import Diagnostic, Severity, ScanResult
 
 SCHEMA_VERSION = "1.0"
 
-def render(diagnostics: list[Diagnostic], *, analysis_error: dict[str, Any] | None = None) -> str:
+def render(diagnostics: list[Diagnostic], *, analysis_error: dict[str, Any] | None = None, workflow_format: str = "unknown") -> str:
     """Serialize workflow findings separately from analysis failures."""
     errors = sum(item.severity.value == "error" for item in diagnostics)
     warnings = sum(item.severity.value == "warning" for item in diagnostics)
@@ -13,6 +13,7 @@ def render(diagnostics: list[Diagnostic], *, analysis_error: dict[str, Any] | No
     failed = analysis_error is not None
     payload = {
         "schema_version": SCHEMA_VERSION,
+        "format": workflow_format,
         "analysis_status": "failed" if failed else "completed",
         "workflow_status": "not_analyzed" if failed else ("issues_found" if diagnostics else "clean"),
         "analysis_error": analysis_error,
@@ -37,9 +38,25 @@ def render_batch(results: list[ScanResult]) -> str:
     total_errors = 0
     total_warnings = 0
     total_info = 0
+    scan_errors: list[dict[str, Any]] = []
+    scan_statuses: list[str] = []
 
     for result in results:
-        file_payload: dict[str, Any] = {"file": result.file_path, "exit_code": result.exit_code}
+        if result.analysis_error is not None and result.analysis_error.get("type") in {
+            "scan_limit", "permission", "enumeration", "directory_error", "output_path_error"
+        }:
+            error_type = result.analysis_error.get("type", "enumeration")
+            scan_errors.append({
+                "type": error_type,
+                "directory": result.file_path,
+                "message": result.analysis_error.get("message", "Directory scan failed."),
+            })
+            scan_statuses.append(
+                "truncated" if error_type == "scan_limit" else "failed"
+            )
+            continue
+
+        file_payload: dict[str, Any] = {"file": result.file_path, "exit_code": result.exit_code, "format": result.format}
         if result.analysis_error is not None:
             error_files += 1
             file_payload["analysis_error"] = result.analysis_error
@@ -77,9 +94,15 @@ def render_batch(results: list[ScanResult]) -> str:
                     total_info += 1
         files.append(file_payload)
 
+    batch_status = (
+        "failed" if "failed" in scan_statuses
+        else "truncated" if "truncated" in scan_statuses
+        else "completed"
+    )
     payload = {
         "schema_version": SCHEMA_VERSION,
-        "batch_status": "completed",
+        "batch_status": batch_status,
+        "scan_errors": scan_errors,
         "files": files,
         "summary": {
             "total_files": len(files),

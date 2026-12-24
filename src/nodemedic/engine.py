@@ -1,5 +1,6 @@
 """Static validation for ComfyUI workflow graphs and nested subgraphs."""
 
+import time
 from uuid import UUID
 
 from nodemedic.diagnostics import error, warning
@@ -7,30 +8,60 @@ from nodemedic.models import Diagnostic, ParsedWorkflow
 
 
 _BOUNDARY_NODE_IDS = {-10, -20}
+MAX_ANALYSIS_SECONDS = 15.0
+
+
+class AnalysisLimitError(Exception):
+    """Raised when analysis exceeds its fixed wall-clock budget."""
+
+
+def _check_deadline(deadline):
+    if time.monotonic() > deadline:
+        raise AnalysisLimitError(
+            f"Workflow analysis exceeded the {MAX_ANALYSIS_SECONDS:.0f}-second time limit."
+        )
 
 
 def _is_identifier(value):
     return isinstance(value, (str, int)) and not isinstance(value, bool)
 
 
-def _looks_like_guid(value):
+def _canonical_guid(value):
+    """Return the canonical UUID spelling, or None for non-UUID values."""
     if not isinstance(value, str):
-        return False
+        return None
     try:
-        UUID(value)
-        return True
+        return str(UUID(value))
     except ValueError:
-        return False
+        return None
+
+
+def _looks_like_guid(value):
+    return _canonical_guid(value) is not None
 
 
 def _index_definitions(raw_definitions):
+    """Index the first definition for each canonical UUID deterministically."""
     if not isinstance(raw_definitions, list):
         return {}
-    return {
-        item.get("id"): item
-        for item in raw_definitions
-        if isinstance(item, dict) and _looks_like_guid(item.get("id"))
-    }
+    index = {}
+    for item in raw_definitions:
+        if not isinstance(item, dict):
+            continue
+        definition_id = _canonical_guid(item.get("id"))
+        if definition_id is not None:
+            index.setdefault(definition_id, item)
+    return index
+
+
+def _definition_scope(inherited, sibling_index, definition):
+    """Build a definition scope including parent, siblings, and nested children."""
+    scope = dict(inherited)
+    scope.update(sibling_index)
+    nested = definition.get("definitions", {})
+    if isinstance(nested, dict):
+        scope.update(_index_definitions(nested.get("subgraphs", [])))
+    return scope
 
 
 def analyze_workflow(workflow: ParsedWorkflow) -> list[Diagnostic]:
@@ -50,20 +81,22 @@ def analyze_workflow(workflow: ParsedWorkflow) -> list[Diagnostic]:
     decides *diagnostics*.
     """
     findings: list[Diagnostic] = []
+    deadline = time.monotonic() + MAX_ANALYSIS_SECONDS
     _validate_graph(
         workflow.source, "$", str(workflow.file_path), findings,
         is_definition=False, definition_stack=(),
         definition_index=_index_definitions(workflow.definitions.get("subgraphs", [])),
         visited_definitions=set(),
         seen_node_ids=set(),
-        seen_link_ids=set(),
+        seen_link_ids=set(), deadline=deadline,
     )
     return findings
 
 
 def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                     definition_stack, definition_index, visited_definitions,
-                    seen_node_ids, seen_link_ids):
+                    seen_node_ids, seen_link_ids, deadline):
+    _check_deadline(deadline)
     raw_nodes = graph.get("nodes", [])
     raw_links = graph.get("links")
     if raw_links is None:
@@ -85,6 +118,7 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
 
     nodes_by_id = {}
     for index, node in enumerate(raw_nodes):
+        _check_deadline(deadline)
         node_path = f"{graph_path}.nodes[{index}]"
         if not isinstance(node, dict):
             findings.append(error(
@@ -140,6 +174,7 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                 ))
             else:
                 for slot_index, slot in enumerate(slots):
+                    _check_deadline(deadline)
                     if not isinstance(slot, dict):
                         findings.append(error(
                             "NM103", "Invalid node slot entry",
@@ -155,35 +190,57 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
 
     links_by_id = {}
     for index, link in enumerate(raw_links):
+        _check_deadline(deadline)
         link_path = f"{graph_path}.links[{index}]"
-        if not isinstance(link, list) or len(link) != 6:
+        if isinstance(link, list) and len(link) == 6:
+            normalized_link = tuple(link)
+            field_paths = ("[0]", "[1]", "[2]", "[3]", "[4]", "[5]")
+        elif is_definition and isinstance(link, dict):
+            # Current ComfyUI subgraph definitions serialize links as objects,
+            # while root-graph links remain six-element arrays.
+            link_fields = (
+                "id", "origin_id", "origin_slot", "target_id", "target_slot", "type"
+            )
+            if not all(field in link for field in link_fields):
+                findings.append(error(
+                    "NM301", "Malformed workflow link",
+                    f"Subgraph link object at index {index} is missing one or more "
+                    "required fields (id, origin_id, origin_slot, target_id, target_slot, type).",
+                    file_path, json_path=link_path,
+                    remediation="Re-save the workflow in ComfyUI or inspect the malformed link object.",
+                ))
+                continue
+            normalized_link = tuple(link[field] for field in link_fields)
+            field_paths = tuple(f".{field}" for field in link_fields)
+        else:
+            expected = "a six-value array or subgraph link object" if is_definition else "a six-value array"
             findings.append(error(
                 "NM301", "Malformed workflow link",
-                f"Link entry at index {index} must be an array of six values.",
+                f"Link entry at index {index} must be {expected}.",
                 file_path, json_path=link_path,
                 remediation="Re-save the workflow in ComfyUI or inspect the malformed link.",
             ))
             continue
-        link_id, origin_id, origin_slot, target_id, target_slot, _link_type = link
+
+        link_id, origin_id, origin_slot, target_id, target_slot, link_type = normalized_link
         if not _is_identifier(link_id):
             findings.append(error(
                 "NM301", "Invalid link ID", "Link has an invalid ID.",
-                file_path, json_path=f"{link_path}[0]",
+                file_path, json_path=f"{link_path}{field_paths[0]}",
             ))
             continue
-        link_type = _link_type
         if link_type is not None and not isinstance(link_type, str):
             findings.append(error(
                 "NM301", "Invalid link type",
-                f"Link {link_id!r} has a non-string type field at index 5 "
+                f"Link {link_id!r} has a non-string type field "
                 f"(expected a string or null per the ComfyUI link format).",
-                file_path, json_path=f"{link_path}[5]", link_id=link_id,
+                file_path, json_path=f"{link_path}{field_paths[5]}", link_id=link_id,
             ))
         if link_id in links_by_id:
             findings.append(error(
                 "NM304", "Duplicate link ID",
                 f"Link ID {link_id!r} appears more than once in this graph.",
-                file_path, json_path=f"{link_path}[0]", link_id=link_id,
+                file_path, json_path=f"{link_path}{field_paths[0]}", link_id=link_id,
                 remediation="Ensure each workflow link has a unique ID.",
             ))
             continue
@@ -191,11 +248,11 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
             findings.append(error(
                 "NM304", "Duplicate link ID across graph scopes",
                 f"Link ID {link_id!r} is reused in another graph definition.",
-                file_path, json_path=f"{link_path}[0]", link_id=link_id,
+                file_path, json_path=f"{link_path}{field_paths[0]}", link_id=link_id,
                 remediation="Assign link IDs that are unique throughout the workflow and its subgraphs.",
             ))
         seen_link_ids.add(link_id)
-        links_by_id[link_id] = link
+        links_by_id[link_id] = normalized_link
 
         for node_id, slot, slot_field, label, tuple_index in (
             (origin_id, origin_slot, "outputs", "source", 2),
@@ -206,7 +263,7 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                 findings.append(error(
                     "NM301", f"Invalid link {label}",
                     f"Link {link_id!r} has an invalid {label} node ID.",
-                    file_path, json_path=f"{link_path}[{node_field_index}]",
+                    file_path, json_path=f"{link_path}{field_paths[node_field_index]}",
                     link_id=link_id,
                 ))
                 continue
@@ -214,7 +271,7 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                 findings.append(error(
                     "NM302", f"Missing {label} node",
                     f"Link {link_id!r} references missing {label} node {node_id!r}.",
-                    file_path, json_path=f"{link_path}[{node_field_index}]",
+                    file_path, json_path=f"{link_path}{field_paths[node_field_index]}",
                     link_id=link_id,
                     remediation="Restore the referenced node or remove the broken connection.",
                 ))
@@ -223,7 +280,7 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                 findings.append(warning(
                     "NM303", "Invalid connection slot",
                     f"Link {link_id!r} has an invalid {label} slot index.",
-                    file_path, json_path=f"{link_path}[{tuple_index}]",
+                    file_path, json_path=f"{link_path}{field_paths[tuple_index]}",
                     link_id=link_id,
                 ))
                 continue
@@ -236,13 +293,13 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                         "NM303", "Connection slot out of range",
                         f"Link {link_id!r} references {label} slot {slot}, but node "
                         f"{node_id!r} has {len(slots)} {slot_field}.",
-                        file_path, json_path=f"{link_path}[{tuple_index}]",
+                        file_path, json_path=f"{link_path}{field_paths[tuple_index]}",
                         node_id=node_id, link_id=link_id,
                     ))
 
-    _validate_node_link_references(nodes_by_id, links_by_id, file_path, findings)
+    _validate_node_link_references(nodes_by_id, links_by_id, file_path, findings, deadline)
     _validate_link_endpoints_against_node_slots(
-        nodes_by_id, links_by_id, file_path, findings
+        nodes_by_id, links_by_id, file_path, findings, deadline
     )
 
     raw_definitions = graph.get("definitions", {})
@@ -268,6 +325,7 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
     child_index = _index_definitions(child_definitions)
     seen_definition_ids = set()
     for index, definition in enumerate(child_definitions):
+        _check_deadline(deadline)
         if not isinstance(definition, dict) or not _looks_like_guid(definition.get("id")):
             findings.append(error(
                 "NM402", "Invalid subgraph definition",
@@ -275,7 +333,7 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                 file_path, json_path=f"{graph_path}.definitions.subgraphs[{index}]",
             ))
             continue
-        definition_id = definition["id"]
+        definition_id = _canonical_guid(definition["id"])
         if definition_id in seen_definition_ids:
             findings.append(error(
                 "NM402", "Duplicate subgraph definition ID",
@@ -285,10 +343,12 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
         seen_definition_ids.add(definition_id)
 
     for node_id, (node, node_path) in nodes_by_id.items():
+        _check_deadline(deadline)
         node_type = node.get("type")
         if not _looks_like_guid(node_type):
             continue
-        if node_type in definition_stack:
+        canonical_node_type = _canonical_guid(node_type)
+        if canonical_node_type in definition_stack:
             findings.append(error(
                 "NM404", "Recursive subgraph reference",
                 f"Subgraph definition {node_type!r} recursively references itself.",
@@ -296,7 +356,7 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                 remediation="Break the recursive subgraph reference.",
             ))
             continue
-        definition = definition_index.get(node_type)
+        definition = definition_index.get(canonical_node_type)
         if definition is None:
             code = "NM403" if is_definition else "NM401"
             findings.append(error(
@@ -307,12 +367,15 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                 remediation="Restore the matching subgraph definition or correct the instance type ID.",
             ))
             continue
-        if node_type in visited_definitions:
+        if id(definition) in visited_definitions:
             continue
-        visited_definitions.add(node_type)
+        visited_definitions.add(id(definition))
         if (
             not isinstance(definition.get("nodes"), list)
-            or not isinstance(definition.get("links"), list)
+            or (
+                definition.get("links") is not None
+                and not isinstance(definition.get("links"), list)
+            )
             or not isinstance(definition.get("inputNode"), dict)
             or not isinstance(definition.get("outputNode"), dict)
         ):
@@ -326,24 +389,28 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
         _validate_graph(
             definition, f"{graph_path}.definitions.subgraphs[{node_type}]",
             file_path, findings, is_definition=True,
-            definition_stack=definition_stack + (node_type,),
-            definition_index=_index_definitions(
-                definition.get("definitions", {}).get("subgraphs", [])
-                if isinstance(definition.get("definitions", {}), dict) else []
-            ),
+            definition_stack=definition_stack + (canonical_node_type,),
+            definition_index=_definition_scope(definition_index, child_index, definition),
             visited_definitions=visited_definitions,
             seen_node_ids=seen_node_ids,
-            seen_link_ids=seen_link_ids,
+            seen_link_ids=seen_link_ids, deadline=deadline,
         )
 
     # Validate definitions even when no instance node currently uses them.
-    for definition_id, definition in child_index.items():
-        if definition_id in visited_definitions or definition_id in definition_stack:
+    for definition in child_definitions:
+        _check_deadline(deadline)
+        if not isinstance(definition, dict):
             continue
-        visited_definitions.add(definition_id)
+        definition_id = _canonical_guid(definition.get("id"))
+        if definition_id is None or id(definition) in visited_definitions:
+            continue
+        visited_definitions.add(id(definition))
         if (
             not isinstance(definition.get("nodes"), list)
-            or not isinstance(definition.get("links"), list)
+            or (
+                definition.get("links") is not None
+                and not isinstance(definition.get("links"), list)
+            )
             or not isinstance(definition.get("inputNode"), dict)
             or not isinstance(definition.get("outputNode"), dict)
         ):
@@ -357,21 +424,20 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
             definition, f"{graph_path}.definitions.subgraphs[{definition_id}]",
             file_path, findings, is_definition=True,
             definition_stack=definition_stack + (definition_id,),
-            definition_index=_index_definitions(
-                definition.get("definitions", {}).get("subgraphs", [])
-                if isinstance(definition.get("definitions", {}), dict) else []
-            ),
+            definition_index=_definition_scope(definition_index, child_index, definition),
             visited_definitions=visited_definitions,
             seen_node_ids=seen_node_ids,
-            seen_link_ids=seen_link_ids,
+            seen_link_ids=seen_link_ids, deadline=deadline,
         )
 
 
-def _validate_node_link_references(nodes_by_id, links_by_id, file_path, findings):
+def _validate_node_link_references(nodes_by_id, links_by_id, file_path, findings, deadline):
     for node_id, (node, node_path) in nodes_by_id.items():
+        _check_deadline(deadline)
         inputs = node.get("inputs")
         if isinstance(inputs, list):
             for slot_index, slot in enumerate(inputs):
+                _check_deadline(deadline)
                 if not isinstance(slot, dict) or slot.get("link") is None:
                     continue
                 link_id = slot.get("link")
@@ -396,6 +462,7 @@ def _validate_node_link_references(nodes_by_id, links_by_id, file_path, findings
         outputs = node.get("outputs")
         if isinstance(outputs, list):
             for slot_index, slot in enumerate(outputs):
+                _check_deadline(deadline)
                 if not isinstance(slot, dict):
                     continue
                 refs = slot.get("links")
@@ -410,6 +477,7 @@ def _validate_node_link_references(nodes_by_id, links_by_id, file_path, findings
                     ))
                     continue
                 for link_id in refs:
+                    _check_deadline(deadline)
                     if not _is_identifier(link_id):
                         findings.append(error(
                             "NM301", "Invalid link reference",
@@ -430,9 +498,10 @@ def _validate_node_link_references(nodes_by_id, links_by_id, file_path, findings
                         ))
 
 
-def _validate_link_endpoints_against_node_slots(nodes_by_id, links_by_id, file_path, findings):
+def _validate_link_endpoints_against_node_slots(nodes_by_id, links_by_id, file_path, findings, deadline):
     """Check graph links against explicit per-node input/output link references."""
     for link_id, link in links_by_id.items():
+        _check_deadline(deadline)
         _link_id, origin_id, origin_slot, target_id, target_slot, _link_type = link
         source_record = nodes_by_id.get(origin_id)
         if source_record and isinstance(origin_slot, int) and not isinstance(origin_slot, bool):
@@ -456,7 +525,7 @@ def _validate_link_endpoints_against_node_slots(nodes_by_id, links_by_id, file_p
             inputs = target.get("inputs")
             if isinstance(inputs, list) and 0 <= target_slot < len(inputs):
                 slot = inputs[target_slot]
-                if isinstance(slot, dict) and "link" in slot and slot.get("link") is None:
+                if isinstance(slot, dict) and "link" in slot and slot.get("link") != link_id:
                     findings.append(warning(
                         "NM305", "Inconsistent node input link reference",
                         f"Graph link {link_id!r} targets node {target_id!r} input slot "

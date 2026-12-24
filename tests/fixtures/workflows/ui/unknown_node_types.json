@@ -1,0 +1,27 @@
+{
+  "nodes": [
+    {
+      "id": 1,
+      "type": "UnknownCustomNode",
+      "inputs": [
+        {"name": "input_a", "type": "*", "link": null}
+      ],
+      "outputs": [
+        {"name": "output_a", "type": "*", "links": []}
+      ],
+      "widgets_values": ["hello", 42, 3.14, true, null],
+      "widgets_values_named": {"text": "hello", "count": 42, "ratio": 3.14, "flag": true, "empty": null}
+    },
+    {
+      "id": 2,
+      "type": "AnotherUnknownNode",
+      "inputs": [],
+      "outputs": [
+        {"name": "result", "type": "IMAGE", "links": []}
+      ],
+      "widgets_values": [],
+      "widgets_values_named": {}
+    }
+  ],
+  "links": []
+}

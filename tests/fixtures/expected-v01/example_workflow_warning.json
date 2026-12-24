@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "analysis_status": "completed",
+  "workflow_status": "issues_found",
+  "analysis_error": null,
+  "diagnostics": [
+    {
+      "code": "NM305",
+      "severity": "warning",
+      "title": "Inconsistent node input link reference",
+      "message": "Graph link 2 targets node 3 input slot 2, but that slot references None.",
+      "file": "tests/fixtures/workflows/realworld/example_workflow.json",
+      "json_path": "$.nodes[2].inputs[2].link",
+      "node_id": 3,
+      "link_id": 2,
+      "remediation": null,
+      "details": {}
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "errors": 0,
+    "warnings": 1,
+    "info": 0
+  }
+}

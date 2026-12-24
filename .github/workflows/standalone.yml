@@ -1,0 +1,159 @@
+name: Standalone binaries
+
+on:
+  push:
+    branches: ["main", "feature/**"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  standalone:
+    name: Build and smoke-test ${{ matrix.target }}
+    env:
+      PYTHONHASHSEED: "1"
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x86_64-glibc-2.35
+            runner: ubuntu-22.04
+            python-version: "3.14"
+          - target: windows-x86_64
+            runner: windows-2022
+            python-version: "3.14"
+    steps:
+      - name: Check out source commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+
+      - name: Show checked-out revision
+        shell: bash
+        run: |
+          echo "GitHub SHA: ${GITHUB_SHA}"
+          git rev-parse HEAD
+          git status --short --branch
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install NodeMedic and pinned binary build tools
+        run: |
+          python -m pip install --no-deps .
+          python -m pip install --requirement requirements-standalone-build.txt
+
+      - name: Resolve NodeMedic version from installed package metadata
+        id: version
+        shell: bash
+        run: |
+          VERSION=$(python -c "import importlib.metadata; print(importlib.metadata.version('nodemedic'))")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Set reproducible source epoch
+        shell: bash
+        run: |
+          EPOCH=$(git show -s --format=%ct "$GITHUB_SHA")
+          echo "SOURCE_DATE_EPOCH=$EPOCH" >> "$GITHUB_ENV"
+
+      - name: Build one-file executable
+        run: >-
+          python -m PyInstaller --clean --noconfirm --onefile --console
+          --name nodemedic --paths src
+          --distpath dist --workpath build/pyinstaller --specpath build/pyinstaller
+          src/nodemedic/__main__.py
+
+      - name: Measure binary size, startup and peak RSS
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            python scripts/measure_standalone.py --binary dist/nodemedic.exe --output dist/PERFORMANCE.json
+          else
+            python scripts/measure_standalone.py --binary dist/nodemedic --output dist/PERFORMANCE.json
+          fi
+
+      - name: Assemble notices, SBOM, provenance and checksums
+        run: python scripts/prepare_standalone.py
+
+      - name: Download pinned CycloneDX 1.6.1 schema and verify SHA-256
+        shell: bash
+        run: |
+          mkdir -p build/schemas
+          curl --fail --silent --show-error --location \
+            https://raw.githubusercontent.com/CycloneDX/specification/1.6.1/schema/bom-1.6.schema.json \
+            --output build/schemas/bom-1.6.schema.json
+          python -c "import hashlib,pathlib,sys; p=pathlib.Path('build/schemas/bom-1.6.schema.json'); actual=hashlib.sha256(p.read_bytes()).hexdigest(); expected='efc54d749e32a6e16abd19394b80b4c67d846e12c782e04505130375f94ea541'; print('CycloneDX schema SHA-256:',actual); sys.exit(0 if actual==expected else 'CycloneDX schema hash mismatch')"
+
+      - name: Validate generated CycloneDX SBOM against official schema
+        run: >-
+          python scripts/validate_sbom.py
+          --sbom dist/standalone/SBOM.cyclonedx.json
+          --schema build/schemas/bom-1.6.schema.json
+
+      - name: Exercise standalone CLI contract with Python removed from child PATH
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            python scripts/smoke_standalone.py --binary dist/nodemedic.exe
+          else
+            python scripts/smoke_standalone.py --binary dist/nodemedic
+          fi
+
+      - name: Smoke-test Windows executable without Python on PATH
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:PATH = "$env:SystemRoot\System32"
+          & "$PWD\dist\standalone\nodemedic.exe" --version
+          & "$PWD\dist\standalone\nodemedic.exe" check tests/fixtures/workflows/valid/known_working.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $report = & "$PWD\dist\standalone\nodemedic.exe" check --format json tests/fixtures/workflows/valid/known_working.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $payload = ($report -join "`n") | ConvertFrom-Json
+          if ($payload.format -ne "saved_ui_workflow") { throw "Unexpected JSON report format" }
+
+      - name: Smoke-test Linux executable
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          chmod +x dist/standalone/nodemedic
+          dist/standalone/nodemedic --version
+          dist/standalone/nodemedic check tests/fixtures/workflows/valid/known_working.json
+          dist/standalone/nodemedic check --format json tests/fixtures/workflows/valid/known_working.json > report.json
+          python -c "import json; d=json.load(open('report.json')); assert d['format']=='saved_ui_workflow'"
+          # Verify the binary runs in an isolated container with no Python and no network.
+          docker run --rm --network none \
+            -v "$PWD/dist/standalone:/opt/nodemedic:ro" \
+            ubuntu:22.04@sha256:076e7bf82319619f28dd0aa9c02ab34b055ad37100395b4f49a2ffba04fb5e11 /opt/nodemedic/nodemedic --version
+          docker run --rm --network none \
+            -v "$PWD/dist/standalone:/opt/nodemedic:ro" \
+            -v "$PWD/tests/fixtures/workflows/valid:/workflows:ro" \
+            ubuntu:22.04@sha256:076e7bf82319619f28dd0aa9c02ab34b055ad37100395b4f49a2ffba04fb5e11 /opt/nodemedic/nodemedic check /workflows/known_working.json
+
+      - name: Verify checksums
+        shell: bash
+        run: |
+          cd dist/standalone
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            python -c "import hashlib,pathlib; lines=pathlib.Path('SHA256SUMS.txt').read_text().splitlines(); [(lambda p,h: (_ for _ in ()).throw(SystemExit('checksum mismatch: '+p)) if hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()!=h else None)(line.split('  ',1)[1],line.split('  ',1)[0]) for line in lines]"
+          else
+            sha256sum --check SHA256SUMS.txt
+          fi
+
+      - name: Upload standalone bundle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nodemedic-${{ steps.version.outputs.version }}-${{ matrix.target }}
+          path: dist/standalone/
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,17 @@
+{
+  "nodes": [
+    {
+      "id": 1,
+      "type": "CheckpointLoaderSimple"
+    },
+    {
+      "id": 2,
+      "type": "KSampler",
+      "inputs": [
+        {"name": "model", "type": "MODEL", "link": null}
+      ],
+      "outputs": [{"name": "LATENT", "type": "LATENT", "links": []}]
+    }
+  ],
+  "links": []
+}

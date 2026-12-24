@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "analysis_status": "failed",
+  "workflow_status": "not_analyzed",
+  "analysis_error": {
+    "type": "input_error",
+    "message": "Invalid JSON in 'tests/fixtures/workflows/invalid/invalid_json.json' at line 1, column 2: Expecting property name enclosed in double quotes",
+    "file": "tests/fixtures/workflows/invalid/invalid_json.json"
+  },
+  "diagnostics": [],
+  "summary": {
+    "total": 0,
+    "errors": 0,
+    "warnings": 0,
+    "info": 0
+  }
+}

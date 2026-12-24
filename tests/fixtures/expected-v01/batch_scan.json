@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "batch_status": "completed",
+  "files": [
+    {
+      "file": "tests/fixtures/workflows/realworld/example_workflow.json",
+      "exit_code": 0,
+      "diagnostics": [
+        {
+          "code": "NM305",
+          "severity": "warning",
+          "title": "Inconsistent node input link reference",
+          "message": "Graph link 2 targets node 3 input slot 2, but that slot references None.",
+          "file": "tests/fixtures/workflows/realworld/example_workflow.json",
+          "json_path": "$.nodes[2].inputs[2].link",
+          "node_id": 3,
+          "link_id": 2,
+          "remediation": null,
+          "details": {}
+        }
+      ]
+    },
+    {
+      "file": "tests/fixtures/workflows/unsupported/api_format.json",
+      "exit_code": 3,
+      "analysis_error": {
+        "type": "input_error",
+        "message": "Not a supported ComfyUI UI workflow: expected a top-level 'nodes' array.",
+        "file": "tests/fixtures/workflows/unsupported/api_format.json"
+      },
+      "diagnostics": []
+    },
+    {
+      "file": "tests/fixtures/workflows/valid/known_working.json",
+      "exit_code": 0,
+      "diagnostics": []
+    },
+    {
+      "file": "tests/fixtures/workflows/warnings/broken_connections.json",
+      "exit_code": 0,
+      "diagnostics": [
+        {
+          "code": "NM305",
+          "severity": "warning",
+          "title": "Inconsistent node input link reference",
+          "message": "Graph link 7 targets node 4 input slot 2, but that slot references None.",
+          "file": "tests/fixtures/workflows/warnings/broken_connections.json",
+          "json_path": "$.nodes[2].inputs[2].link",
+          "node_id": 4,
+          "link_id": 7,
+          "remediation": null,
+          "details": {}
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total_files": 4,
+    "clean_files": 3,
+    "error_files": 1,
+    "total_diagnostics": 2,
+    "errors": 0,
+    "warnings": 2,
+    "info": 0
+  }
+}

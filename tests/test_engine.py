@@ -75,11 +75,40 @@ class EngineTests(unittest.TestCase):
         })
         self.assertIn("NM305", {item.code for item in findings})
 
+    def test_conflicting_graph_links_to_single_input_slot_are_reported(self):
+        findings = self.analyze({
+            "nodes": [
+                {"id": 1, "type": "Source", "inputs": [], "outputs": [{"links": [10, 11]}]},
+                {"id": 2, "type": "Target", "inputs": [{"link": 10}], "outputs": []},
+            ],
+            "links": [
+                [10, 1, 0, 2, 0, "IMAGE"],
+                [11, 1, 0, 2, 0, "IMAGE"],
+            ],
+        })
+        mismatches = [item for item in findings if item.code == "NM305" and item.link_id == 11]
+        self.assertEqual(len(mismatches), 1)
+
     def test_malformed_node_slot_metadata_is_reported(self):
         self.assertIn("NM103", self.codes({
             "nodes": [{"id": 1, "type": "A", "inputs": ["bad"]}],
             "links": [],
         }))
+
+    def test_object_form_link_is_not_accepted_in_root_graph(self):
+        findings = self.analyze({
+            "nodes": [
+                {"id": 1, "type": "A", "outputs": [{"links": [10]}]},
+                {"id": 2, "type": "B", "inputs": [{"link": 10}]},
+            ],
+            "links": [{
+                "id": 10, "origin_id": 1, "origin_slot": 0,
+                "target_id": 2, "target_slot": 0, "type": "IMAGE",
+            }],
+        })
+        nm301 = [item for item in findings if item.code == "NM301"]
+        self.assertEqual(len(nm301), 1)
+        self.assertIn("links[0]", nm301[0].json_path)
 
     def test_subgraph_instance_resolves_and_boundary_pseudo_nodes_are_valid(self):
         findings = self.analyze({
@@ -95,6 +124,80 @@ class EngineTests(unittest.TestCase):
         })
         self.assertNotIn("NM401", {item.code for item in findings})
         self.assertNotIn("NM302", {item.code for item in findings})
+
+    def test_referenced_subgraph_definition_accepts_null_links(self):
+        sub_id = "abababab-abab-4bab-8bab-abababababab"
+        findings = self.analyze({
+            "nodes": [{"id": 1, "type": sub_id, "inputs": [], "outputs": []}],
+            "links": [],
+            "definitions": {"subgraphs": [{
+                "id": sub_id,
+                "nodes": [{"id": 2, "type": "Inside", "inputs": [], "outputs": []}],
+                "links": None,
+                "inputNode": {},
+                "outputNode": {},
+            }]},
+        })
+        self.assertNotIn("NM402", {item.code for item in findings})
+
+    def test_unreferenced_subgraph_definition_accepts_null_links(self):
+        findings = self.analyze({
+            "nodes": [],
+            "links": [],
+            "definitions": {"subgraphs": [{
+                "id": "acacacac-acac-4cac-8cac-acacacacacac",
+                "nodes": [{"id": 2, "type": "Inside", "inputs": [], "outputs": []}],
+                "links": None,
+                "inputNode": {},
+                "outputNode": {},
+            }]},
+        })
+        self.assertNotIn("NM402", {item.code for item in findings})
+
+    def test_nested_definition_scope_does_not_leak_to_root_siblings(self):
+        outer_id = "10101010-1010-4010-8010-101010101010"
+        sibling_id = "20202020-2020-4020-8020-202020202020"
+        private_id = "30303030-3030-4030-8030-303030303030"
+        definitions = {"subgraphs": [
+            {
+                "id": outer_id,
+                "nodes": [{"id": 10, "type": private_id, "inputs": [], "outputs": []}],
+                "links": [],
+                "definitions": {"subgraphs": [{
+                    "id": private_id,
+                    "nodes": [{"id": 11, "type": "PrivateLeaf", "inputs": [], "outputs": []}],
+                    "links": [],
+                    "inputNode": {},
+                    "outputNode": {},
+                }]},
+                "inputNode": {},
+                "outputNode": {},
+            },
+            {
+                "id": sibling_id,
+                "nodes": [{"id": 20, "type": private_id, "inputs": [], "outputs": []}],
+                "links": [],
+                "inputNode": {},
+                "outputNode": {},
+            },
+        ]}
+        for node_order in (
+            [
+                {"id": 1, "type": outer_id, "inputs": [], "outputs": []},
+                {"id": 2, "type": sibling_id, "inputs": [], "outputs": []},
+            ],
+            [
+                {"id": 2, "type": sibling_id, "inputs": [], "outputs": []},
+                {"id": 1, "type": outer_id, "inputs": [], "outputs": []},
+            ],
+        ):
+            with self.subTest(node_order=[node["id"] for node in node_order]):
+                findings = self.analyze({
+                    "nodes": node_order,
+                    "links": [],
+                    "definitions": definitions,
+                })
+                self.assertIn("NM403", {item.code for item in findings})
 
     def test_missing_root_subgraph_definition_is_reported(self):
         self.assertIn("NM401", self.codes({
@@ -197,6 +300,72 @@ class EngineTests(unittest.TestCase):
             }]},
         })
         self.assertEqual(findings, [])
+
+    def test_duplicate_subgraph_definitions_do_not_hide_first_definition_errors(self):
+        sub_id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+        first = {
+            "id": sub_id,
+            "nodes": [{"id": 2, "type": "Source", "inputs": [], "outputs": []}],
+            "links": [[99, 2, 0, 999, 0, "IMAGE"]],
+            "inputNode": {},
+            "outputNode": {},
+        }
+        second = {
+            "id": sub_id.upper(),
+            "nodes": [{"id": 3, "type": "Other", "inputs": [], "outputs": []}],
+            "links": [],
+            "inputNode": {},
+            "outputNode": {},
+        }
+        findings = self.analyze({
+            "nodes": [],
+            "links": [],
+            "definitions": {"subgraphs": [first, second]},
+        })
+        codes = [item.code for item in findings]
+        self.assertIn("NM402", codes)
+        self.assertIn("NM302", codes)
+
+    def test_nested_subgraph_can_reference_sibling_definition_in_parent_scope(self):
+        first_id = "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+        sibling_id = "dddddddd-dddd-4ddd-8ddd-dddddddddddd"
+        first = {
+            "id": first_id,
+            "nodes": [{"id": 3, "type": sibling_id, "inputs": [], "outputs": []}],
+            "links": [],
+            "inputNode": {},
+            "outputNode": {},
+        }
+        sibling = {
+            "id": sibling_id,
+            "nodes": [{"id": 4, "type": "Leaf", "inputs": [], "outputs": []}],
+            "links": [],
+            "inputNode": {},
+            "outputNode": {},
+        }
+        findings = self.analyze({
+            "nodes": [{"id": 1, "type": first_id, "inputs": [], "outputs": []}],
+            "links": [],
+            "definitions": {"subgraphs": [first, sibling]},
+        })
+        self.assertEqual(findings, [])
+
+    def test_subgraph_uuid_references_are_canonicalized(self):
+        canonical = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+        for reference in (canonical.upper(), canonical.replace("-", "")):
+            with self.subTest(reference=reference):
+                findings = self.analyze({
+                    "nodes": [{"id": 1, "type": reference, "inputs": [], "outputs": []}],
+                    "links": [],
+                    "definitions": {"subgraphs": [{
+                        "id": canonical,
+                        "nodes": [{"id": 2, "type": "Inside", "inputs": [], "outputs": []}],
+                        "links": [],
+                        "inputNode": {},
+                        "outputNode": {},
+                    }]},
+                })
+                self.assertEqual(findings, [])
 
     def test_duplicate_link_ids_are_reported(self):
         self.assertIn("NM304", self.codes({
@@ -382,7 +551,7 @@ class EngineTests(unittest.TestCase):
 
     def test_parser_rejects_non_dict_root(self):
         with self._temp_workflow([1, 2, 3]) as path:
-            with self.assertRaisesRegex(WorkflowInputError, "root must be an object"):
+            with self.assertRaisesRegex(WorkflowInputError, "The JSON root must be an object"):
                 load_workflow(path)
 
     def test_parser_rejects_non_list_nodes(self):
@@ -514,6 +683,48 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(len(nm404), 1, f"expected exactly one NM404, got {[item.code for item in findings]}")
         self.assertEqual(nm404[0].node_id, 3, "NM404 should reference the instance node inside the nested subgraph")
         self.assertIn("definitions.subgraphs", nm404[0].json_path, "NM404 should carry subgraph scope context")
+
+    def test_comfyui_object_links_inside_subgraph_are_validated(self):
+        sub_id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+        findings = self.analyze({
+            "nodes": [{"id": 1, "type": sub_id, "inputs": [], "outputs": []}],
+            "links": [],
+            "definitions": {
+                "subgraphs": [{
+                    "id": sub_id,
+                    "nodes": [
+                        {"id": 2, "type": "Source", "inputs": [], "outputs": [{"links": [10]}]},
+                        {"id": 3, "type": "Target", "inputs": [{"link": 10}], "outputs": []},
+                    ],
+                    "links": [{
+                        "id": 10, "origin_id": 2, "origin_slot": 0,
+                        "target_id": 3, "target_slot": 0, "type": "IMAGE",
+                    }],
+                    "inputNode": {},
+                    "outputNode": {},
+                }]
+            },
+        })
+        self.assertEqual(findings, [], f"expected valid object-form subgraph link, got {findings}")
+
+    def test_malformed_object_link_inside_subgraph_reported(self):
+        sub_id = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+        findings = self.analyze({
+            "nodes": [{"id": 1, "type": sub_id, "inputs": [], "outputs": []}],
+            "links": [],
+            "definitions": {
+                "subgraphs": [{
+                    "id": sub_id,
+                    "nodes": [{"id": 2, "type": "Inside", "inputs": [], "outputs": []}],
+                    "links": [{"id": 10, "origin_id": 2, "origin_slot": 0}],
+                    "inputNode": {},
+                    "outputNode": {},
+                }]
+            },
+        })
+        nm301 = [item for item in findings if item.code == "NM301"]
+        self.assertEqual(len(nm301), 1, f"expected one malformed object-link diagnostic, got {findings}")
+        self.assertIn("links[0]", nm301[0].json_path)
 
     def test_malformed_link_inside_subgraph_reported(self):
         sub_id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"

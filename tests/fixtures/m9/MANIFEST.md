@@ -1,6 +1,6 @@
 # M9 Fixture Manifest — Committed Regression Corpus
 
-Six synthetic, maintainer-authored saved ComfyUI UI-format workflow fixtures constitute the M9 committed regression corpus. External Comfyroll validation (source commit `d08ac834df18f1348a29539d196d7b9b67bc2138`, retrieved 2026-12-21T07:09:15+02:00) is supplementary evidence only; its contents remain outside the repository.
+Six synthetic, maintainer-authored saved ComfyUI UI-format workflow fixtures constitute the M9 committed regression corpus. Supplementary external template validation is supplementary evidence only; its contents remain outside the repository.
 
 | fixture_id | file | category | source / provenance | comfyui_version | format | sanitisation_status | redistribution_permission | review_status | independent_reviewer |
 |---|---|---|---|---|---|---|---|---|---|

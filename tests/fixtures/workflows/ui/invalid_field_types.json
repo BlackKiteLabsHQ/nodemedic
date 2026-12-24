@@ -1,0 +1,28 @@
+{
+  "nodes": [
+    {
+      "id": 1,
+      "type": "CheckpointLoaderSimple",
+      "inputs": "not-an-array",
+      "outputs": [
+        {"name": "MODEL", "type": "MODEL", "links": [1]}
+      ],
+      "widgets_values": ["model.safetensors"],
+      "widgets_values_named": {"ckpt_name": "model.safetensors"}
+    },
+    {
+      "id": 2,
+      "type": "KSampler",
+      "inputs": [
+        {"name": "model", "type": "MODEL", "link": 1},
+        {"name": "seed", "type": "INT", "link": null}
+      ],
+      "outputs": [{"name": "LATENT", "type": "LATENT", "links": []}],
+      "widgets_values": [1, "randomize", 20, 7, "euler", "normal", 1],
+      "widgets_values_named": {"seed": 1, "steps": 20, "cfg": 7}
+    }
+  ],
+  "links": [
+    [1, 1, 0, 2, 0, 42]
+  ]
+}

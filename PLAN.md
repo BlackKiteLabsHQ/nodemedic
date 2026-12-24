@@ -2,10 +2,18 @@
 
 **Repository:** BlackKiteLabsHQ/nodemedic
 **Target release:** v0.1.0
-**Status:** M1-M6 implementation and validation complete; PR #6 merged; tag `v0.1.0` and the published GitHub Release point to the final squash merge commit `b1a036d57fe0aa0774f91a8c84a0d442840521f43196c6687efd3c127bca6980`. M7-M10 are proposed post-release milestones; see [docs/roadmap.md](docs/roadmap.md).
+**Status:** M1-M6 implementation and validation complete; PR #6 merged; tag `v0.1.0` and the published GitHub Release point to the final squash merge commit `b1a036d57fe0aa0774f91a8c84a0d442840521f43196c6687efd3c127bca6980`. M7-M9 are complete. M10 v0.2 implementation has started on `feature/m10-v0.2-planning`; it is not accepted or release-ready. See [docs/roadmap.md](docs/roadmap.md), [docs/m10-plan.md](docs/m10-plan.md), and the [M10 acceptance audit](docs/m10-acceptance-audit.md).
 **Language:** Python 3.10+
 **Primary input:** ComfyUI saved UI workflow JSON
 **Operating model:** Local, offline, read-only static analysis
+
+---
+
+## Release scope note — v0.2 and v0.3
+
+The active v0.2 scope is defined by [docs/m10-plan.md](docs/m10-plan.md). It is limited to corrective analysis, saved ComfyUI UI workflow compatibility, JSON/diagnostic contract stability, parser/security resilience, standalone Windows/Linux binaries, and the evidence required to support release claims.
+
+API prompt JSON analysis, NM501 metadata diagnostics, macOS binaries, installed-environment inventory, external metadata services, dependency/environment management, workflow repair, runtime execution/custom-node testing, bundling ComfyUI/models/custom nodes, telemetry/hosted analysis/uploads, and PyPI publication are deferred to the v0.3 candidate backlog in [docs/roadmap.md](docs/roadmap.md). These are not v0.2 implementation tasks or commitments to ship in v0.3. The v0.1 design history below remains historical and should not be read as the current v0.2 scope.
 
 ---
 
@@ -482,14 +490,18 @@ Acceptance criteria:
 
 ## 8. Post-release milestones (M7-M10)
 
-The detailed scope, prerequisites, acceptance criteria and go/no-go gates for M7-M10 are maintained in [docs/roadmap.md](docs/roadmap.md). These milestones are planning records, not permission to begin implementation.
+The detailed scope and acceptance criteria are maintained in [docs/roadmap.md](docs/roadmap.md) and [docs/m10-plan.md](docs/m10-plan.md). Milestones are gated work, not implied permission to publish or release.
 
-- **M7 — Documentation close-out:** docs-only; validate internal Markdown links/anchors, Markdown style, release/version consistency and the documentation-only diff. Record the exact checks run and outcomes. No application code, tests, tag or release artifact changes are in scope.
-- **M8 — Distribution decision and packaging readiness:** proposed; compare GitHub-only and PyPI distribution, inspect clean wheel/sdist builds and contents, validate metadata rendering, test isolated installs, record artifact hashes, and define least-privilege publishing, provenance, ownership and recovery controls. No public upload without separate explicit authorisation.
-- **M9 — Representative workflow validation:** proposed; build a lawful, sanitised, version-noted fixture corpus with provenance/permission manifest, reviewed expected results, false-positive/negative classification, regression coverage and representative large-workflow performance observations.
-- **M10 — v0.2 planning:** proposed; rank candidate features using documented criteria, map dependencies, define data provenance/freshness/confidence semantics, specify compatibility/report-schema policy, and complete security/privacy/performance assessment before a bounded go/no-go decision.
+- **M7 — Documentation close-out:** complete; documentation-only work and release-state corrections.
+- **M8 — Distribution decision and packaging readiness:** complete; GitHub Releases approved as the official distribution channel; PyPI deferred.
+- **M9 — Representative workflow validation:** complete; six maintainer-authored synthetic fixtures, with external real-world ComfyUI workflows used only as supplementary evidence. No broad accuracy rate or runtime-compatibility claim is established.
+- **M10 — v0.2 corrective, compatibility and offline distribution:** scope approved; implementation in progress on PR #10. Correct accepted v0.1 findings, improve saved ComfyUI UI workflow compatibility, preserve JSON/diagnostic contracts, harden parser/security behavior, and provide standalone Windows/Linux binaries. API prompt JSON analysis is deferred to v0.3.
 
-M8 and M9 may proceed as independent approved workstreams after M7. M10 depends on reviewed findings from both. None of these milestones authorises implementation, publication, issue/milestone creation or release scheduling by its mere presence in this plan.
+M10's defining outcomes are more reliable analysis, better saved UI workflow compatibility and practical offline deployment. API prompt JSON analysis, custom-node inventory, model dependency extraction and model path/portability checks are v0.3 candidates, not v0.2 requirements. Do not bundle ComfyUI, models or custom nodes. Preserve the v0.1 JSON report and diagnostic contracts wherever practical. Ordinary analysis remains local, offline and read-only.
+
+Binary distribution requires a documented packaging decision, clean-system validation without Python or runtime downloads, per-component licence/redistribution review, notices, an SBOM, checksums and build provenance. Linux/Windows support must be limited to tested architectures and declared OS baselines. GitHub Releases remain the approved channel; v0.2 publication and asset upload require separate explicit approval.
+
+M10 implementation must follow the approved specification in [docs/m10-plan.md](docs/m10-plan.md), including its work packages, sequencing, security/privacy controls, independent validation and release acceptance criteria. The current implementation and remaining evidence gates are tracked in [PR #10](https://github.com/BlackKiteLabsHQ/nodemedic/pull/10). Do not change the v0.1.0 tag/release, publish packages, merge or upload release assets without separate explicit authorisation.
 
 ---
 
@@ -535,12 +547,12 @@ These features must not delay v0.1.
 
 | Feature | Target |
 |---|---|
-| API prompt JSON analysis | Later release |
-| Custom-node inventory | Later release |
-| Model dependency extraction | Later release |
-| Model path and portability checks | Later release |
+| API prompt JSON analysis | v0.3 deferred backlog; not part of v0.2 |
+| Custom-node inventory | v0.3 deferred backlog |
+| Model dependency extraction | v0.3 deferred backlog |
+| Model path and portability checks | v0.3 deferred backlog |
 | HTML reports | Later release |
-| Installed ComfyUI environment comparison | Later release |
+| Installed ComfyUI environment comparison | v0.3 deferred backlog |
 | CI integration examples | Later release |
 | Workflow compatibility profiles | Later release |
 
@@ -583,7 +595,7 @@ Implementation order:
 8. Cross-platform testing.
 9. Documentation and release.
 
-M1-M6 implementation, validation, PR #6 merge, `v0.1.0` tag verification and GitHub Release publication are complete. M7-M10 are proposed follow-on milestones documented in [docs/roadmap.md](docs/roadmap.md). M7 is documentation-only; M8-M10 must not begin until their stated prerequisites and approval gates are satisfied.
+M1-M6 implementation, validation, PR #6 merge, v0.1.0 tag verification and GitHub Release publication are complete. M7, M8 and M9 are complete under their recorded scope. M10 is the approved v0.2 corrective, compatibility and offline-distribution milestone; implementation is active on PR #10 and remains subject to independent review and owner-acceptance gates. See [docs/roadmap.md](docs/roadmap.md) and [docs/m10-plan.md](docs/m10-plan.md).
 
 **Scope protection:** Keep v0.1 focused on static analysis of saved UI workflow JSON. Do not introduce runtime execution, automatic repairs, API prompt support, or environment discovery into the first release.
 

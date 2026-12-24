@@ -2,10 +2,14 @@ name: Packaging validation
 
 on:
   push:
-    branches: ["main", "feature/m8-distribution-decision-and-packaging-readiness"]
+    branches: ["main", "feature/**"]
   pull_request:
-    branches: ["main", "feature/m8-distribution-decision-and-packaging-readiness"]
+    branches: ["main"]
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -17,7 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python-version: ["3.10", "3.14"]
+        python-version: ["3.10", "3.12", "3.14"]
     steps:
       # Pin the event commit so queued runs test the exact revision.
       - name: Check out source commit
@@ -69,16 +73,18 @@ jobs:
         shell: bash
         run: |
           echo "=== Wheel ==="
-          python -c "import zipfile; z=zipfile.ZipFile('dist/nodemedic-0.1.0-py3-none-any.whl'); print('\n'.join(sorted(z.namelist())))"
+          python -c "import pathlib,zipfile; wheels=list(pathlib.Path('dist').glob('nodemedic-*.whl')); assert len(wheels)==1, wheels; z=zipfile.ZipFile(wheels[0]); print('\\n'.join(sorted(z.namelist())))"
           echo "=== Sdist ==="
-          tar tzf dist/nodemedic-0.1.0.tar.gz
+          python -c "import glob,sys; paths=glob.glob('dist/nodemedic-*.tar.gz'); assert len(paths)==1, paths"
+          tar tzf dist/nodemedic-*.tar.gz
 
       - name: Install wheel in clean venv and smoke test
         shell: bash
         run: |
           python -m venv venv-wheel
           if [ -f "venv-wheel/bin/python" ]; then VENV_PY="venv-wheel/bin/python"; else VENV_PY="venv-wheel/Scripts/python.exe"; fi
-          $VENV_PY -m pip install dist/nodemedic-0.1.0-py3-none-any.whl --no-deps
+          WHEEL=$(echo dist/nodemedic-*.whl)
+          $VENV_PY -m pip install "$WHEEL" --no-deps
           # Module invocation test
           $VENV_PY -m nodemedic --version
           $VENV_PY -m nodemedic check tests/fixtures/workflows/valid/known_working.json
@@ -92,7 +98,8 @@ jobs:
         run: |
           python -m venv venv-sdist
           if [ -f "venv-sdist/bin/python" ]; then VENV_PY="venv-sdist/bin/python"; else VENV_PY="venv-sdist/Scripts/python.exe"; fi
-          $VENV_PY -m pip install dist/nodemedic-0.1.0.tar.gz --no-deps
+          SDIST=$(echo dist/nodemedic-*.tar.gz)
+          $VENV_PY -m pip install "$SDIST" --no-deps
           # Module invocation test
           $VENV_PY -m nodemedic --version
           $VENV_PY -m nodemedic check tests/fixtures/workflows/valid/known_working.json

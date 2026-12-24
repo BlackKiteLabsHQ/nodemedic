@@ -53,6 +53,28 @@ class TerminalReporterTests(unittest.TestCase):
         self.assertIn("bad.json", result)
         self.assertIn("Invalid JSON", result)
 
+    def test_terminal_output_escapes_control_and_ansi_sequences(self):
+        diagnostic = _make_diagnostic(
+            message="untrusted" + chr(27) + "[31mred" + chr(27) + "[0m" + chr(10) + "next",
+            file_path="workflow" + chr(27) + "[2J.json",
+            remediation="fix" + chr(0x9B) + "2J",
+        )
+        rendered = terminal.render([diagnostic])
+        self.assertNotIn(chr(27), rendered)
+        self.assertNotIn(chr(0x9B), rendered)
+        self.assertIn(r"\x1b", rendered)
+        self.assertIn(r"\x9b", rendered)
+        self.assertIn(r"\x0a", rendered)
+
+    def test_analysis_error_escapes_terminal_control_characters(self):
+        rendered = terminal.render([], analysis_error={
+            "type": "input_error",
+            "message": "bad" + chr(27) + "[31mjson",
+            "file": "bad" + chr(27) + "[0m.json",
+        })
+        self.assertNotIn(chr(27), rendered)
+        self.assertIn(r"\x1b", rendered)
+
     def test_analysis_error_rendered_without_file(self):
         result = terminal.render(
             [],
