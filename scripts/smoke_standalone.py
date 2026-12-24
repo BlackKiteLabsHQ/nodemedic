@@ -93,7 +93,10 @@ def main() -> int:
     args = parser.parse_args()
     binary = args.binary.resolve(strict=True)
     require(binary.is_file(), f"Standalone executable is not a file: {binary}")
-    verify_bundle_manifest(binary.parent)
+    bundle_dir = binary.parent / "standalone"
+    if not bundle_dir.is_dir():
+        bundle_dir = binary.parent
+    verify_bundle_manifest(bundle_dir)
 
     env = os.environ.copy()
     env.pop("PYTHONHOME", None)
