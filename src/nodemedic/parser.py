@@ -203,7 +203,10 @@ def _make_other_iter(value, parent_depth, subgraph_depth):
     return iter(
         (v, parent_depth + 1, subgraph_depth)
         for k, v in value.items()
-        if k != "subgraphs"
+        # A valid subgraphs array is traversed by the dedicated bounded path
+        # below. Malformed non-array values must still be traversed normally;
+        # otherwise nested data under a malformed key bypasses depth/entry caps.
+        if k != "subgraphs" or not isinstance(v, list)
     )
 
 
