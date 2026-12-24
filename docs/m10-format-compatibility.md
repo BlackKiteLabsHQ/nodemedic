@@ -3,7 +3,7 @@
 **Milestone:** M10 — v0.2 corrective, compatibility and offline distribution
 **Work package:** M10-B (P0) — ComfyUI saved UI workflow compatibility
 **Branch:** feature/m10-v0.2-planning
-**Status:** Implementation complete for the seven synthetic fixture cases; broader ComfyUI-version compatibility acceptance remains open because the fixtures are not exports from identified ComfyUI versions and independent expected-result review is pending.
+**Status:** Synthetic fixture coverage is supplemented by exploratory checks of nine owner-supplied workflow files. Broader ComfyUI-version compatibility acceptance remains open because corpus provenance/version details and independent expected-result review are pending.
 
 ## 1. Supported format
 
@@ -28,7 +28,7 @@ The format is reported as an additive `format` field at the top level of single-
 
 ## 3. Supported UI workflow structures (synthetic coverage only)
 
-The following structures are handled by the parser and engine. Coverage is based on **seven synthetic fixtures** created for M10-B; no independently exported ComfyUI workflows from specific ComfyUI versions have been verified. Do not interpret this section as a claim of broad ComfyUI-version compatibility.
+The following structures are handled by the parser and engine. Coverage includes **seven synthetic fixtures** created for M10-B and an exploratory owner-supplied corpus of nine saved workflow files. The exploratory corpus exposed object-form links inside subgraph definitions. Its upstream provenance, exact export versions and redistribution permissions have not been independently documented, and expected results have not been independently reviewed. Do not interpret this section as a claim of broad ComfyUI-version compatibility.
 
 The parser reads only `nodes`, `links`, and `definitions`. All other root-level fields are ignored safely.
 
@@ -52,18 +52,18 @@ The parser reads only `nodes`, `links`, and `definitions`. All other root-level 
 
 ### Link structure
 
-ComfyUI link format: `[id, origin_id, origin_slot, target_id, target_slot, link_type]`
+Root-graph links use the six-element array format: `[id, origin_id, origin_slot, target_id, target_slot, link_type]`. ComfyUI subgraph definitions may serialize each link as an object with the equivalent fields: `{ "id": ..., "origin_id": ..., "origin_slot": ..., "target_id": ..., "target_slot": ..., "type": ... }`. The engine normalizes both representations for validation; the object representation is accepted only inside a subgraph definition. Root-graph links remain arrays.
 
-| Index | Field | Type | Required | Handling |
+| Array index / object key | Field | Type | Required | Handling |
 |---|---|---|---|---|
-| 0 | `id` | string or int | Yes | Validated; invalid → NM301 |
-| 1 | `origin_id` | string or int | Yes | Must exist in nodes; missing → NM302 |
-| 2 | `origin_slot` | int | Yes | Must be non-negative int; invalid → NM303 warning |
-| 3 | `target_id` | string or int | Yes | Must exist in nodes; missing → NM302 |
-| 4 | `target_slot` | int | Yes | Must be non-negative int; invalid → NM303 warning |
-| 5 | `link_type` | string or null | No | Must be string or null; non-string → NM301 |
+| 0 / `id` | `id` | string or int | Yes | Validated; invalid → NM301 |
+| 1 / `origin_id` | `origin_id` | string or int | Yes | Must exist in nodes; missing → NM302 |
+| 2 / `origin_slot` | `origin_slot` | int | Yes | Must be non-negative int; invalid → NM303 warning |
+| 3 / `target_id` | `target_id` | string or int | Yes | Must exist in nodes; missing → NM302 |
+| 4 / `target_slot` | `target_slot` | int | Yes | Must be non-negative int; invalid → NM303 warning |
+| 5 / `type` | `link_type` | string or null | Yes (nullable) | Must be string or null; non-string → NM301 |
 
-Links that do not match this 6-element structure are skipped by the parser (tolerated) and re-validated by the engine (diagnosed).
+Malformed root-array entries are skipped by the parser and diagnosed by the engine. Subgraph object entries must contain all six named fields; malformed or incomplete objects are diagnosed by the engine.
 
 ### Node-side link references
 
@@ -151,7 +151,7 @@ All six M9 synthetic fixtures remain part of the regression corpus:
 - No format version is extracted from the `version` field (tolerated but not interpreted).
 - Widget values are tolerated but not validated against node type expectations.
 - Slot bounds are only checked when the saved workflow contains the corresponding node slot metadata.
-- **Coverage basis:** All M10-B compatibility claims rest on seven synthetic fixtures. No independently exported ComfyUI workflows from any specific ComfyUI version have been tested. Do not claim broad schema support based only on these fixtures.
+- **Coverage basis:** Deterministic regression coverage includes seven synthetic fixtures. Nine owner-supplied workflow files were also checked locally; the corpus is supplementary exploratory evidence only because exact source/export provenance, redistribution permissions and independent expected-result labels are not recorded. Do not claim broad schema support or an accuracy rate from this sample.
 - **No version verification:** No ComfyUI version has been identified as supported. The parser tolerates unknown fields but does not verify version-specific behavior.
 
 ## 9. Related documents

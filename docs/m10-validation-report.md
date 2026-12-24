@@ -15,6 +15,8 @@ NodeMedic v0.2 claims only the first two within the tested input structures. It 
 
 ## 2. Corpus and expected-result provenance
 
+The nine owner-supplied exploratory workflow files now have a per-file provenance register in [M10 workflow provenance](m10-workflow-provenance.md). It records the available `frontendVersion` metadata (not backend ComfyUI versions), workflow format version, file sizes and SHA-256 hashes, and the current permission/sanitisation assessment. Original source/author, export date, backend ComfyUI version and redistribution permission remain unverified. A preliminary pattern scan is not a sanitisation certification. The raw files remain outside this repository.
+
 | Corpus | Origin | Use | Evidence strength | Limitation |
 |---|---|---|---|---|
 | M9 synthetic corpus | Six maintainer-authored fixtures across five structural categories | Deterministic regression tests and expected reports | Maintainer-authored structural regression evidence | Not an independent oracle; no FP/FN rate |
@@ -72,3 +74,50 @@ AI-assisted review, including this report, is not a substitute for that human re
 ## 7. Disposition
 
 M10-B is implemented with bounded synthetic and supplementary external visual evidence. M10-E has selected golden compatibility cases. M10-F has focused resilience controls. M10-D has build/test workflows and metadata assembly. These packages remain subject to exact-head CI and independent human review. M10-G and M10-J are not complete until the independent reviewer and owner disposition/acceptance steps are recorded.
+
+## 8. Owner-supplied exploratory workflow corpus — 2026-12-24
+
+Nine saved workflow JSON files supplied by the owner were checked locally as read-only inputs. The raw files and generated reports remain outside the NodeMedic repository; no third-party workflow contents were copied into this repository.
+
+**Provenance limitation:** The upstream source, exact ComfyUI export version for each file, redistribution permission and sanitisation status have not been independently documented. These results are exploratory supplementary evidence, not permission-cleared M10-G acceptance evidence. No independent expected-result reviewer has assessed the diagnostics. A clean NodeMedic report is an analyzer result, not a ground-truth label.
+
+### Corpus results
+
+| Workflow | File size | Root nodes / links | Subgraph definitions | Subgraph nodes / links | Final CLI exit |
+|---|---:|---:|---:|---:|---:|
+| `2xUpscale.json` | 6,874 B | 6 / 8 | 0 | 0 / 0 | 0 |
+| `3d_ultratex_texture_3d_model.json` | 51,099 B | 35 / 57 | 1 | 2 / 4 | 0 |
+| `audio_ace_step_1_5_split_llm.json` | 36,821 B | 7 / 6 | 1 | 11 / 30 | 0 |
+| `image_flux.1_fill_dev_OneReward.json` | 45,137 B | 8 / 6 | 2 | 24 / 54 | 0 |
+| `image_qwen_image_controlnet_patch.json` | 23,146 B | 20 / 20 | 0 | 0 / 0 | 0 |
+| `image_qwen_image_edit.json` | 32,672 B | 6 / 3 | 1 | 20 / 36 | 0 |
+| `image_z_image_turbo.json` | 17,294 B | 3 / 1 | 1 | 9 / 18 | 0 |
+| `txt2img.json` | 8,252 B | 7 / 9 | 0 | 0 / 0 | 0 |
+| `video_wan2_2_5B_ti2v.json` | 15,939 B | 13 / 13 | 0 | 0 / 0 | 0 |
+
+The initial batch analysis on base commit `51698c9d43b45add5d4bef7019e1c64abc7501c5f6d39721378d4ebe03ffa633` returned 362 diagnostics (142 errors and 220 warnings) across five workflows. Inspection showed that root graph links were six-element arrays, while the subgraph definitions in those five workflows stored links as objects with `id`, `origin_id`, `origin_slot`, `target_id`, `target_slot` and `type` fields. The analyzer only accepted array-form links in subgraphs, so these valid-looking object records were incorrectly classified as malformed and caused cascading NM305 warnings.
+
+A local, uncommitted correction was made to normalize the object representation for subgraph validation while retaining six-element arrays for root-graph links. Object-form links remain rejected in the root graph. Regression tests cover valid object links, malformed object links and rejection of object links in the root graph. After the correction:
+
+- All nine individual `check --format json` invocations returned exit code 0.
+- The batch scan returned exit code 0: 9 clean files, 0 errors, 0 warnings and 0 input failures.
+- Individual reports matched the corresponding batch-report entries.
+- All nine original SHA-256 hashes matched the pre-test baseline; source files were not modified.
+- Full test suite: 176 passed on Python 3.14.4.
+- Documentation checks: 20 Markdown files passed.
+- `git diff --check` and Python compile checks passed.
+
+### Local performance observations
+
+The parser-plus-engine measurements for these files ranged from 0.0011 to 0.0075 seconds per workflow in this environment. `tracemalloc` reported a 10.13 MiB peak for each run; this includes Python-traced allocations only and is not process RSS. These small files are not a representative upper-bound performance benchmark.
+
+The separate synthetic benchmark passed its configured budgets: the 20,000-node case completed in 0.552 seconds with 15.36 MiB Python-traced peak (limits: 15 seconds and 128 MiB). Synthetic measurements do not replace real-export performance evidence.
+
+### Reproducibility and disposition
+
+- Base commit: `51698c9d43b45add5d4bef7019e1c64abc7501c5f6d39721378d4ebe03ffa633`.
+- Working tree contains uncommitted changes to `src/nodemedic/engine.py`, `tests/test_engine.py` and this compatibility/validation documentation.
+- The detailed per-file hashes, measurements, individual JSON reports and batch JSON reports are stored in the owner's local validation results directory, outside the repository.
+- Exact-head GitHub CI has not been run against this local patch. No PR update, commit, push, merge or release action is implied by these local tests.
+- Independent expected-result review, provenance/licensing clearance, owner disposition and explicit M10 acceptance remain pending.
+- These are static-analysis checks. They do not establish workflow runtime compatibility, custom-node correctness or model availability.

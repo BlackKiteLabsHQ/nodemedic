@@ -174,34 +174,55 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
     for index, link in enumerate(raw_links):
         _check_deadline(deadline)
         link_path = f"{graph_path}.links[{index}]"
-        if not isinstance(link, list) or len(link) != 6:
+        if isinstance(link, list) and len(link) == 6:
+            normalized_link = tuple(link)
+            field_paths = ("[0]", "[1]", "[2]", "[3]", "[4]", "[5]")
+        elif is_definition and isinstance(link, dict):
+            # Current ComfyUI subgraph definitions serialize links as objects,
+            # while root-graph links remain six-element arrays.
+            link_fields = (
+                "id", "origin_id", "origin_slot", "target_id", "target_slot", "type"
+            )
+            if not all(field in link for field in link_fields):
+                findings.append(error(
+                    "NM301", "Malformed workflow link",
+                    f"Subgraph link object at index {index} is missing one or more "
+                    "required fields (id, origin_id, origin_slot, target_id, target_slot, type).",
+                    file_path, json_path=link_path,
+                    remediation="Re-save the workflow in ComfyUI or inspect the malformed link object.",
+                ))
+                continue
+            normalized_link = tuple(link[field] for field in link_fields)
+            field_paths = tuple(f".{field}" for field in link_fields)
+        else:
+            expected = "a six-value array or subgraph link object" if is_definition else "a six-value array"
             findings.append(error(
                 "NM301", "Malformed workflow link",
-                f"Link entry at index {index} must be an array of six values.",
+                f"Link entry at index {index} must be {expected}.",
                 file_path, json_path=link_path,
                 remediation="Re-save the workflow in ComfyUI or inspect the malformed link.",
             ))
             continue
-        link_id, origin_id, origin_slot, target_id, target_slot, _link_type = link
+
+        link_id, origin_id, origin_slot, target_id, target_slot, link_type = normalized_link
         if not _is_identifier(link_id):
             findings.append(error(
                 "NM301", "Invalid link ID", "Link has an invalid ID.",
-                file_path, json_path=f"{link_path}[0]",
+                file_path, json_path=f"{link_path}{field_paths[0]}",
             ))
             continue
-        link_type = _link_type
         if link_type is not None and not isinstance(link_type, str):
             findings.append(error(
                 "NM301", "Invalid link type",
-                f"Link {link_id!r} has a non-string type field at index 5 "
+                f"Link {link_id!r} has a non-string type field "
                 f"(expected a string or null per the ComfyUI link format).",
-                file_path, json_path=f"{link_path}[5]", link_id=link_id,
+                file_path, json_path=f"{link_path}{field_paths[5]}", link_id=link_id,
             ))
         if link_id in links_by_id:
             findings.append(error(
                 "NM304", "Duplicate link ID",
                 f"Link ID {link_id!r} appears more than once in this graph.",
-                file_path, json_path=f"{link_path}[0]", link_id=link_id,
+                file_path, json_path=f"{link_path}{field_paths[0]}", link_id=link_id,
                 remediation="Ensure each workflow link has a unique ID.",
             ))
             continue
@@ -209,11 +230,11 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
             findings.append(error(
                 "NM304", "Duplicate link ID across graph scopes",
                 f"Link ID {link_id!r} is reused in another graph definition.",
-                file_path, json_path=f"{link_path}[0]", link_id=link_id,
+                file_path, json_path=f"{link_path}{field_paths[0]}", link_id=link_id,
                 remediation="Assign link IDs that are unique throughout the workflow and its subgraphs.",
             ))
         seen_link_ids.add(link_id)
-        links_by_id[link_id] = link
+        links_by_id[link_id] = normalized_link
 
         for node_id, slot, slot_field, label, tuple_index in (
             (origin_id, origin_slot, "outputs", "source", 2),
@@ -224,7 +245,7 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                 findings.append(error(
                     "NM301", f"Invalid link {label}",
                     f"Link {link_id!r} has an invalid {label} node ID.",
-                    file_path, json_path=f"{link_path}[{node_field_index}]",
+                    file_path, json_path=f"{link_path}{field_paths[node_field_index]}",
                     link_id=link_id,
                 ))
                 continue
@@ -232,7 +253,7 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                 findings.append(error(
                     "NM302", f"Missing {label} node",
                     f"Link {link_id!r} references missing {label} node {node_id!r}.",
-                    file_path, json_path=f"{link_path}[{node_field_index}]",
+                    file_path, json_path=f"{link_path}{field_paths[node_field_index]}",
                     link_id=link_id,
                     remediation="Restore the referenced node or remove the broken connection.",
                 ))
@@ -241,7 +262,7 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                 findings.append(warning(
                     "NM303", "Invalid connection slot",
                     f"Link {link_id!r} has an invalid {label} slot index.",
-                    file_path, json_path=f"{link_path}[{tuple_index}]",
+                    file_path, json_path=f"{link_path}{field_paths[tuple_index]}",
                     link_id=link_id,
                 ))
                 continue
@@ -254,7 +275,7 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
                         "NM303", "Connection slot out of range",
                         f"Link {link_id!r} references {label} slot {slot}, but node "
                         f"{node_id!r} has {len(slots)} {slot_field}.",
-                        file_path, json_path=f"{link_path}[{tuple_index}]",
+                        file_path, json_path=f"{link_path}{field_paths[tuple_index]}",
                         node_id=node_id, link_id=link_id,
                     ))
 

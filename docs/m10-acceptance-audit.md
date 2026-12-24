@@ -7,6 +7,8 @@
 **Branch comparison:** 22 commits ahead of `main`, 0 behind at audit time  
 **Disposition:** **Implementation substantially advanced; not ready for milestone acceptance or release until exact-head CI and independent review gates are satisfied.**
 
+**Evidence update — 2026-12-24:** Nine owner-supplied workflow files were checked locally. Their subgraph object-link serialization exposed an M10-B gap; a local correction and regression tests now pass the corpus and 176-test suite. The corpus provenance and independent expected-result review remain pending, and the local patch has not been verified by exact-head CI. See [M10 validation report](m10-validation-report.md).
+
 This is an evidence-based documentation and source-inspection audit of the branch state available on 2026-12-22. It is not a penetration test, a human independent review, a clean-system binary test, or a fresh CI run against a verified branch-tip SHA. Statuses below distinguish implementation from acceptance evidence.
 
 ## Implementation update — 2026-12-22
@@ -45,7 +47,7 @@ M10-A final owner disposition review, M10-G independent human review, and M10-J 
 | Work package / gate | Acceptance requirement | Evidence observed | Status |
 |---|---|---|---|
 | M10-A (P0) | Every accepted v0.1 finding fixed, tested, or explicitly deferred with rationale | Traceability register has 13 dispositions; source issue/PR evidence reconciliation and final owner disposition review remain outstanding | **PARTIAL** |
-| M10-B (P0) | Supported saved-UI structures documented and covered by regression tests; no universal-version claim | Seven synthetic UI fixtures and CLI tests cover selected optional/unknown fields, groups, widget variants, node types and invalid field types; format contract documents limitations | **IMPLEMENTED — LIMITED EVIDENCE** |
+| M10-B (P0) | Supported saved-UI structures documented and covered by regression tests; no universal-version claim | Seven synthetic UI fixtures plus nine owner-supplied exploratory workflows; object-form subgraph links identified and corrected in the current local working tree; provenance and independent expected-result review remain pending | **IMPLEMENTED — LIMITED EVIDENCE; LOCAL FIX NOT CI-VERIFIED** |
 | M10-C (conditional P1) | Complete feasibility decision and preserve safe unsupported-input handling; no API implementation required in v0.2 | Feasibility record documents separate data model and validation requirements; API-shaped JSON is heuristically classified and rejected, not analyzed | **COMPLETE — DEFERRED TO v0.3 BACKLOG** |
 | M10-D (P0) | Standalone Windows and Linux binaries; clean supported systems; offline execution; licences, notices, SBOM, checksums and provenance | Pinned PyInstaller build and clean/offline smoke-test workflow added for Windows x86-64 and Ubuntu 22.04/Linux x86-64; notices, SBOM, checksums and provenance assembly added. Exact-head jobs not yet verified | **IMPLEMENTED — CI/ARTIFACT VERIFICATION PENDING** |
 | M10-E (P0) | Preserve v0.1 JSON fields/types/meanings and diagnostic IDs; golden compatibility tests | Six v0.1 expected-report fixtures and CLI comparisons are present; `format` is documented as additive; exact final-tip CI remains unverified in this audit | **IMPLEMENTED — FINAL VERIFICATION PENDING** |
@@ -68,9 +70,9 @@ M10-A remains partial until every entry is mapped to its originating v0.1 issue,
 
 ### 3.2 M10-B — ComfyUI saved UI format compatibility
 
-The parser recognizes a saved UI workflow by a top-level `nodes` array, tolerates unknown fields, defaults absent/null links to an empty array, and reports selected malformed structures through the engine. The compatibility document explicitly states that its seven fixtures are synthetic and are not exports from identified ComfyUI versions.
+The parser recognizes a saved UI workflow by a top-level `nodes` array, tolerates unknown fields, defaults absent/null links to an empty array, and reports selected malformed structures through the engine. Seven synthetic fixtures remain the deterministic regression basis. An owner-supplied exploratory corpus of nine workflow files additionally exposed object-form links inside subgraph definitions; the local working tree now normalizes that representation for validation and retains array-only root-graph handling. This correction has passed local regression and corpus checks but has not yet passed exact-head CI.
 
-This satisfies a limited implementation slice, not the full acceptance claim of broad ComfyUI compatibility. The owner-observed opening of six external Comfyroll templates is supplementary visual-open evidence only. It does not prove analyzer correctness, semantic correctness, or runtime execution.
+This remains limited evidence, not the full acceptance claim of broad ComfyUI compatibility. The nine owner-supplied files are supplementary exploratory evidence only: their upstream provenance, export versions, redistribution permissions and independent expected-result labels are not recorded. The six external Comfyroll templates remain supplementary visual-open evidence only. Neither corpus proves broad analyzer accuracy, semantic correctness or runtime execution.
 
 Required before stronger compatibility claims:
 

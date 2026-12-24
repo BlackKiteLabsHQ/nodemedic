@@ -81,6 +81,21 @@ class EngineTests(unittest.TestCase):
             "links": [],
         }))
 
+    def test_object_form_link_is_not_accepted_in_root_graph(self):
+        findings = self.analyze({
+            "nodes": [
+                {"id": 1, "type": "A", "outputs": [{"links": [10]}]},
+                {"id": 2, "type": "B", "inputs": [{"link": 10}]},
+            ],
+            "links": [{
+                "id": 10, "origin_id": 1, "origin_slot": 0,
+                "target_id": 2, "target_slot": 0, "type": "IMAGE",
+            }],
+        })
+        nm301 = [item for item in findings if item.code == "NM301"]
+        self.assertEqual(len(nm301), 1)
+        self.assertIn("links[0]", nm301[0].json_path)
+
     def test_subgraph_instance_resolves_and_boundary_pseudo_nodes_are_valid(self):
         findings = self.analyze({
             "nodes": [{"id": 1, "type": "11111111-1111-4111-8111-111111111111"}],
@@ -514,6 +529,48 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(len(nm404), 1, f"expected exactly one NM404, got {[item.code for item in findings]}")
         self.assertEqual(nm404[0].node_id, 3, "NM404 should reference the instance node inside the nested subgraph")
         self.assertIn("definitions.subgraphs", nm404[0].json_path, "NM404 should carry subgraph scope context")
+
+    def test_comfyui_object_links_inside_subgraph_are_validated(self):
+        sub_id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+        findings = self.analyze({
+            "nodes": [{"id": 1, "type": sub_id, "inputs": [], "outputs": []}],
+            "links": [],
+            "definitions": {
+                "subgraphs": [{
+                    "id": sub_id,
+                    "nodes": [
+                        {"id": 2, "type": "Source", "inputs": [], "outputs": [{"links": [10]}]},
+                        {"id": 3, "type": "Target", "inputs": [{"link": 10}], "outputs": []},
+                    ],
+                    "links": [{
+                        "id": 10, "origin_id": 2, "origin_slot": 0,
+                        "target_id": 3, "target_slot": 0, "type": "IMAGE",
+                    }],
+                    "inputNode": {},
+                    "outputNode": {},
+                }]
+            },
+        })
+        self.assertEqual(findings, [], f"expected valid object-form subgraph link, got {findings}")
+
+    def test_malformed_object_link_inside_subgraph_reported(self):
+        sub_id = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+        findings = self.analyze({
+            "nodes": [{"id": 1, "type": sub_id, "inputs": [], "outputs": []}],
+            "links": [],
+            "definitions": {
+                "subgraphs": [{
+                    "id": sub_id,
+                    "nodes": [{"id": 2, "type": "Inside", "inputs": [], "outputs": []}],
+                    "links": [{"id": 10, "origin_id": 2, "origin_slot": 0}],
+                    "inputNode": {},
+                    "outputNode": {},
+                }]
+            },
+        })
+        nm301 = [item for item in findings if item.code == "NM301"]
+        self.assertEqual(len(nm301), 1, f"expected one malformed object-link diagnostic, got {findings}")
+        self.assertIn("links[0]", nm301[0].json_path)
 
     def test_malformed_link_inside_subgraph_reported(self):
         sub_id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
