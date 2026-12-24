@@ -3,7 +3,7 @@
 **Milestone:** M10 — v0.2 corrective, compatibility and offline distribution
 **Work package:** M10-B (P0) — ComfyUI saved UI workflow compatibility
 **Branch:** feature/m10-v0.2-planning
-**Status as of 2026-12-24:** Seven maintainer-authored synthetic fixtures and the M9 synthetic corpus form the deterministic regression basis. Nine mixed-origin supplementary samples were checked locally; the observed subgraph-link variation is covered by regression tests and passed exact-head push and PR CI on historical candidate `e9922254`. The additional post-audit hardening changes require fresh exact-head CI. Broader ComfyUI-version compatibility and independent expected-result review remain open because provenance/version details and independent labels are incomplete.
+**Status as of 2026-12-24:** Seven maintainer-authored synthetic fixtures and the M9 synthetic corpus form the deterministic regression basis. Nine mixed-origin supplementary samples were checked locally; the observed subgraph-link variation is covered by regression tests and passed exact-head push and PR CI on historical candidate `e9922254`. The post-audit candidate a581f699 passed exact-head push and PR test, packaging and standalone CI. M10-A/G/J owner and independent-review gates remain open. Broader ComfyUI-version compatibility and independent expected-result review remain open because provenance/version details and independent labels are incomplete.
 
 ## 1. Supported format
 
