@@ -193,7 +193,7 @@ A read-only independent audit of branch head 99dc986 identified parser exception
 The ComfyUI sibling-definition case was checked against current upstream behavior: ComfyUI workflow traversal registers nested definitions before walking graph nodes, and the frontend issue record documents a sibling-definition ordering defect that was fixed upstream. The analyzer now indexes the full parent definition list before resolving references. See the [ComfyUI-Manager traversal](https://github.com/Comfy-Org/ComfyUI-Manager/blob/main/glob/manager_server.py) and [ComfyUI frontend issue #6391](https://github.com/Comfy-Org/ComfyUI_frontend/issues/6391).
 
 Local verification on Python 3.14.9:
-- 192 unit/regression tests passed.
+- Initial local run: 192 tests passed before the final integer-boundary regression; the final exact-head CI ran 193 tests successfully.
 - Documentation/link checks passed for 21 Markdown files.
 - compileall passed for source, tests and scripts.
 - Synthetic performance benchmark passed its configured budgets: 100/5,000/20,000-node cases completed in 0.0026/0.1354/0.5361 seconds; large-case Python-traced peak allocation was 15.36 MiB.
@@ -202,3 +202,27 @@ Local verification on Python 3.14.9:
 These local checks do not substitute for the fresh cross-platform push/PR test, packaging and standalone CI workflows. The changed Windows process-measurement path and pinned Docker/schema workflow require those CI jobs before merge.
 
 M10-A final owner disposition, M10-G independent human review and M10-J explicit owner acceptance remain open. **This hardening update does not mark M10 complete or authorise merge, tag, release publication or release-asset upload.**
+
+
+## 12. Final post-audit exact-head CI and bundle verification — 2026-12-24
+
+Verified source head: a581f6998cad3e821194f72b5206345635cea861f0ec1a244c09e1c08aebe7a1.
+
+| Event | Workflow | Run | Result |
+|---|---|---:|---|
+| Push | Tests | 51628701179 | 6/6 passed |
+| Push | Packaging validation | 51628701150 | 6/6 passed |
+| Push | Standalone binaries | 51628701054 | 2/2 passed |
+| PR merge result | Tests | 51628709413 | 6/6 passed |
+| PR merge result | Packaging validation | 51628709405 | 6/6 passed |
+| PR merge result | Standalone binaries | 51628709402 | 2/2 passed |
+
+The exact-head test logs confirm 193 tests passed. The test matrix covered Ubuntu and Windows with Python 3.10, 3.12 and 3.14. Packaging validation passed on all six platform/version combinations. Both standalone targets passed on push and PR merge workflows, including the extended CLI smoke tests, CycloneDX schema validation and checksum checks.
+
+The push-run standalone artifacts were downloaded and inspected:
+- Windows x86-64 artifact 17786085399.
+- Linux x86-64 / glibc 2.35 artifact 17785726040.
+
+All eight files listed in each SHA256SUMS file matched. Both bundles include the executable, NodeMedic licence, Python and PyInstaller notices, CycloneDX SBOM, BUILD-INFO, PERFORMANCE record and README. Both SBOMs declare CycloneDX 1.6 and contain Python and the PyInstaller bootloader. Both BUILD-INFO files record the exact source head above, Python 3.14.11 and PyInstaller 6.22.3. The workflow validated both SBOMs against the pinned CycloneDX 1.6.1 schema and the extended standalone CLI contract passed on both operating systems.
+
+**Technical implementation, test, packaging and standalone gates are verified for this candidate. M10-A owner disposition, M10-G independent human review and M10-J owner acceptance remain open; M10 is not accepted or complete.**
