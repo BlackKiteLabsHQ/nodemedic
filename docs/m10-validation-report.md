@@ -130,7 +130,7 @@ The nine supplementary samples produced clean static-analysis results after the 
 No independent expected-result reviewer has established TP/TN/FP/FN/indeterminate labels. M10-G and M10-J remain open. M10-A final disposition reconciliation and M10-I artifact/release evidence review also remain open. **M10 is not accepted, PR #10 has not been merged, and no release or release assets have been published.**
 
 
-## 10. Exact-head CI and artifact inspection — 2026-12-24
+## 10. Historical exact-head CI and artifact inspection — 2026-12-24 (pre-hardening)
 
 **Verified branch head:** 1988cab7a207315b7cbc076c193f757f1ddc4cbc25f35773f46d8cf30cfe9e19. The push workflows tested the branch head directly. PR workflows tested the PR merge result. This head includes documentation-only acceptance-scope clarification after the implementation changes; all six test jobs, six packaging jobs and both standalone jobs passed in both event types.
 
@@ -159,7 +159,7 @@ A representative `performance-benchmark-ubuntu-latest-py3.10` artifact (`1778290
 
 The generated `README.txt` explicitly documents PyInstaller one-file temporary extraction behavior, the Linux `noexec` limitation, the need for an execution-enabled `TMPDIR`, and the possibility of temporary extraction directories remaining after abnormal termination.
 
-### Updated acceptance status
+### Historical acceptance status at the pre-hardening candidate
 
 - Exact-head push and PR test, packaging and standalone CI passed.
 - Both standalone bundles and their checksums/notices/SBOM/performance records were manually inspected.
