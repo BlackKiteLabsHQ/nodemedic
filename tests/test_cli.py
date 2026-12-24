@@ -315,6 +315,23 @@ class CliTests(unittest.TestCase):
             self.assertEqual(code, 3)
             self.assertEqual(path.read_bytes(), before)
 
+    def test_scan_output_alias_is_rejected_before_loading_any_workflow(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "workflow.json"
+            path.write_text('{"nodes":[],"links":[]}', encoding="utf-8")
+            stdout = io.StringIO()
+            with patch("nodemedic.scanner.load_workflow") as load_workflow:
+                with contextlib.redirect_stdout(stdout):
+                    code = main([
+                        "scan", str(directory), "--format", "json", "--output", str(path)
+                    ])
+            payload = json.loads(stdout.getvalue())
+            load_workflow.assert_not_called()
+        self.assertEqual(code, 3)
+        self.assertEqual(payload["batch_status"], "failed")
+        self.assertEqual(payload["files"], [])
+        self.assertEqual(payload["scan_errors"][0]["type"], "output_path_error")
+
     def test_scan_exit_code_precedence_input_errors(self):
         with tempfile.TemporaryDirectory() as directory:
             valid = Path(directory) / "valid.json"
