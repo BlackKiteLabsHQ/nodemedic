@@ -32,10 +32,12 @@ def main() -> None:
     # The output is a fixed repository-local build directory. Refuse a symlinked
     # dist parent as well as a symlinked output, otherwise cleanup could escape
     # the checkout and recursively remove a caller-selected external directory.
-    if DIST.is_symlink():
-        raise RuntimeError(f"Refusing to build through a symlinked dist directory: {DIST}")
-    if OUTPUT.is_symlink():
-        raise RuntimeError(f"Refusing to assemble into symlinked output directory: {OUTPUT}")
+    dist_is_junction = getattr(DIST, "is_junction", lambda: False)
+    output_is_junction = getattr(OUTPUT, "is_junction", lambda: False)
+    if DIST.is_symlink() or dist_is_junction():
+        raise RuntimeError(f"Refusing to build through a symlinked or junctioned dist directory: {DIST}")
+    if OUTPUT.is_symlink() or output_is_junction():
+        raise RuntimeError(f"Refusing to assemble into a symlinked or junctioned output directory: {OUTPUT}")
     if OUTPUT.exists():
         if OUTPUT.resolve().parent != DIST.resolve():
             raise RuntimeError(f"Standalone output escaped the dist directory: {OUTPUT}")
