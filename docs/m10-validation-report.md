@@ -146,7 +146,7 @@ The test and packaging matrices covered Ubuntu and Windows with Python 3.10, 3.1
 
 ### Manual bundle inspection
 
-The exact-head push artifacts [Linux bundle](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51623104275) and [Windows bundle](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51623104275) were downloaded and inspected. Each contained the executable, NodeMedic licence, Python and PyInstaller licence notices, CycloneDX SBOM, `BUILD-INFO.txt`, `PERFORMANCE.json`, `README.txt` and `SHA256SUMS.txt`. Every listed file hash in both bundles was recomputed and matched. Both SBOMs declared CycloneDX 1.6 and identified Python 3.14.11 and the PyInstaller 6.22.3 bootloader. `BUILD-INFO.txt` in both bundles recorded the exact branch head `e9922254...`.
+The exact-head push artifacts `nodemedic-0.2.0-linux-x86_64-glibc-2.35` (artifact `17783053924`) and `nodemedic-0.2.0-windows-x86_64` (artifact `17782164852`) from [standalone run 51623104275](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51623104275) were downloaded and inspected. Each contained the executable, NodeMedic licence, Python and PyInstaller licence notices, CycloneDX SBOM, `BUILD-INFO.txt`, `PERFORMANCE.json`, `README.txt` and `SHA256SUMS.txt`. Every listed file hash in both bundles was recomputed and matched. Both SBOMs declared CycloneDX 1.6 and identified Python 3.14.11 and the PyInstaller 6.22.3 bootloader. `BUILD-INFO.txt` in both bundles recorded the exact branch head `e9922254...`.
 
 | Target | Executable size | First `--version` startup | 20,000-node analysis | Peak process working set/RSS |
 |---|---:|---:|---:|---:|
@@ -155,7 +155,7 @@ The exact-head push artifacts [Linux bundle](https://github.com/BlackKiteLabsHQ/
 
 The benchmark uses one synthetic graph with 20,000 nodes and no links; these are host-specific observations, not a representative workload distribution or universal performance guarantee. The measurement harness used CI Python 3.14.11 only to generate the workload and collect process metrics; the executable itself was smoke-tested without an installed Python runtime. Linux peak RSS and Windows peak working set are platform-specific measures.
 
-A representative Linux/Python 3.10 benchmark artifact was also inspected: 100/5,000/20,000-node cases completed in 0.0020/0.0912/0.4095 seconds with 10.01/10.00/17.31 MiB Python-traced peak allocation. Six benchmark artifacts were uploaded by the matrix; `tracemalloc` values are not process RSS.
+A representative `performance-benchmark-ubuntu-latest-py3.10` artifact (`17782414129`) was also inspected: 100/5,000/20,000-node cases completed in 0.0020/0.0912/0.4095 seconds with 10.01/10.00/17.31 MiB Python-traced peak allocation. Six benchmark artifacts were uploaded by the matrix; `tracemalloc` values are not process RSS.
 
 The generated `README.txt` explicitly documents the PyInstaller one-file temporary extraction behavior, the Linux `noexec` limitation, the need for an execution-enabled `TMPDIR`, and the possibility of temporary extraction directories remaining after abnormal termination.
 
