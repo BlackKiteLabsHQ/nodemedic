@@ -1,7 +1,7 @@
 # M10-D — Standalone Binary Design and Licensing Record
 
 **Decision:** Use PyInstaller 6.22.3 in one-file console mode for the v0.2 Windows x86-64 and Linux x86-64 deliverables.
-**Status as of 2026-12-24:** Both standalone targets built and passed the recorded offline/clean smoke tests on verified head `79fb9a42`; bundle contents and checksums were manually inspected. The expanded standalone CLI contract test added in this audit requires a fresh exact-head CI run before M10-D can be accepted.
+**Status as of 2026-12-24:** Both standalone targets and the expanded CLI contract test passed exact-head push and PR workflows on `e9922254`. Both bundles, SBOMs, notices, performance records and every listed checksum were manually inspected. M10-D technical acceptance criteria are met; independent review and owner approval remain separate M10 gates.
 
 ## 1. Requirements
 

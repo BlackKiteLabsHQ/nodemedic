@@ -1,7 +1,7 @@
 # M10-F — Security, Privacy and Parser Resilience Review
 
 **Review type:** Source-level security and resilience review for v0.2
-**Status:** Controls and regression tests are implemented; exact-head CI passed on verified head `79fb9a42`. Follow-up generated-bundle notice and expanded standalone CLI smoke-test changes require fresh CI. Independent human reviewer confirmation remains pending.
+**Status:** Controls and regression tests are implemented; exact-head push and PR CI passed on `e9922254`, including the expanded standalone CLI smoke tests. Independent human reviewer confirmation remains pending.
 **Scope:** Local file parsing, graph traversal, directory scanning, report output and offline behavior. This is not a penetration test or a formal security certification.
 
 ## 1. Threat model and data boundary
@@ -44,7 +44,7 @@ The caps are explicit conservative safety ceilings, not claims that all ComfyUI 
 
 The runtime has no declared third-party dependencies (`dependencies = []`) and the application source path contains no network client or update-check feature. The standalone workflow additionally runs the Linux executable inside an Ubuntu 22.04 container with `--network none`, no Python interpreter and read-only mounted input. Windows smoke tests remove Python from PATH before executing the binary. PyInstaller one-file mode extracts its runtime to a temporary directory; Linux `noexec` temporary mounts are incompatible unless an execution-enabled temporary location is configured. Abnormal termination can leave extraction directories behind.
 
-These are source and CI design controls. The recorded Linux network-disabled container smoke test passed on verified head `79fb9a42`; this is not a packet-capture or host-level outbound-connection audit. Follow-up changes to the generated standalone README do not alter the application runtime but still require fresh workflow verification. No packet-capture or host-level outbound-connection audit is claimed.
+These are source and CI design controls. The recorded Linux network-disabled container smoke test passed on verified head `e9922254`; this is not a packet-capture or host-level outbound-connection audit. The extended CLI contract test and generated standalone README also passed exact-head push and PR CI. No packet-capture or host-level outbound-connection audit is claimed.
 
 ## 5. Regression tests added
 
@@ -69,4 +69,4 @@ These are source and CI design controls. The recorded Linux network-disabled con
 
 ## 7. Acceptance status
 
-Implementation and focused regression tests are present. Exact-head Windows/Linux × Python 3.10/3.12/3.14 tests, packaging validation and both standalone builds passed on verified head `79fb9a42`. The generated-bundle notice and extended standalone CLI smoke-test changes require another exact-head run. Independent human review and owner acceptance remain open; M10-F is not independently signed off.
+Implementation and focused regression tests are present. Exact-head Windows/Linux × Python 3.10/3.12/3.14 tests, packaging validation and both standalone builds passed on verified head `e9922254`, including the extended standalone CLI smoke test. Independent human review and owner acceptance remain open; M10-F is not independently signed off.

@@ -1,7 +1,7 @@
 # M10 — v0.2 Corrective, Compatibility and Offline Distribution Plan
 
 **Milestone:** M10 — v0.2 planning and implementation specification
-**Status as of 2026-12-24:** Implementation and the recorded exact-head CI are substantially complete; the expanded standalone CLI contract test and generated-bundle notice corrections require a fresh run. M10 acceptance remains blocked by M10-A final owner disposition, M10-G independent human review, and M10-J explicit owner acceptance. See [docs/m10-acceptance-audit.md](m10-acceptance-audit.md) for the current gate assessment.
+**Status as of 2026-12-24:** Implementation, expanded standalone CLI contract tests and exact-head push/PR CI are substantially complete. M10 acceptance remains blocked by M10-A final owner disposition, M10-G independent human review, and M10-J explicit owner acceptance. See [docs/m10-acceptance-audit.md](m10-acceptance-audit.md) for the current gate assessment.
 **Branch:** feature/m10-v0.2-planning
 **Baseline:** M9 complete; PR #9 squash merge d240541e9078591d53fa9cf6a087ba3e75c1b7080f0ed78d28f59261e9832615
 **Target:** Deliver a corrective v0.2 release with stronger ComfyUI workflow-format compatibility and practical standalone offline distribution for Windows and Linux.

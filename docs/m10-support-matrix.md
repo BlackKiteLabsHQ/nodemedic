@@ -1,6 +1,6 @@
 # NodeMedic v0.2 Candidate Support Matrix
 
-**Status:** Candidate support declaration; exact-head CI and binary bundle inspection have passed for the recorded candidate head. The expanded standalone CLI smoke test passed locally on Linux but still requires the Windows and Ubuntu 22.04 exact-head CI run; final release qualification also requires independent human review and owner acceptance.
+**Status:** Candidate support declaration; exact-head CI and binary bundle inspection have passed for the recorded candidate head. The expanded standalone CLI smoke test passed on Windows and Ubuntu 22.04 in exact-head push and PR CI. Final release qualification still requires independent human review and owner acceptance.
 **Target release:** v0.2.0
 
 ## Source package

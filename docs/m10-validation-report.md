@@ -15,13 +15,13 @@ NodeMedic v0.2 claims only the first two within the tested input structures. It 
 
 ## 2. Corpus and expected-result provenance
 
-The project uses a maintainer-authored synthetic corpus as its deterministic regression basis. Supplementary local checks were also performed against nine externally sourced and owner-supplied saved-workflow samples. These samples were used read-only to investigate serialization variations; their raw contents and detailed per-input outputs remain outside the repository.
+The project uses a maintainer-authored synthetic corpus as its deterministic regression basis. Supplementary local checks were also performed against nine mixed-origin saved-workflow samples (externally sourced and owner-assembled). These samples were used read-only to investigate serialization variations; their raw contents and detailed per-input outputs remain outside the repository.
 
 | Corpus | Origin | Use | Evidence strength | Limitation |
 |---|---|---|---|---|
 | M9 synthetic corpus | Maintainer-authored fixtures across five structural categories | Deterministic regression tests and expected reports | Maintainer-authored structural regression evidence | Not an independent oracle; no FP/FN rate |
 | M10 UI fixtures | Seven maintainer-authored synthetic saved-UI structures | Optional/unknown fields, groups, widget variants, unknown node types and malformed field structures | Deterministic parser/format regression evidence | Not exported from identified ComfyUI versions |
-| Supplementary external samples | Nine externally sourced and owner-supplied saved-workflow JSON inputs, checked locally | Exploratory format-compatibility checks | Supplementary static-analysis evidence | Provenance, permissions and independent expected-result labels are incomplete; excluded from distribution |
+| Supplementary external samples | Nine mixed-origin saved-workflow JSON inputs, checked locally | Exploratory format-compatibility checks | Supplementary static-analysis evidence | Provenance, permissions and independent expected-result labels are incomplete; excluded from distribution |
 | External visual-open checks | Six externally sourced templates opened locally by the owner | Supplementary visual-open observations | Owner-reported visual-open evidence | Not committed; visual opening is not semantic validation or workflow runtime execution |
 | M10 v0.1 golden reports | Captured v0.1 CLI outputs in `tests/fixtures/expected-v01/` | Backward-compatibility comparisons | Exact expected-output regression evidence for six selected report cases | Does not prove compatibility with every external JSON consumer |
 
@@ -38,7 +38,7 @@ No third-party workflow contents are vendored or included in NodeMedic's reposit
 
 ## 4. Exact-head CI evidence
 
-The six matrix jobs in Tests and Packaging validation and both standalone jobs passed on verified implementation head `79fb9a42ee4834a1af21f9635a5eb081057acdb697d64922cb168773ea422234`. Both push-triggered and PR-triggered workflows passed; exact run IDs and artifact inspection are recorded in section 10 below. Follow-up documentation, generated-bundle notice corrections and the extended standalone CLI contract test require a fresh run on the resulting head before final merge review.
+The six matrix jobs in Tests and Packaging validation and both standalone jobs passed on verified implementation head `e9922254cc52aaa7f891ed5f93cc3f2111761390f8aed8f1ff70f7fecd877620`. Both push-triggered and PR-triggered workflows passed; exact run IDs and artifact inspection are recorded in section 10 below.
 
 ## 5. Independent validation
 
@@ -65,7 +65,7 @@ AI-assisted review, including this report, is not a substitute for that human re
 
 ## 7. Disposition
 
-M10-B is implemented with bounded synthetic and supplementary external format evidence. M10-E has selected golden compatibility cases. M10-F has focused resilience controls. M10-D has build/test workflows and metadata assembly. Exact-head CI and binary bundle inspection passed on verified head `79fb9a42`; independent human review and owner acceptance remain outstanding. M10-G and M10-J are not complete until the independent reviewer and owner disposition/acceptance steps are recorded.
+M10-B is implemented with bounded synthetic and supplementary external format evidence. M10-E has selected golden compatibility cases. M10-F has focused resilience controls. M10-D has build/test workflows and metadata assembly. Exact-head CI and binary bundle inspection passed on verified head `e9922254`; M10-A final owner disposition, M10-G independent human review and M10-J explicit owner acceptance remain outstanding.
 
 ## 8. Supplementary local workflow checks — 2026-12-24
 
@@ -132,39 +132,41 @@ No independent expected-result reviewer has established TP/TN/FP/FN/indeterminat
 
 ## 10. Exact-head CI and artifact inspection — 2026-12-24
 
-**Verified implementation head:** `79fb9a42ee4834a1af21f9635a5eb081057acdb697d64922cb168773ea422234`.
+**Verified branch head:** `e9922254cc52aaa7f891ed5f93cc3f2111761390f8aed8f1ff70f7fecd877620`. The push workflows tested the branch head directly. The PR workflows tested the merge result for PR #10.
 
 ### Push-triggered and PR-triggered CI
 
 | Workflow | Push run | PR run | Result |
 |---|---:|---:|---|
-| Tests | [51620098491](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51620098491) | [51620109714](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51620109714) | **6/6 jobs passed in each run** |
-| Packaging validation | [51620098608](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51620098608) | [51620109766](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51620109766) | **6/6 jobs passed in each run** |
-| Standalone binaries | [51620098566](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51620098566) | [51620109615](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51620109615) | **2/2 jobs passed in each run** |
+| Tests | [51623104118](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51623104118) | [51623111761](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51623111761) | **6/6 jobs passed in each run** |
+| Packaging validation | [51623104230](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51623104230) | [51623111924](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51623111924) | **6/6 jobs passed in each run** |
+| Standalone binaries | [51623104275](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51623104275) | [51623111952](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51623111952) | **2/2 jobs passed in each run** |
 
-The test and packaging matrices covered Ubuntu and Windows with Python 3.10, 3.12 and 3.14. Standalone targets were Windows x86-64 and Ubuntu 22.04/Linux x86-64. Tests included compileall, 176-test suite, CLI verification, Markdown/link checks and synthetic benchmark artifact generation. Packaging included wheel/sdist builds, metadata checks, contents inspection and clean-venv smoke tests. Standalone included build, SBOM schema validation, checksums and platform-specific smoke tests, including Linux execution in a network-disabled Ubuntu 22.04 container and Windows execution without Python on PATH. The extended CLI contract smoke test was added after this verified head. It passed locally against a Linux one-file build (PyInstaller 6.22.3/Python 3.14.9, host glibc 2.43), including help/version, restricted child PATH, check/scan commands, Unicode/spaced absolute and relative paths, JSON report output, input/output alias rejection, read-only input, exit codes 1/3 and a large input. The local generated README, CycloneDX 1.6 SBOM declaration and every generated bundle checksum also passed inspection. This does not replace the pending Windows and Ubuntu 22.04 exact-head CI run.
+The test and packaging matrices covered Ubuntu and Windows with Python 3.10, 3.12 and 3.14. The standalone targets were Windows x86-64 and Ubuntu 22.04/Linux x86-64. Both standalone workflows passed the extended CLI contract smoke test: help/version, restricted child PATH, `check` and `scan`, Unicode/spaced absolute and relative paths, JSON report output, input/output alias rejection, read-only input, exit codes 1/3 and large input. Linux also passed its network-disabled Ubuntu 22.04 container smoke test; Windows passed its no-Python-on-PATH smoke test. Both SBOMs validated against the official CycloneDX 1.6 schema, and both bundles passed checksum verification.
 
 ### Manual bundle inspection
 
-Both standalone workflow artifacts were downloaded and inspected. Each contained the executable, NodeMedic licence, Python and PyInstaller licence notices, CycloneDX SBOM, `BUILD-INFO.txt`, `PERFORMANCE.json`, `README.txt` and `SHA256SUMS.txt`. Every listed file hash in both bundles was recomputed and matched. Both SBOMs declared CycloneDX 1.6 and identified the bundled Python 3.14.11 runtime and PyInstaller 6.22.3 bootloader. The workflow had already validated both SBOMs against the official CycloneDX 1.6 schema.
+The exact-head push artifacts [Linux bundle](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51623104275) and [Windows bundle](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51623104275) were downloaded and inspected. Each contained the executable, NodeMedic licence, Python and PyInstaller licence notices, CycloneDX SBOM, `BUILD-INFO.txt`, `PERFORMANCE.json`, `README.txt` and `SHA256SUMS.txt`. Every listed file hash in both bundles was recomputed and matched. Both SBOMs declared CycloneDX 1.6 and identified Python 3.14.11 and the PyInstaller 6.22.3 bootloader. `BUILD-INFO.txt` in both bundles recorded the exact branch head `e9922254...`.
 
 | Target | Executable size | First `--version` startup | 20,000-node analysis | Peak process working set/RSS |
 |---|---:|---:|---:|---:|
-| Windows x86-64 | 10,232,234 bytes | 0.717508 s | 0.924851 s | 6,733,824 bytes |
-| Linux x86-64 | 24,514,736 bytes | 0.401459 s | 0.702503 s | 37,535,744 bytes |
+| Windows x86-64 | 10,232,234 bytes | 0.837042 s | 0.897764 s | 6,701,056 bytes |
+| Linux x86-64 | 24,514,736 bytes | 0.334969 s | 0.551820 s | 37,531,648 bytes |
 
-The benchmark uses one synthetic graph with 20,000 nodes and no links; these are host-specific observations, not a representative workload distribution or universal performance guarantee. The measurement harness used the CI Python interpreter only to generate the workload and collect process metrics; the executable itself was smoke-tested without a Python runtime.
+The benchmark uses one synthetic graph with 20,000 nodes and no links; these are host-specific observations, not a representative workload distribution or universal performance guarantee. The measurement harness used CI Python 3.14.11 only to generate the workload and collect process metrics; the executable itself was smoke-tested without an installed Python runtime. Linux peak RSS and Windows peak working set are platform-specific measures.
 
-A representative Linux/Python 3.10 benchmark artifact was also inspected: 100/5,000/20,000-node cases completed in 0.0021/0.0947/0.4320 seconds with 10.01/10.00/17.31 MiB Python-traced peak allocation. Six benchmark artifacts were uploaded by the matrix; `tracemalloc` values are not process RSS.
+A representative Linux/Python 3.10 benchmark artifact was also inspected: 100/5,000/20,000-node cases completed in 0.0020/0.0912/0.4095 seconds with 10.01/10.00/17.31 MiB Python-traced peak allocation. Six benchmark artifacts were uploaded by the matrix; `tracemalloc` values are not process RSS.
+
+The generated `README.txt` explicitly documents the PyInstaller one-file temporary extraction behavior, the Linux `noexec` limitation, the need for an execution-enabled `TMPDIR`, and the possibility of temporary extraction directories remaining after abnormal termination.
 
 ### Updated acceptance status
 
-- Exact-head test, packaging and standalone CI passed on the verified implementation head.
+- Exact-head push and PR test, packaging and standalone CI passed.
 - Both standalone bundles and their checksums/notices/SBOM/performance records were manually inspected.
+- The extended standalone CLI smoke test passed on both operating systems.
 - The public supplementary workflow sample set remains excluded and is not cleared for redistribution or commercial bundling.
 - M10-A source mapping to merged PR history is complete; final owner disposition remains open.
 - M10-G independent human review remains open; AI-assisted review does not satisfy this gate.
 - M10-J explicit owner acceptance remains open.
-- The documentation and generated-bundle README corrections in this audit are subsequent changes and must pass fresh exact-head CI before merge review.
 
-**Disposition:** M10 is not yet accepted or ready for merge. No merge, tag, release publication or release-asset upload is authorised by this report.
+**Disposition:** M10 implementation and technical CI gates are substantially complete, but M10 is not yet accepted or ready for merge. No merge, tag, release publication or release-asset upload is authorised by this report.
