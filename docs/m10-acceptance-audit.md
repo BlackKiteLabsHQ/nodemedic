@@ -295,3 +295,19 @@ This update supersedes earlier statements in this audit that M10-A owner disposi
 | **Merge / release** | **NOT AUTHORIZED** | PR #10 remains draft and unmerged. No merge, tag, release publication or release-asset upload is authorized. |
 
 The approval changes only the M10-A owner-disposition state. It does not close M10-G or M10-J, expand the accepted v0.2 scope, remove any documented limitation, or authorize distribution of supplementary third-party workflow/model material.
+
+
+## 15. Owner M10-G disposition — 2026-12-24
+
+**Decision:** The repository owner accepts the existing maintainer-authored synthetic regression corpus, automated test evidence and supplementary validation as sufficient for the intended v0.2 scope, and waives the requirement to obtain an independent human review for this candidate. No suitably qualified independent reviewer is available to the owner.
+
+**Evidence limitation — explicit:** The blind independent assessment was not performed. The expected-result labels remain maintainer-authored and have not been independently verified. This decision is an owner acceptance of that limitation; it is not an independent review, independent validation, or a claim that the corpus is an independent oracle. The scope and limitations already documented for saved-UI format compatibility, static structural analysis, supplementary workflow observations and runtime compatibility remain unchanged.
+
+| Gate | Current status | Meaning |
+|---|---|---|
+| **M10-A** | **APPROVED / CLOSED** | All 13 original finding classifications and dispositions have explicit owner approval. |
+| **M10-G** | **CLOSED BY OWNER WAIVER — LIMITATION ACCEPTED** | Independent human blind review was not performed. The owner accepts the existing v0.2 evidence without claiming independent verification; F-008 remains recorded as an evidence limitation, not as a completed independent review. |
+| **M10-J** | **OPEN** | Explicit overall M10 acceptance has not been given. The M10-G waiver is not M10-J acceptance. |
+| **Merge / release** | **NOT AUTHORIZED** | PR #10 remains draft and unmerged. No merge, tag, release publication or release-asset upload is authorized. |
+
+This disposition changes only the M10-G acceptance requirement for this v0.2 candidate. It does not expand the supported-format or compatibility claims, remove documented limitations, certify all possible workflow structures, or authorize redistribution of supplementary third-party workflow/model material. Any future claim of independent validation requires a separately completed independent review.
