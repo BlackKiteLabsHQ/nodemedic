@@ -245,4 +245,4 @@ At the time this Phase 0 snapshot was recorded, `src/nodemedic/` had zero modifi
 The original Phase 0 next step was M10-A. Implementation has since progressed beyond that baseline. Current work-package and release-acceptance status is maintained in [docs/m10-acceptance-audit.md](m10-acceptance-audit.md).
 
 
-Post-audit local regression update (2026-12-24): 192 tests passed on Python 3.14.9; documentation checks, compileall and synthetic benchmark passed. Fresh exact-head CI remains required.
+Post-audit regression update (2026-12-24): 193 tests passed in exact-head push and PR CI across Python 3.10, 3.12 and 3.14 on Ubuntu and Windows; documentation checks, compileall, synthetic benchmarks, packaging and both standalone targets passed.
