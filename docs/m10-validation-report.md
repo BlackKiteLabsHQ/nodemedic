@@ -121,3 +121,36 @@ The separate synthetic benchmark passed its configured budgets: the 20,000-node 
 - Exact-head GitHub CI has not been run against this local patch. No PR update, commit, push, merge or release action is implied by these local tests.
 - Independent expected-result review, provenance/licensing clearance, owner disposition and explicit M10 acceptance remain pending.
 - These are static-analysis checks. They do not establish workflow runtime compatibility, custom-node correctness or model availability.
+
+
+## 9. Exact-head CI and provenance update — 2026-12-24
+
+This addendum supersedes the earlier Section 4 statement that exact-head CI was pending for the local correction. It records CI for the committed and pushed correction at:
+
+`1ec291efb8cf2c802209df55427253eb0abbe6e0b0adba031aaa117c6adf5029`
+
+### Push-triggered CI
+
+| Workflow | Run | Result | Matrix |
+|---|---:|---|---|
+| Tests | 349 — `51614450255` | **Passed** | Ubuntu + Windows; Python 3.10, 3.12, 3.14 (6 jobs) |
+| Packaging validation | 190 — `51614450326` | **Passed** | Ubuntu + Windows; Python 3.10, 3.12, 3.14 (6 jobs) |
+| Standalone binaries | 147 — `51614450272` | **Passed** | Windows x86-64 and Linux x86-64 (2 jobs) |
+
+### PR-triggered CI on the same head
+
+| Workflow | Run | Result |
+|---|---:|---|
+| Tests | 350 — `51614456663` | **Passed** |
+| Packaging validation | 191 — `51614457369` | **Passed** |
+| Standalone binaries | 148 — `51614456852` | **Passed** |
+
+The test matrix passed compilation, unit tests, CLI verification, Markdown/link checks and synthetic performance regression benchmarks. Packaging validation built wheel and sdist artifacts, checked metadata, inspected package contents, and installed/smoke-tested both distributions in clean environments. Standalone jobs built Windows and Linux executables, assembled notices/SBOM/provenance/checksums, validated the CycloneDX 1.6 SBOM schema, verified checksums and completed the platform-specific smoke tests, including the Linux network-disabled container test.
+
+CI success verifies the workflow steps on this exact source commit. It does not itself complete a manual review of uploaded artifact contents, binary performance values, or release suitability. GitHub emitted non-failing Node.js 20 deprecation annotations for setup-python and upload-artifact actions (the runner forced Node.js 24).
+
+### Current provenance and acceptance disposition
+
+See [M10 workflow provenance register](m10-workflow-provenance.md) for the nine owner-supplied exploratory workflows. Their saved-workflow format and recorded frontend metadata are captured, but the backend ComfyUI version, original source/author, acquisition/export date and redistribution permissions remain unverified. Preliminary pattern scanning is not a complete sanitisation certification. The files remain outside the repository and are not cleared for redistribution.
+
+The nine clean static-analysis results remain exploratory supplementary evidence only. No independent expected-result reviewer has established TP/TN/FP/FN/indeterminate labels. M10-G and M10-J remain open. M10-A final disposition reconciliation and M10-I artifact/release evidence review also remain open. **M10 is not accepted, PR #10 has not been merged, and no release or release assets have been published.**

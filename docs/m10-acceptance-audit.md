@@ -1,10 +1,10 @@
 # M10 Acceptance Audit — v0.2
 
-**Audit date:** 2026-12-22  
-**Repository:** BlackKiteLabsHQ/nodemedic  
-**Audited branch:** `feature/m10-v0.2-planning`  
-**Baseline:** M9 merge commit `d240541e9078591d53fa9cf6a087ba3e75c1b7080f0ed78d28f59261e9832615`  
-**Branch comparison:** 22 commits ahead of `main`, 0 behind at audit time  
+**Audit date:** 2026-12-22
+**Repository:** BlackKiteLabsHQ/nodemedic
+**Audited branch:** `feature/m10-v0.2-planning`
+**Baseline:** M9 merge commit `d240541e9078591d53fa9cf6a087ba3e75c1b7080f0ed78d28f59261e9832615`
+**Branch comparison:** 22 commits ahead of `main`, 0 behind at audit time
 **Disposition:** **Implementation substantially advanced; not ready for milestone acceptance or release until exact-head CI and independent review gates are satisfied.**
 
 **Evidence update — 2026-12-24:** Nine owner-supplied workflow files were checked locally. Their subgraph object-link serialization exposed an M10-B gap; a local correction and regression tests now pass the corpus and 176-test suite. The corpus provenance and independent expected-result review remain pending, and the local patch has not been verified by exact-head CI. See [M10 validation report](m10-validation-report.md).
@@ -188,3 +188,25 @@ This addendum records corrections made after the 2026-12-22 source inspection. I
 ### Updated disposition
 
 The prior scanner enumeration finding is addressed in implementation, with deterministic regression tests added. Parser stack behavior now has the promised observer-based regression assertion. Linux/Windows measurement helper tests have been added. SBOM schema validation is wired into the standalone workflow. These corrections remain **implemented, not accepted**, until exact-head CI and artifact validation pass.
+
+
+## 8. Exact-head verification update — 2026-12-24
+
+This addendum supersedes earlier statements in this audit that the local subgraph-link correction had not been committed, pushed or verified by exact-head CI. The historical sections above retain their original audit-time context.
+
+- **Verified PR head:** `1ec291efb8cf2c802209df55427253eb0abbe6e0b0adba031aaa117c6adf5029`.
+- **Commit:** `fix(m10): support object-form subgraph links`.
+- **Branch:** `feature/m10-v0.2-planning`; pushed to origin. PR #10 remains open.
+- **Local checks before commit:** 176 tests passed; compile check passed; documentation checks passed for 21 Markdown files; `git diff --check` passed.
+- **Exact-head push CI:** Tests run 349 (`51614450255`) passed all six Ubuntu/Windows × Python 3.10/3.12/3.14 jobs; Packaging validation run 190 (`51614450326`) passed all six jobs; Standalone binaries run 147 (`51614450272`) passed both Windows x86-64 and Linux x86-64 jobs.
+- **Exact-head PR CI:** Tests run 350 (`51614456663`), Packaging validation run 191 (`51614457369`), and Standalone binaries run 148 (`51614456852`) also completed successfully.
+- **Standalone evidence:** Both platform build jobs completed SBOM schema validation, checksum verification, and their platform-specific smoke test. Build artifacts were uploaded by CI; a separate human review of artifact contents and measured performance values is still required before M10-D artifact acceptance.
+- **Workflow warnings:** GitHub reported Node.js 20 deprecation annotations for the pinned setup-python and upload-artifact actions, which were forced onto Node.js 24 by the runner. These warnings did not fail the workflows and should be addressed in a future workflow-maintenance change.
+
+### Updated acceptance interpretation
+
+M10-B's object-form subgraph-link correction is now committed, pushed and exact-head CI-verified. This closes the specific code/CI verification gap for that correction; it does **not** establish broad ComfyUI-version compatibility, independent expected-result accuracy, semantic correctness, or runtime compatibility.
+
+The nine owner-supplied workflow files remain supplementary exploratory evidence. Their per-file source/version/permission/sanitisation register is [docs/m10-workflow-provenance.md](m10-workflow-provenance.md). Original source and author, backend ComfyUI release, redistribution permission and complete sanitisation remain unverified. M10-G therefore remains open/evidence-gated.
+
+M10-A source issue/PR reconciliation, independent human review, final artifact/performance inspection, M10-I evidence review and explicit M10-J owner acceptance remain open. **M10 is not accepted; PR #10 is not approved for merge; no release or asset publication is authorised.**
