@@ -177,7 +177,7 @@ A read-only independent audit of branch head 99dc986 identified parser exception
 
 | Finding | Correction |
 |---|---|
-| Large JSON integers could raise uncaught ValueError and abort a directory scan | Convert decoder ValueError into a controlled WorkflowInputError; add single-file and batch-scan regressions |
+| Large JSON integers could raise uncaught ValueError and abort a directory scan | Enforce a consistent 4,300-digit integer-token cap on Python 3.10+ and convert decoder ValueError into a controlled WorkflowInputError; add single-file and batch-scan regressions |
 | NaN and Infinity extensions were accepted by json.loads | Reject non-RFC JSON constants using parse_constant |
 | Subgraph list entries and list depth were omitted from parser accounting | Count subgraph list entries and account for list and child nesting depth |
 | Conflicting graph links could target one input slot without NM305 | Compare the slot's stored link ID with each graph link ID |
