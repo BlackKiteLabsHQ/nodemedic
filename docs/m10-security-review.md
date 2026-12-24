@@ -35,11 +35,14 @@ The caps are explicit conservative safety ceilings, not claims that all ComfyUI 
 - Non-recursive directory scans inspect only immediate JSON files.
 - Recursive and non-recursive scans use incremental `os.scandir()` iterators. They do not materialise directory listings; recursive traversal retains one iterator per active directory, prunes symlinked directories and excludes symlinked JSON files.
 - Batch scans are capped at 100,000 enumerated entries, 10,000 JSON files, 10,000 directories, 32 directory levels and 120 seconds total. Entry and time checks run as each entry is yielded; the candidate-path buffer is capped at 10,000.
+- If enumeration fails or is truncated while an existing report-output path is supplied, the scanner refuses to write to that path because an undiscovered input or hard-link alias cannot be ruled out. Partial scan results remain reportable on stdout; the existing output file is preserved.
+- Malformed non-array values stored under a `subgraphs` key are traversed by the generic bounded walker rather than skipped, so they remain subject to JSON-depth and aggregate-entry limits.
 - A directly supplied workflow path may be a symlink because the caller explicitly selected that input path; this is not implicit directory discovery.
 - A report output path that is a symlink is rejected.
 - Report files are written to a temporary file in the destination directory, flushed, then atomically replaced. This avoids following an output symlink and avoids truncating a workflow through a hard-link/path race after the earlier input/output identity check.
 - The existing input/output same-file check remains in place for direct paths, symlinks and hard links.
 - Report output does not create missing parent directories; write failures return a controlled error.
+- Standalone bundle assembly refuses a symlinked `dist` parent. The bundle smoke validator rejects unsafe cross-platform manifest paths, requires the executable and documented notice/SBOM/provenance/performance files, and verifies exact manifest coverage and hashes.
 
 ## 4. Offline and read-only properties
 
