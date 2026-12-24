@@ -4,7 +4,7 @@
 **Work package:** M10-A (P0) — v0.1 findings and corrective audit  
 **Branch:** feature/m10-v0.2-planning  
 **Audit reconciliation:** 2026-12-24
-**Status:** Original 13 findings are mapped to merged PR history; classification arithmetic is corrected (13/13). The a581f699 hardening candidate passed its recorded exact-head CI and artifact inspection. A subsequent source audit identified additional parser-budget and incomplete-scan output-safety gaps, now corrected with regression tests; exact-head CI for those follow-up changes is pending. Final owner disposition and independent review remain open.
+**Status:** Original 13 findings are mapped to merged PR history; classification arithmetic is corrected (13/13). The a581f699 hardening candidate and the follow-up candidate 098c2708 passed their recorded exact-head push/PR CI. The latest follow-up added parser-budget, incomplete-scan output-safety and standalone-bundle hardening with regression coverage. Final owner disposition and independent review remain open.
 
 ## Method
 
@@ -106,4 +106,4 @@ A follow-up source audit after the a581f699 verification found four additional i
 
 The JSON contract document also contained a duplicated `scan_errors` table row; the duplicate was removed and the incomplete-enumeration output rule documented.
 
-These are supplemental audit findings, not additions to or reclassification of the original 13 entries. They do not change the 13/13 classification arithmetic or close M10-A. Exact-head push and PR tests, packaging validation and standalone builds for these follow-up commits must pass before these corrections are treated as verified. M10-A owner disposition, M10-G independent human review and M10-J explicit owner acceptance remain open.
+These are supplemental audit findings, not additions to or reclassification of the original 13 entries. They do not change the 13/13 classification arithmetic or close M10-A. Exact-head source head `098c2708432bc90ab457c5e5140b07212e0989cd0b85e723526429f0e173d94e` passed push and PR Tests (6/6 each; 204 tests), Packaging validation (6/6 each) and Standalone binaries (2/2 each). Run IDs and artifact digests are recorded in [the validation report](m10-validation-report.md). M10-A owner disposition, M10-G independent human review and M10-J explicit owner acceptance remain open.
