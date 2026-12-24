@@ -239,4 +239,23 @@ A follow-up audit after the a581f699 verification identified and corrected addit
 
 Regression tests were added for the parser-budget and incomplete-enumeration cases. The standalone smoke workflow exercises the stricter bundle checks.
 
-**Verification status:** These follow-up changes are committed to the candidate branch. Exact-head push and PR test, packaging and standalone workflow results must be recorded below after all jobs complete. Earlier a581f699 CI and bundle inspection remain historical evidence and do not verify these new changes. M10-A owner disposition, M10-G independent human review and M10-J explicit owner acceptance remain open; this report is not an acceptance sign-off.
+**Exact-head verification:** Source head `098c2708432bc90ab457c5e5140b07212e0989cd0b85e723526429f0e173d94e`.
+
+| Event | Workflow | Run | Result |
+|---|---|---:|---|
+| Push | Tests | [51651763620](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51651763620) | 6/6 passed |
+| Push | Packaging validation | [51651763580](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51651763580) | 6/6 passed |
+| Push | Standalone binaries | [51651763477](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51651763477) | 2/2 passed |
+| Pull request | Tests | [51651767214](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51651767214) | 6/6 passed |
+| Pull request | Packaging validation | [51651767375](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51651767375) | 6/6 passed |
+| Pull request | Standalone binaries | [51651767052](https://github.com/BlackKiteLabsHQ/nodemedic/actions/runs/51651767052) | 2/2 passed |
+
+The push and PR test logs confirm **204 tests passed** on Python 3.10, 3.12 and 3.14 across Ubuntu and Windows. The parser malformed-`subgraphs` regression and incomplete-enumeration scanner regression passed in both sampled Python 3.14 logs. Packaging passed all six platform/version combinations. Both standalone targets passed the stricter bundle-manifest smoke validation, CycloneDX schema validation and platform-specific executable checks.
+
+The push standalone artifacts were produced from the exact source head:
+- Linux x86-64 / glibc 2.35: artifact `17795018007`, SHA-256 `375a26c54f534868d91118ebad2b2c41eb4fe8fdffe53257b4855de8160c4ad7`.
+- Windows x86-64: artifact `17794597978`, SHA-256 `5b9dc4cb6b766ceba313ee77dfcd7a141b090e13b1d94273ec74794eebe03c82`.
+
+These are workflow artifact archive digests; the standalone workflow also verified the internal SHA256SUMS manifest against every bundle file. This report does not claim a separate manual ZIP extraction/inspection of these newly generated artifacts.
+
+**Gate status:** Technical CI for this follow-up candidate is verified. M10-A owner disposition, M10-G independent human review and M10-J explicit owner acceptance remain open; this report is not an acceptance sign-off.
