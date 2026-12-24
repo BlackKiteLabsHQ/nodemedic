@@ -302,6 +302,17 @@ class TestParserResourceLimits(unittest.TestCase):
             with self.assertRaisesRegex(WorkflowInputError, "maximum depth"):
                 self._load_document(document)
 
+    def test_malformed_subgraphs_value_is_still_counted(self):
+        from nodemedic import parser
+        document = {
+            "nodes": [],
+            "links": [],
+            "metadata": {"subgraphs": {"nested": list(range(8))}},
+        }
+        with patch.object(parser, "MAX_TOTAL_ENTRIES", 8):
+            with self.assertRaisesRegex(WorkflowInputError, "aggregate entry budget"):
+                self._load_document(document)
+
     def test_total_subgraph_limit_is_enforced(self):
         from nodemedic import parser
         document = {"nodes": [], "links": [], "definitions": {"subgraphs": [{"id": "a"}, {"id": "b"}]}}
