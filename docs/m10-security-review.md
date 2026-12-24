@@ -15,6 +15,7 @@ Workflow contents and local paths may be sensitive. Reports are written only whe
 | Control | Limit | Enforcement point | Failure behavior |
 |---|---:|---|---|
 | Input file size | 10 MiB | Binary file read is capped at limit + 1 byte; no stat-then-unbounded-read sequence | Controlled input error, exit 3 |
+| JSON integer token | 4,300 decimal digits | Explicit parse_int limit, consistent on Python 3.10+ and independent of interpreter defaults | Controlled input error, exit 3 |
 | JSON nesting | 128 levels | Iterative post-decode structural walk | Controlled input error, exit 3 |
 | Total graph nodes | 100,000 | Count across graph `nodes` arrays during structural walk | Controlled input error, exit 3 |
 | Total graph links | 200,000 | Count across graph `links` arrays during structural walk | Controlled input error, exit 3 |
