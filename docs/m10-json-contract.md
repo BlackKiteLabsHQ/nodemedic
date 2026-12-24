@@ -133,3 +133,7 @@ Golden fixtures are stored in `tests/fixtures/expected-v01/`.
 
 
 Current post-audit local regression suite: 192 tests passed on Python 3.14.9. Fresh exact-head cross-platform CI remains pending.
+
+## 9. Batch scan aggregate semantics
+
+The batch summary is intentionally not a count of warning-free workflows. A file with warning-only diagnostics has exit code 0 and contributes to clean_files, while its per-file workflow_status may still be issues_found. Likewise, batch_status=completed means directory enumeration and report assembly completed; it does not mean every discovered file was valid. Consumers must inspect each file's workflow_status and analysis_error, plus the top-level exit code. Input, read, directory and scan-limit failures produce exit code 3 and take precedence over workflow-error exit code 1.
