@@ -1,7 +1,7 @@
 # M10-D — Standalone Binary Design and Licensing Record
 
 **Decision:** Use PyInstaller 6.22.3 in one-file console mode for the v0.2 Windows x86-64 and Linux x86-64 deliverables.
-**Historical status:** Both standalone targets and the expanded CLI contract test passed exact-head push and PR workflows on `e9922254`. Both bundles, SBOMs, notices, performance records and every listed checksum were manually inspected. Subsequent build-pipeline hardening changes require fresh exact-head CI before the M10-D candidate can be requalified. Independent review and owner approval remain separate M10 gates.
+**Post-audit status:** Both standalone targets and the expanded CLI contract test passed exact-head push and PR workflows on a581f699 (2/2 jobs for each event). Both current bundles were downloaded and inspected; all eight listed checksums matched in each bundle, both CycloneDX 1.6 SBOMs validated against the pinned schema, and both BUILD-INFO files record the exact source head. Independent review and owner approval remain separate M10 gates.
 
 ## 1. Requirements
 
