@@ -902,6 +902,47 @@ class TestReportOutputSymlinkSafety(unittest.TestCase):
                 self.assertEqual(main(["check", str(workflow), "--output", str(output_link)]), 3)
             self.assertEqual(target.read_text(encoding="utf-8"), "keep this content")
             self.assertTrue(output_link.is_symlink())
+class TestIncompleteScanOutputSafety(unittest.TestCase):
+    def test_existing_output_is_preserved_when_scan_is_incomplete(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            scan_dir = root / "workflows"
+            scan_dir.mkdir()
+            output = root / "report.json"
+            output.write_text("preserve existing file", encoding="utf-8")
+            results = [
+                ScanResult(
+                    file_path=str(scan_dir),
+                    analysis_error={"type": "scan_limit", "message": "entry budget reached"},
+                    exit_code=3,
+                    format="unknown",
+                ),
+                ScanResult(
+                    file_path=str(output),
+                    analysis_error={
+                        "type": "output_path_error",
+                        "message": "cannot safely write report to an existing path because directory enumeration was incomplete",
+                        "file": str(output),
+                    },
+                    exit_code=3,
+                    format="unknown",
+                ),
+            ]
+            stdout = io.StringIO()
+            with patch("nodemedic.scanner.scan_directory", return_value=results):
+                with contextlib.redirect_stdout(stdout):
+                    code = main([
+                        "scan", str(scan_dir), "--format", "json", "--output", str(output)
+                    ])
+            payload = json.loads(stdout.getvalue())
+        self.assertEqual(code, 3)
+        self.assertEqual(output.read_text(encoding="utf-8"), "preserve existing file")
+        self.assertEqual(payload["batch_status"], "failed")
+        self.assertTrue(any(
+            item["type"] == "output_path_error" for item in payload["scan_errors"]
+        ))
+
+
 class TestSameFileRegression(unittest.TestCase):
     def test_same_file_missing_input_reports_input_error(self):
         with tempfile.TemporaryDirectory() as directory:
