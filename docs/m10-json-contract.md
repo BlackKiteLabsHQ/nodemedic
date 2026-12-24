@@ -55,6 +55,7 @@ NodeMedic v0.2 preserves the v0.1 JSON report contract. The following rules are 
 | `schema_version` | string | No | Report schema version ("1.0") |
 | `batch_status` | string | No | `"completed"`, `"truncated"`, or `"failed"` |
 | `scan_errors` | array | No | Scan-level enumeration, permission, directory, or resource-limit errors; these are not file results |
+| `scan_errors` | array | No | Scan-level enumeration, permission, directory, resource-limit, or output-path errors; these are not file results |
 | `files` | array | No | Per-file results only; scan-level errors are excluded |
 | `summary` | object | No | `{total_files, clean_files, error_files, total_diagnostics, errors, warnings, info}` |
 
