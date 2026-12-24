@@ -41,6 +41,17 @@ class ParserTests(unittest.TestCase):
             with self.assertRaises(WorkflowInputError):
                 load_workflow(path)
 
+    def test_integer_token_limit_accepts_boundary_and_rejects_overflow(self):
+        from nodemedic import parser
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "integer-boundary.json"
+            with patch.object(parser, "MAX_JSON_INTEGER_DIGITS", 4):
+                path.write_text('{"nodes":[{"id":' + ("9" * 4) + '}],"links":[]}', encoding="utf-8")
+                self.assertEqual(load_workflow(path).format, "saved_ui_workflow")
+                path.write_text('{"nodes":[{"id":' + ("9" * 5) + '}],"links":[]}', encoding="utf-8")
+                with self.assertRaisesRegex(WorkflowInputError, "maximum of 4 digits"):
+                    load_workflow(path)
+
     def test_huge_integer_becomes_controlled_input_error(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "huge-int.json"
