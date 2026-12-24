@@ -44,12 +44,56 @@ def require(condition: bool, message: str, result: subprocess.CompletedProcess[s
     raise SystemExit(message)
 
 
+def verify_bundle_manifest(bundle_dir: Path) -> None:
+    """Require exact, safe, hash-valid coverage of every bundle file."""
+    manifest = bundle_dir / "SHA256SUMS.txt"
+    if not manifest.is_file() or manifest.is_symlink():
+        raise SystemExit("Standalone SHA256SUMS.txt is missing or unsafe.")
+
+    expected: dict[str, str] = {}
+    for line_number, line in enumerate(manifest.read_text(encoding="utf-8").splitlines(), 1):
+        if not line:
+            continue
+        if len(line) < 67 or line[64:66] != "  ":
+            raise SystemExit(f"Malformed checksum manifest line {line_number}.")
+        digest, relative = line[:64], line[66:]
+        if (
+            len(digest) != 64
+            or any(char not in "0123456789abcdefABCDEF" for char in digest)
+            or not relative
+            or "\\" in relative
+            or relative.startswith("/")
+            or any(part in ("", ".", "..") for part in relative.split("/"))
+            or relative in expected
+        ):
+            raise SystemExit(f"Unsafe or duplicate checksum manifest entry on line {line_number}.")
+        expected[relative] = digest.lower()
+
+    actual: set[str] = set()
+    for path in bundle_dir.rglob("*"):
+        if path.is_symlink():
+            raise SystemExit(f"Symlink is not permitted in standalone bundle: {path}")
+        if path.is_file() and path != manifest:
+            actual.add(path.relative_to(bundle_dir).as_posix())
+    if actual != set(expected):
+        missing = sorted(actual - set(expected))
+        unexpected = sorted(set(expected) - actual)
+        raise SystemExit(
+            f"Checksum manifest coverage mismatch; unlisted={missing}, missing_files={unexpected}"
+        )
+    for relative, expected_digest in expected.items():
+        path = bundle_dir.joinpath(*relative.split("/"))
+        if not path.is_file() or sha256(path) != expected_digest:
+            raise SystemExit(f"Checksum mismatch: {relative}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", required=True, type=Path)
     args = parser.parse_args()
     binary = args.binary.resolve(strict=True)
     require(binary.is_file(), f"Standalone executable is not a file: {binary}")
+    verify_bundle_manifest(binary.parent)
 
     env = os.environ.copy()
     env.pop("PYTHONHOME", None)
