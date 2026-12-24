@@ -74,6 +74,13 @@ class ScannerSymlinkTests(unittest.TestCase):
                 self.skipTest("directory symlink creation is unavailable on this runner")
             self.assertEqual(scan_directory(str(root_path), recursive=True), [])
 
+    def test_permission_error_is_classified_without_message_parsing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(scanner.os, "scandir", side_effect=PermissionError("denied")):
+                results = scan_directory(directory)
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0].analysis_error["type"], "permission")
+
     def test_scan_file_count_limit_is_reported(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
