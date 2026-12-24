@@ -268,3 +268,14 @@ Verified candidate head: a581f6998cad3e821194f72b5206345635cea861f0ec1a244c09e1c
 The Windows x86-64 and Linux x86-64/glibc 2.35 push artifacts were downloaded and inspected. All eight manifest-listed hashes matched in both bundles. Each bundle contains the application executable, NodeMedic licence, Python and PyInstaller notices, CycloneDX 1.6 SBOM, provenance, performance record and README. Both SBOMs contain Python and the PyInstaller bootloader and were validated against the pinned CycloneDX 1.6.1 schema. BUILD-INFO records the exact candidate head, Python 3.14.11 and PyInstaller 6.22.3. The extended standalone CLI contract passed on both platforms.
 
 **Technical CI and artifact gates are complete for this candidate.** This does not satisfy M10-G: the required independent blind review of the synthetic expected-result corpus remains outstanding. M10-A final owner disposition and M10-J explicit owner acceptance also remain open. PR #10 must remain draft/unmerged until those gates close.
+
+
+## Current follow-up audit update — 2026-12-24
+
+A post-a581f699 source audit found additional edge cases in parser resource accounting, batch report-output safety, standalone bundle manifest validation and standalone build-directory handling. The corrections and regression coverage are recorded in [M10 findings traceability](m10-findings-traceability.md) and [M10 validation report](m10-validation-report.md).
+
+The confirmed parser gap was that malformed non-array values under a `subgraphs` key were excluded from the generic iterator and therefore escaped nested depth/entry accounting. The scanner gap was that an existing report-output path could be replaced after incomplete enumeration even though an undiscovered input or hard-link alias could not be excluded. Both have code corrections and targeted regression tests. Standalone smoke validation now requires the executable and documented bundle contents, rejects unsafe Windows path forms in the checksum manifest, and checks exact manifest coverage and hashes; bundle assembly also rejects a symlinked `dist` parent. A duplicate `scan_errors` contract row was removed.
+
+These follow-up changes post-date the previously recorded a581f699 exact-head CI and bundle inspection. Their exact-head push and PR workflows are pending and must be verified before technical completion is claimed. Historical audit sections above remain historical records and are not rewritten as if they covered these later changes.
+
+**Gate status:** M10-A owner disposition, M10-G independent human review and M10-J explicit owner acceptance remain open. PR #10 must remain draft and unmerged; no tag, release publication or release-asset upload is authorised.
