@@ -7,21 +7,25 @@
 
 ## 1. Provenance and source status
 
-The nine JSON files were supplied by the project owner for local validation. The available record does not identify the original author, upstream repository/page, download/export URL, acquisition date, export operator, or whether each file was exported directly from a running ComfyUI instance. No source URL or original-source evidence was supplied with the files.
+The nine JSON files were supplied by the project owner for local validation. On 2026-12-24, the owner clarified that **eight workflows were taken from ComfyUI templates**, while **2xUpscale.json was created manually by the owner using nodes**. This is owner-provided provenance information, not independently corroborated upstream-source metadata.
 
-Accordingly, this register records **owner-supplied** as the immediate source, not as proof of original authorship or upstream provenance. These files remain exploratory supplementary evidence. They are not treated as independently sourced, permission-cleared corpus material.
+For the eight template-derived workflows, the exact template names, template-gallery/page URLs, original authors, acquisition/export dates, export operator, and whether the files were exported directly from a running ComfyUI instance have not been recorded. The phrase “ComfyUI templates” is therefore the known source category, not a sufficiently specific citation or licence record.
+
+For 2xUpscale.json, the owner reports manual assembly from nodes. Record this as owner-authored/manual construction; no third-party template source was identified. This does not independently establish the licence status of every node, custom-node implementation, model reference, or other embedded component.
+
+These files remain exploratory supplementary evidence. The template-derived files are not treated as independently sourced, permission-cleared corpus material.
 
 | Workflow file | Immediate source | Original author/upstream source | Acquisition/export date |
 |---|---|---|---|
-| `2xUpscale.json` | Project owner supplied | Not established | Not established |
-| `3d_ultratex_texture_3d_model.json` | Project owner supplied | Not established | Not established |
-| `audio_ace_step_1_5_split_llm.json` | Project owner supplied | Not established | Not established |
-| `image_flux.1_fill_dev_OneReward.json` | Project owner supplied | Not established | Not established |
-| `image_qwen_image_controlnet_patch.json` | Project owner supplied | Not established | Not established |
-| `image_qwen_image_edit.json` | Project owner supplied | Not established | Not established |
-| `image_z_image_turbo.json` | Project owner supplied | Not established | Not established |
-| `txt2img.json` | Project owner supplied | Not established | Not established |
-| `video_wan2_2_5B_ti2v.json` | Project owner supplied | Not established | Not established |
+| `2xUpscale.json` | Manually created by project owner from nodes (owner confirmation, 2026-12-24) | Owner reports manual construction; individual node/component provenance not separately audited | Not established |
+| `3d_ultratex_texture_3d_model.json` | ComfyUI template (owner confirmation, 2026-12-24) | Exact template/source URL and original author not established | Not established |
+| `audio_ace_step_1_5_split_llm.json` | ComfyUI template (owner confirmation, 2026-12-24) | Exact template/source URL and original author not established | Not established |
+| `image_flux.1_fill_dev_OneReward.json` | ComfyUI template (owner confirmation, 2026-12-24) | Exact template/source URL and original author not established | Not established |
+| `image_qwen_image_controlnet_patch.json` | ComfyUI template (owner confirmation, 2026-12-24) | Exact template/source URL and original author not established | Not established |
+| `image_qwen_image_edit.json` | ComfyUI template (owner confirmation, 2026-12-24) | Exact template/source URL and original author not established | Not established |
+| `image_z_image_turbo.json` | ComfyUI template (owner confirmation, 2026-12-24) | Exact template/source URL and original author not established | Not established |
+| `txt2img.json` | ComfyUI template (owner confirmation, 2026-12-24) | Exact template/source URL and original author not established | Not established |
+| `video_wan2_2_5B_ti2v.json` | ComfyUI template (owner confirmation, 2026-12-24) | Exact template/source URL and original author not established | Not established |
 
 ## 2. ComfyUI serialization and version metadata
 
@@ -43,7 +47,7 @@ The `extra.frontendVersion` values below are present in the JSON and are recorde
 
 ## 3. Permission and redistribution status
 
-No written permission, licence statement, author grant, source-repository licence, or redistribution terms were supplied or independently verified for these nine workflows.
+No written permission, licence statement, author grant, source-repository licence, or redistribution terms were supplied or independently verified for the eight ComfyUI template-derived workflows. For the manually assembled 2xUpscale workflow, the owner reports creating the graph, but no separate review has established the licence status of referenced nodes, custom-node implementations, models, or embedded components.
 
 **Status: NOT CLEARED FOR REDISTRIBUTION.**
 
@@ -84,6 +88,11 @@ The original workflow files were hash-checked before and after the local scan/te
 - **Established:** nine owner-supplied JSON files; saved-workflow format value; recorded frontend-version metadata where present; file sizes and SHA-256 hashes; preliminary static scan outcome; raw files remained outside the repository.
 - **Not established:** original authorship/upstream source; export/acquisition date; ComfyUI backend release; licence/redistribution permission; complete sanitisation; independent expected-result labels.
 - **Acceptance treatment:** supplementary exploratory evidence only. It does not satisfy the permission-cleared real-world corpus requirement for M10-G and does not establish analyzer accuracy or runtime compatibility.
-- **Required before public reuse:** identify each original source and author; record the exact backend ComfyUI version/export provenance where possible; obtain and record applicable licence or explicit permission for the intended redistribution; complete human sanitisation review; retain review date and reviewer identity; create separate sanitised copies only if public reuse is approved.
+- **Required before public reuse:** identify each of the eight exact template sources and authors; record the exact backend ComfyUI version/export provenance where possible; obtain and record applicable licence or explicit permission for the intended redistribution; review the components referenced by the manually assembled 2xUpscale workflow; complete human sanitisation review; retain review date and reviewer identity; create separate sanitised copies only if public reuse is approved.
 
 This register deliberately records unknowns as unknown. Do not replace an unknown with an inferred version, presumed licence, or assumed sanitisation result.
+
+
+## 7. Owner clarification — 2026-12-24
+
+The project owner clarified that eight of the nine workflows were taken from ComfyUI templates, and that \`2xUpscale.json\` was manually created by the owner from nodes. The per-file table in Section 1 reflects this clarification. This narrows the immediate-source description but does not identify the exact eight template entries, their authors, template URLs, export dates, backend ComfyUI version, or applicable licences. The owner-authored status of \`2xUpscale.json\` is recorded as owner-reported; the licences and provenance of its individual node/custom-node/model components have not been separately audited. Permission and sanitisation conclusions in Sections 3 and 4 are unchanged.

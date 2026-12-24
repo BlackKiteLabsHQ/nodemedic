@@ -154,3 +154,8 @@ CI success verifies the workflow steps on this exact source commit. It does not 
 See [M10 workflow provenance register](m10-workflow-provenance.md) for the nine owner-supplied exploratory workflows. Their saved-workflow format and recorded frontend metadata are captured, but the backend ComfyUI version, original source/author, acquisition/export date and redistribution permissions remain unverified. Preliminary pattern scanning is not a complete sanitisation certification. The files remain outside the repository and are not cleared for redistribution.
 
 The nine clean static-analysis results remain exploratory supplementary evidence only. No independent expected-result reviewer has established TP/TN/FP/FN/indeterminate labels. M10-G and M10-J remain open. M10-A final disposition reconciliation and M10-I artifact/release evidence review also remain open. **M10 is not accepted, PR #10 has not been merged, and no release or release assets have been published.**
+
+
+## 10. Owner clarification on workflow sources — 2026-12-24
+
+The owner clarified that eight of the nine exploratory workflows were taken from ComfyUI templates; \`2xUpscale.json\` was manually created by the owner from nodes. The per-file source register in [M10 workflow provenance](m10-workflow-provenance.md) has been updated. Exact template identities, authors, source URLs, export dates, backend ComfyUI version and redistribution terms remain unverified. The manual construction of 2xUpscale does not by itself establish the licensing status of its referenced nodes, custom-node implementations or models. The nine workflows remain supplementary exploratory evidence only and are not cleared for redistribution.
