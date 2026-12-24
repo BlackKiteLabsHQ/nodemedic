@@ -15,6 +15,7 @@ MAX_TOTAL_NODES = 100_000
 MAX_TOTAL_LINKS = 200_000
 MAX_TOTAL_SUBGRAPHS = 10_000
 MAX_TOTAL_ENTRIES = 700_000  # Aggregate entry budget for traversal bounding
+MAX_JSON_INTEGER_DIGITS = 4300  # Consistent integer-token limit across supported Python versions
 
 
 class WorkflowInputError(Exception):
@@ -36,6 +37,16 @@ def _is_identifier(value: Any) -> bool:
 def _reject_nonstandard_json_constant(value: str):
     """Reject NaN and Infinity extensions that are not valid RFC 8259 JSON."""
     raise ValueError(f"Non-standard JSON numeric constant: {value}")
+
+
+def _parse_json_integer(value: str) -> int:
+    """Apply a consistent integer-token limit on Python 3.10+."""
+    digits = value[1:] if value.startswith("-") else value
+    if len(digits) > MAX_JSON_INTEGER_DIGITS:
+        raise ValueError(
+            f"JSON integer literal exceeds the maximum of {MAX_JSON_INTEGER_DIGITS} digits"
+        )
+    return int(value)
 
 
 def load_workflow(path: str | Path) -> ParsedWorkflow:
@@ -72,7 +83,7 @@ def load_workflow(path: str | Path) -> ParsedWorkflow:
         ) from exc
 
     try:
-        document = json.loads(text, parse_constant=_reject_nonstandard_json_constant)
+        document = json.loads(text, parse_int=_parse_json_integer, parse_constant=_reject_nonstandard_json_constant)
     except json.JSONDecodeError as exc:
         raise WorkflowInputError(
             f"Invalid JSON in '{file_path}' at line {exc.lineno}, "
