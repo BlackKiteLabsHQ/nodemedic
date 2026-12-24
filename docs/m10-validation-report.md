@@ -259,3 +259,15 @@ The push standalone artifacts were produced from the exact source head:
 These are workflow artifact archive digests; the standalone workflow also verified the internal SHA256SUMS manifest against every bundle file. This report does not claim a separate manual ZIP extraction/inspection of these newly generated artifacts.
 
 **Gate status:** Technical CI for this follow-up candidate is verified. M10-A owner disposition, M10-G independent human review and M10-J explicit owner acceptance remain open; this report is not an acceptance sign-off.
+
+
+## 14. Owner disposition gate update — 2026-12-24
+
+The repository owner approved all 13 M10-A finding classifications and dispositions in full, including the stated limitations. The item-by-item owner decision is recorded in [M10 findings traceability](m10-findings-traceability.md#owner-disposition-approval--2026-12-24).
+
+- **M10-A: APPROVED / CLOSED.** All 13 owner dispositions are approved.
+- **M10-G: OPEN.** F-008 remains open pending independent human blind review of the synthetic corpus, expected results and implementation.
+- **M10-J: OPEN.** Explicit overall M10 acceptance has not been given.
+- **Merge/release: NOT AUTHORIZED.** PR #10 remains draft/unmerged; no merge, tag, release publication or release-asset upload is authorized.
+
+This is an owner-disposition update, not an M10 acceptance sign-off. It does not change the validation evidence, expand v0.2 scope, remove limitations, or authorize redistribution of supplementary third-party workflow/model material.
