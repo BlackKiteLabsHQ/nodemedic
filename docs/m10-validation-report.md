@@ -226,3 +226,17 @@ The push-run standalone artifacts were downloaded and inspected:
 All eight files listed in each SHA256SUMS file matched. Both bundles include the executable, NodeMedic licence, Python and PyInstaller notices, CycloneDX SBOM, BUILD-INFO, PERFORMANCE record and README. Both SBOMs declare CycloneDX 1.6 and contain Python and the PyInstaller bootloader. Both BUILD-INFO files record the exact source head above, Python 3.14.11 and PyInstaller 6.22.3. The workflow validated both SBOMs against the pinned CycloneDX 1.6.1 schema and the extended standalone CLI contract passed on both operating systems.
 
 **Technical implementation, test, packaging and standalone gates are verified for this candidate. M10-A owner disposition, M10-G independent human review and M10-J owner acceptance remain open; M10 is not accepted or complete.**
+
+
+## 13. Supplemental source-audit corrections — 2026-12-24
+
+A follow-up audit after the a581f699 verification identified and corrected additional edge cases:
+
+- Parser resource accounting now traverses malformed non-array values under a `subgraphs` key, preventing nested data from bypassing the JSON-depth and aggregate-entry limits.
+- Batch scanning now refuses to replace an existing report-output path when directory enumeration is incomplete, because an undiscovered input or hard-link alias cannot be ruled out. Partial scan results remain available on stdout.
+- Standalone bundle validation now requires the executable and the documented licence, notice, SBOM, build-provenance, performance and README files; it rejects unsafe cross-platform checksum-manifest paths and still requires exact file-set/hash coverage.
+- Standalone assembly now refuses a symlinked `dist` parent directory.
+
+Regression tests were added for the parser-budget and incomplete-enumeration cases. The standalone smoke workflow exercises the stricter bundle checks.
+
+**Verification status:** These follow-up changes are committed to the candidate branch. Exact-head push and PR test, packaging and standalone workflow results must be recorded below after all jobs complete. Earlier a581f699 CI and bundle inspection remain historical evidence and do not verify these new changes. M10-A owner disposition, M10-G independent human review and M10-J explicit owner acceptance remain open; this report is not an acceptance sign-off.
