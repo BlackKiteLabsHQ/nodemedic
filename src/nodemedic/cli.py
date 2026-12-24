@@ -162,7 +162,7 @@ def main(argv: list[str] | None = None) -> int:
                         error = {"type": "output_path_error", "message": message, "file": str(args.output)}
                         print(_render_report("json", [], error, workflow_format="unknown"))
                     else:
-                        print(f"nodemedic: {message}", file=sys.stderr)
+                        print(f"nodemedic: {_safe_cli_text(message)}", file=sys.stderr)
                     return 3
         report = _render_batch_report(args.format, results)
         if not _write_or_print_report(report, args.output):
