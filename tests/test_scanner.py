@@ -115,14 +115,14 @@ class ScannerSymlinkTests(unittest.TestCase):
                 scanner,
                 "_enumerate_json_paths",
                 return_value=([discovered], "scan limit reached", "scan_limit"),
-            ), patch.object(scanner, "load_workflow") as load_workflow:
+            ):
                 results = scan_directory(str(root), output_path=undiscovered_output)
             self.assertTrue(any(
                 result.analysis_error
                 and result.analysis_error.get("type") == "output_path_error"
                 for result in results
             ))
-            load_workflow.assert_not_called()
+            self.assertTrue(any(result.file_path == str(discovered) for result in results))
             self.assertEqual(undiscovered_output.read_text(encoding="utf-8"), "preserve input")
 
     def test_recursive_scan_does_not_follow_symlinked_json_files(self):
