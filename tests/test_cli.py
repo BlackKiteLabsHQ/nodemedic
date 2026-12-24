@@ -266,6 +266,21 @@ class CliTests(unittest.TestCase):
             code = main(["scan", "/nonexistent/directory"])
         self.assertEqual(code, 3)
 
+    def test_scan_limit_is_reported_as_truncated_scan_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "a.json").write_text('{"nodes":[],"links":[]}', encoding="utf-8")
+            (root / "b.json").write_text('{"nodes":[],"links":[]}', encoding="utf-8")
+            stdout = io.StringIO()
+            with patch("nodemedic.scanner.MAX_SCAN_FILES", 1):
+                with contextlib.redirect_stdout(stdout):
+                    code = main(["scan", str(root), "--format", "json"])
+        payload = json.loads(stdout.getvalue())
+        self.assertEqual(code, 3)
+        self.assertEqual(payload["batch_status"], "truncated")
+        self.assertEqual(payload["summary"]["total_files"], 1)
+        self.assertEqual(payload["scan_errors"][0]["type"], "scan_limit")
+
     def test_scan_recursive_flag_accepted(self):
         with tempfile.TemporaryDirectory() as directory:
             sub = Path(directory) / "sub"
