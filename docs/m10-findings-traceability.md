@@ -4,7 +4,7 @@
 **Work package:** M10-A (P0) — v0.1 findings and corrective audit  
 **Branch:** feature/m10-v0.2-planning  
 **Audit reconciliation:** 2026-12-24
-**Status:** Repository owner approved all 13 proposed finding classifications and dispositions in full on 2026-12-24. M10-A owner disposition is **APPROVED / CLOSED**. F-008 remains open solely as the M10-G independent human-review gate. M10-G and M10-J remain open; this approval is not M10-J acceptance or merge/release authorization.
+**Status:** Repository owner approved all 13 proposed finding classifications and dispositions in full on 2026-12-24. M10-A owner disposition is **APPROVED / CLOSED**. On 2026-12-24, the owner also waived the independent human-review requirement for this v0.2 candidate and accepted the resulting evidence limitation: no blind review was performed and expected-result labels remain maintainer-authored and independently unverified. M10-G is **CLOSED BY OWNER WAIVER — LIMITATION ACCEPTED**; M10-J remains open. This is not independent validation or merge/release authorization.
 
 ## Method
 
@@ -23,7 +23,7 @@ This register is not a substitute for the complete M10 acceptance matrix in [doc
 | F-005 | Python 3.12 is absent from the CI matrix | Test and packaging matrices include Python 3.10, 3.12 and 3.14; all six matrix jobs passed in both push- and PR-triggered runs on historical pre-hardening head e9922254; post-audit exact-head CI passed on a581f699 | CI coverage gap | All three Python versions passed on the verified PR head | Implemented — historical candidate CI passed; post-audit exact-head CI passed on a581f699 |
 | F-006 | macOS is not tested | Current approved v0.2 scope excludes macOS binaries | Platform limitation | Defer macOS binaries to the v0.3 backlog; do not claim macOS support in v0.2 | Deferred to v0.3 backlog |
 | F-007 | No approved performance thresholds or reproducible benchmark report | `scripts/benchmark_workflows.py` defines 100/5,000/20,000-node synthetic cases and large-case budgets of 15 seconds and 128 MiB Python-traced peak | Performance evidence gap | Six benchmark artifacts were uploaded by the exact-head test matrix; representative Linux/Python 3.10 artifact `17782414129` was inspected (100/5,000/20,000-node cases: 0.0020/0.0912/0.4095 seconds and 10.01/10.00/17.31 MiB Python-traced peak); real-export timings remain supplementary and unavailable for permission-cleared inputs | Implemented — exact-head benchmark artifacts generated and representative artifact inspected |
-| F-008 | M9 independent human reviewer is pending | M9 expected results are maintainer-authored; no independent human reviewer is recorded | Governance/evidence gap | Obtain reviewer independent of parser/rule authors and expected-result authors; disposition findings | Open — M10-G |
+| F-008 | M9 independent human reviewer was not available | M9/M10 expected results remain maintainer-authored; no blind independent human review was performed | Governance/evidence limitation | Owner accepts the existing v0.2 regression and supplementary validation evidence for the intended scope; retain the explicit limitation that expected results are not independently verified | Owner-accepted limitation — M10-G closed by waiver |
 | F-009 | Parser skips non-dict node entries during normalization | Engine validates raw source and reports NM101; regression test exists | By design / no defect identified | Preserve parser/engine boundary; no code correction required | No defect |
 | F-010 | Parser skips malformed link entries during normalization | Engine validates raw source and reports NM301; regression test exists | By design / no defect identified | Preserve parser/engine boundary; no code correction required | No defect |
 | F-011 | No SBOM or licence review for bundled dependencies | PyInstaller/CPython licensing decision documented; build script copies Python and PyInstaller licence texts and emits CycloneDX SBOM/notices; standalone workflow validates generated SBOMs against the official CycloneDX 1.6 JSON schema | Missing v0.2 distribution evidence | Both exact-head standalone jobs passed CycloneDX 1.6 schema validation; both downloaded bundles contain the expected licence notices and SBOM, and every listed checksum was verified; final owner/licence review remains required | Implemented — exact-head schema validation and manual bundle/checksum inspection passed |
@@ -36,7 +36,7 @@ This register is not a substitute for the complete M10 acceptance matrix in [doc
 |---|---:|
 | Deferred feature / limitation | 2 (F-001, F-002) |
 | Implemented corrective deliverables | 5 (F-003, F-004, F-005, F-007, F-011) |
-| Open P1 independent-review gate | 1 (F-008; M10-G) |
+| Accepted independent-review evidence limitation | 1 (F-008; M10-G owner waiver) |
 | Deferred by approved platform scope | 1 (F-006) |
 | By design / no defect | 2 (F-009, F-010) |
 | Implemented enhancement | 1 (F-012) |
@@ -129,10 +129,19 @@ These are supplemental audit findings, not additions to or reclassification of t
 | F-012 | **Implemented enhancement.** Input-format detection distinguishes saved UI workflows, API-shaped prompts and unknown formats; heuristic limitations remain documented. |
 | F-013 | **No defect under approved policy.** v0.1.0 remains a source/tag-only release under the approved GitHub-only distribution policy; no retroactive binary assets are required. |
 
-**Classification arithmetic (13 total):** 5 implemented corrective deliverables (F-003, F-004, F-005, F-007, F-011); 2 deferred features/limitations (F-001, F-002); 1 deferred platform (F-006); 2 no-defect findings (F-009, F-010); 1 implemented enhancement (F-012); 1 no-defect-by-policy finding (F-013); and 1 accepted finding whose independent-review gate remains open (F-008). These categories describe the 13 finding dispositions and do not imply that all M10 acceptance gates are closed.
+**Classification arithmetic (13 total):** 5 implemented corrective deliverables (F-003, F-004, F-005, F-007, F-011); 2 deferred features/limitations (F-001, F-002); 1 deferred platform (F-006); 2 no-defect findings (F-009, F-010); 1 implemented enhancement (F-012); 1 no-defect-by-policy finding (F-013); and 1 accepted finding with an owner-accepted independent-review evidence limitation (F-008). The independent blind review was not performed. These categories describe the 13 finding dispositions and do not imply that all M10 acceptance gates are closed.
 
-**Gate state after approval:**
+**Gate state after owner decisions:**
 - **M10-A: APPROVED / CLOSED** — all 13 owner dispositions accepted.
-- **M10-G: OPEN** — independent human blind review remains required; F-008 stays open.
-- **M10-J: OPEN** — explicit owner acceptance of M10 has not been given.
-- **Merge/release: NOT AUTHORIZED** — PR #10 remains draft and unmerged; no tag, release publication or release-asset upload is authorized by this decision.
+- **M10-G: CLOSED BY OWNER WAIVER — LIMITATION ACCEPTED** — no independent blind review was performed; the owner accepts the existing v0.2 evidence and the unverified expected-result limitation. F-008 remains visible as this evidence limitation.
+- **M10-J: OPEN** — explicit overall owner acceptance of M10 has not been given.
+- **Merge/release: NOT AUTHORIZED** — PR #10 remains draft and unmerged; no tag, release publication or release-asset upload is authorized.
+
+
+## Owner M10-G disposition — 2026-12-24
+
+The repository owner confirmed that no suitably qualified independent reviewer is available and approved replacing the independent-review requirement with an owner-accepted limitation for this v0.2 candidate.
+
+The existing maintainer-authored synthetic corpus, automated regression tests and supplementary validation are accepted as sufficient for the intended v0.2 scope. The blind assessment was not performed. Expected-result labels remain maintainer-authored and independently unverified. This is an owner waiver, not an independent review or an independent validation result. No accuracy percentage or broader compatibility claim is created by this decision.
+
+M10-G is closed by owner waiver with the limitation accepted. M10-J remains a separate, open owner-acceptance decision. Merge and release remain unauthorized.
