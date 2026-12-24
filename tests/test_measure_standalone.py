@@ -23,6 +23,23 @@ class PeakChildRssTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "process-specific wait4"):
                 peak_child_rss_bytes(process)
 
+    def test_windows_uses_preopened_process_handle_without_reopening_or_closing(self):
+        process = SimpleNamespace(pid=4321)
+        kernel32 = Mock()
+        psapi = Mock()
+
+        def set_peak(_handle, counters_pointer, _size):
+            counters_pointer._obj.PeakWorkingSetSize = 123456
+            return 1
+
+        psapi.GetProcessMemoryInfo.side_effect = set_peak
+        with patch.object(sys, "platform", "win32"), patch.object(
+            ctypes, "WinDLL", side_effect=[kernel32, psapi], create=True
+        ):
+            self.assertEqual(peak_child_rss_bytes(process, process_handle=88), 123456)
+        kernel32.OpenProcess.assert_not_called()
+        kernel32.CloseHandle.assert_not_called()
+
     def test_windows_reads_peak_working_set_and_closes_handle(self):
         process = SimpleNamespace(pid=4321)
         kernel32 = Mock()

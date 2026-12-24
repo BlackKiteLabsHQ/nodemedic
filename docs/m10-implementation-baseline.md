@@ -235,7 +235,7 @@ At the time this Phase 0 snapshot was recorded, `src/nodemedic/` had zero modifi
 
 ## 15. Phase 0 exit criteria
 
-- [x] Existing tests pass (141 pass, 1 skipped on both Python 3.10 and 3.14; 142 run)
+- [x] Historical baseline: 141 pass, 1 skipped (142 run); superseded by the expanded regression suite and exact-head CI for the final candidate.
 - [x] Current implementation architecture understood (layered CLI→Parser→Models→Engine→Reporters)
 - [x] No application code changed (src/nodemedic/ untouched)
 - [x] Baseline documentation committed and pushed (this file)
@@ -243,3 +243,6 @@ At the time this Phase 0 snapshot was recorded, `src/nodemedic/` had zero modifi
 ## 16. Historical next step
 
 The original Phase 0 next step was M10-A. Implementation has since progressed beyond that baseline. Current work-package and release-acceptance status is maintained in [docs/m10-acceptance-audit.md](m10-acceptance-audit.md).
+
+
+Post-audit local regression update (2026-12-24): 192 tests passed on Python 3.14.9; documentation checks, compileall and synthetic benchmark passed. Fresh exact-head CI remains required.

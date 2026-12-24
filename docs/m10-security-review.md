@@ -1,7 +1,7 @@
 # M10-F — Security, Privacy and Parser Resilience Review
 
 **Review type:** Source-level security and resilience review for v0.2
-**Status:** Controls and regression tests are implemented; exact-head push and PR CI passed on `e9922254`, including the expanded standalone CLI smoke tests. Independent human reviewer confirmation remains pending.
+**Status:** The previously recorded controls and regression tests passed exact-head push and PR CI on `e9922254`. Additional parser, engine, terminal-output and build-pipeline hardening is now implemented locally; fresh exact-head CI and independent human reviewer confirmation remain pending.
 **Scope:** Local file parsing, graph traversal, directory scanning, report output and offline behavior. This is not a penetration test or a formal security certification.
 
 ## 1. Threat model and data boundary

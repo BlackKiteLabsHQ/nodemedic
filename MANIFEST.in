@@ -6,7 +6,6 @@ prune dist
 prune src/nodemedic.egg-info
 prune .git
 prune .github
-prune .hermes
 prune tests
 
 global-exclude *.py[cod]

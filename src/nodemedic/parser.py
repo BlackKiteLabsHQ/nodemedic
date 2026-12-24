@@ -33,6 +33,11 @@ def _is_identifier(value: Any) -> bool:
     return isinstance(value, (str, int)) and not isinstance(value, bool)
 
 
+def _reject_nonstandard_json_constant(value: str):
+    """Reject NaN and Infinity extensions that are not valid RFC 8259 JSON."""
+    raise ValueError(f"Non-standard JSON numeric constant: {value}")
+
+
 def load_workflow(path: str | Path) -> ParsedWorkflow:
     """Load a saved UI workflow without modifying the source file.
 
@@ -67,11 +72,16 @@ def load_workflow(path: str | Path) -> ParsedWorkflow:
         ) from exc
 
     try:
-        document = json.loads(text)
+        document = json.loads(text, parse_constant=_reject_nonstandard_json_constant)
     except json.JSONDecodeError as exc:
         raise WorkflowInputError(
             f"Invalid JSON in '{file_path}' at line {exc.lineno}, "
             f"column {exc.colno}: {exc.msg}",
+            format="unknown",
+        ) from exc
+    except ValueError as exc:
+        raise WorkflowInputError(
+            f"Invalid JSON value in '{file_path}': {exc}",
             format="unknown",
         ) from exc
     except RecursionError as exc:
@@ -153,8 +163,6 @@ def load_workflow(path: str | Path) -> ParsedWorkflow:
     definitions = document.get("definitions", {})
     if not isinstance(definitions, dict):
         definitions = {}
-
-    workflow_format = _detect_format(document)
 
     return ParsedWorkflow(
         file_path=file_path,
@@ -269,9 +277,25 @@ def _enforce_document_limits(
                         f"Workflow exceeds the maximum subgraph depth of {MAX_SUBGRAPH_DEPTH}: '{file_path}'.",
                         format=workflow_format,
                     )
-                # Push definitions iterator (bounded stack growth).
+                # The subgraphs list is a JSON collection even though it is
+                # traversed through a specialized iterator. Count its entries
+                # and account for both the list and each child in JSON depth.
+                definitions_depth = depth + 1
+                if definitions_depth > MAX_JSON_DEPTH:
+                    raise WorkflowInputError(
+                        f"JSON nesting exceeds the maximum depth of {MAX_JSON_DEPTH} in '{file_path}'.",
+                        format=workflow_format,
+                    )
+                total_entries += len(definitions)
+                if total_entries > MAX_TOTAL_ENTRIES:
+                    raise WorkflowInputError(
+                        f"Workflow exceeds the aggregate entry budget of {MAX_TOTAL_ENTRIES} entries: '{file_path}'.",
+                        format=workflow_format,
+                    )
+                # Push definitions iterator (bounded stack growth). The list
+                # itself occupies depth+1; its items occupy depth+2.
                 if definitions:
-                    stack.append(_make_child_iter(definitions, depth, next_subgraph_depth))
+                    stack.append(_make_child_iter(definitions, depth + 1, next_subgraph_depth))
             # Push other values iterator (bounded stack growth) — always, for every dict.
             stack.append(_make_other_iter(value, depth, subgraph_depth))
 

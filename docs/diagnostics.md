@@ -1,6 +1,6 @@
 # NodeMedic Diagnostic Reference
 
-This document describes the diagnostic identifiers implemented in NodeMedic v0.1.0. These are NodeMedic identifiers, not official ComfyUI error codes.
+This document describes NodeMedic's diagnostic identifiers and their current v0.2 implementation status. These are NodeMedic identifiers, not official ComfyUI error codes.
 
 Diagnostics are emitted by the static validation engine. Each finding includes a severity, title, explanatory message, and available file/graph context; remediation guidance is included where applicable.
 
@@ -47,7 +47,7 @@ The following conditions are reported as structured input/analysis errors and re
 ## Deferred identifiers
 
 - **NM001** (invalid JSON) is not implemented as a diagnostic; invalid JSON is an input error.
-- **NM501** (missing or incomplete workflow metadata) is deferred and is not implemented in v0.1.
+- **NM501** (missing or incomplete workflow metadata) remains deferred to v0.3 and is not implemented in v0.2.
 
 ## Severity and exit status
 

@@ -2,7 +2,7 @@
 
 A local-first, read-only diagnostic tool for saved ComfyUI UI workflow JSON files.
 
-> **Project status:** v0.1.0 released. M1-M9 are complete. M8 records the approved GitHub-only distribution decision (PyPI deferred); M9's synthetic regression corpus and supplementary external validation are complete through [PR #9](https://github.com/BlackKiteLabsHQ/nodemedic/pull/9). M10's v0.2 scope is approved and implementation is in progress on `feature/m10-v0.2-planning`; the milestone is not yet accepted or release-ready. Current evidence shows UI-format and JSON-contract implementation, API prompt JSON deferred, bounded parser and incremental scanner hardening, and Windows/Linux binary build pipelines implemented. Exact-head push and PR CI passed on `e9922254`, including the extended standalone CLI smoke test. Independent human review and owner acceptance remain outstanding. See [docs/roadmap.md](docs/roadmap.md), [docs/m10-plan.md](docs/m10-plan.md), and the [M10 acceptance audit](docs/m10-acceptance-audit.md).
+> **Project status:** v0.1.0 released. M1-M9 are complete. M8 records the approved GitHub-only distribution decision (PyPI deferred); M9's synthetic regression corpus and supplementary external validation are complete through [PR #9](https://github.com/BlackKiteLabsHQ/nodemedic/pull/9). M10's v0.2 scope is approved and implementation is in progress on `feature/m10-v0.2-planning`; the milestone is not yet accepted or release-ready. Current evidence shows UI-format and JSON-contract implementation, API prompt JSON deferred, bounded parser and incremental scanner hardening, and Windows/Linux binary build pipelines implemented. Historical exact-head push and PR CI passed on `e9922254`, including the extended standalone CLI smoke test. The current post-audit hardening changes are undergoing local verification and require fresh exact-head CI before merge. Independent human review and owner acceptance remain outstanding. See [docs/roadmap.md](docs/roadmap.md), [docs/m10-plan.md](docs/m10-plan.md), and the [M10 acceptance audit](docs/m10-acceptance-audit.md).
 
 NodeMedic statically inspects workflow files without launching ComfyUI, loading models, importing custom-node code, or requiring a GPU. It identifies detectable graph-structure problems and produces actionable diagnostics before a workflow is used or shared.
 
@@ -81,7 +81,7 @@ Each file is analysed independently and results are sorted by path. A malformed,
 
 ## JSON report contract
 
-JSON reports use schema version 1.0. The top-level fields are schema_version, analysis_status, workflow_status, analysis_error, diagnostics, and summary. analysis_status is completed or failed; workflow_status is clean, issues_found, or not_analyzed. Warning-only findings are still reported as issues_found, but they do not change the process exit code from 0. Input failures populate analysis_error with type, message, and file, leave diagnostics empty, and preserve process exit code 3. Workflow findings are reported separately and retain exit codes 0 (no errors) or 1 (one or more errors).
+JSON reports use schema version 1.0. The top-level fields are schema_version, format, analysis_status, workflow_status, analysis_error, diagnostics, and summary; format is additive in v0.2. analysis_status is completed or failed; workflow_status is clean, issues_found, or not_analyzed. Warning-only findings are still reported as issues_found, but they do not change the process exit code from 0. Input failures populate analysis_error with type, message, and file, leave diagnostics empty, and preserve process exit code 3. Workflow findings are reported separately and retain exit codes 0 (no errors) or 1 (one or more errors).
 
 ## M10 implementation status
 
@@ -95,7 +95,7 @@ The approved M10 scope remains a corrective, ComfyUI compatibility and offline-d
 - Enforce bounded parser/graph/subgraph limits, a cooperative analysis time budget, symlink-safe scans and atomic report writes.
 - Keep analysis local, offline and read-only. Do not bundle ComfyUI, models or custom nodes.
 
-The branch contains binary build workflows and scripts for notices, SBOM, checksums and provenance. These are not release assets. The full test/packaging matrix and both standalone jobs passed on `e9922254` in push and PR workflows. Both platform bundles and checksums were inspected. Independent human review and owner acceptance remain pending. GitHub Releases remain the approved distribution channel; v0.2 publication and asset upload require separate approval. See [the M10 implementation specification](docs/m10-plan.md), [binary distribution decision](docs/m10-binary-distribution.md), [security review](docs/m10-security-review.md), [validation report](docs/m10-validation-report.md), [support matrix](docs/m10-support-matrix.md), [draft release notes](docs/release-notes-v0.2.0-draft.md), [release checklist](docs/m10-release-checklist.md), and [acceptance audit](docs/m10-acceptance-audit.md).
+The branch contains binary build workflows and scripts for notices, SBOM, checksums and provenance. These are not release assets. The full test/packaging matrix and both standalone jobs passed on historical pre-hardening candidate `e9922254` in push and PR workflows. Current hardening changes require fresh exact-head CI. Both platform bundles and checksums were inspected. Independent human review and owner acceptance remain pending. GitHub Releases remain the approved distribution channel; v0.2 publication and asset upload require separate approval. See [the M10 implementation specification](docs/m10-plan.md), [binary distribution decision](docs/m10-binary-distribution.md), [security review](docs/m10-security-review.md), [validation report](docs/m10-validation-report.md), [support matrix](docs/m10-support-matrix.md), [draft release notes](docs/release-notes-v0.2.0-draft.md), [release checklist](docs/m10-release-checklist.md), and [acceptance audit](docs/m10-acceptance-audit.md).
 
 ## Deferred to v0.3
 
@@ -132,8 +132,7 @@ Static analysis cannot guarantee runtime execution. Dynamic node behavior, custo
 | NM403 | Nested subgraph references a missing definition |
 | NM404 | Recursive subgraph reference |
 
-NM001 (Invalid JSON) and NM501 (Missing or incomplete workflow metadata) are not
-implemented in v0.1; invalid JSON is reported as an input error (exit code 3).
+NM001 (Invalid JSON) is not a diagnostic code; invalid JSON is reported as an input error (exit code 3). NM501 (missing or incomplete workflow metadata) remains deferred to v0.3.
 
 See [docs/architecture.md](docs/architecture.md) for the component/data-flow overview, [docs/diagnostics.md](docs/diagnostics.md) for the implemented diagnostic reference, [docs/roadmap.md](docs/roadmap.md) for milestone status, [docs/m10-plan.md](docs/m10-plan.md) for the v0.2 planning proposal, and PLAN.md for the technical design and implementation history.
 

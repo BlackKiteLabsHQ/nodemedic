@@ -73,9 +73,10 @@ jobs:
         shell: bash
         run: |
           echo "=== Wheel ==="
-          python -c "import zipfile; z=zipfile.ZipFile('$(echo dist/nodemedic-*.whl)'); print('\n'.join(sorted(z.namelist())))"
+          python -c "import pathlib,zipfile; wheels=list(pathlib.Path('dist').glob('nodemedic-*.whl')); assert len(wheels)==1, wheels; z=zipfile.ZipFile(wheels[0]); print('\\n'.join(sorted(z.namelist())))"
           echo "=== Sdist ==="
-          tar tzf $(echo dist/nodemedic-*.tar.gz)
+          python -c "import glob,sys; paths=glob.glob('dist/nodemedic-*.tar.gz'); assert len(paths)==1, paths"
+          tar tzf dist/nodemedic-*.tar.gz
 
       - name: Install wheel in clean venv and smoke test
         shell: bash

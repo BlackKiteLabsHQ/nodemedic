@@ -95,7 +95,8 @@ def main(argv: list[str] | None = None) -> int:
         except WorkflowInputError as exc:
             error = {"type": "input_error", "message": str(exc), "file": str(args.workflow)}
             report = _render_report(args.format, [], error, workflow_format=getattr(exc, "format", "unknown"))
-            _write_or_print_report(report, args.output)
+            if not _write_or_print_report(report, args.output):
+                return 3
             return 3
         try:
             diagnostics = analyze_workflow(workflow)
@@ -116,15 +117,18 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "scan":
         if not args.directory.is_dir():
             message = f"directory not found: {args.directory}"
-            if args.format == "json":
-                error = {
-                    "type": "directory_error",
-                    "message": message,
-                    "file": str(args.directory),
-                }
-                print(_render_report("json", [], error, workflow_format="unknown"))
-            else:
+            error = {
+                "type": "directory_error",
+                "message": message,
+                "file": str(args.directory),
+            }
+            report = _render_report(
+                args.format, [], error, workflow_format="unknown"
+            )
+            if args.format == "terminal" and args.output is None:
                 print(f"nodemedic: {message}", file=sys.stderr)
+            elif not _write_or_print_report(report, args.output):
+                return 3
             return 3
         from nodemedic.scanner import scan_directory
 

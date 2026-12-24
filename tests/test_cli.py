@@ -39,6 +39,44 @@ class CliTests(unittest.TestCase):
             self.assertEqual(payload["analysis_error"]["type"], "input_error")
             self.assertEqual(payload["analysis_error"]["file"], str(path))
 
+    def test_huge_integer_check_returns_structured_input_error_without_traceback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "huge-int.json"
+            path.write_text('{"nodes":[{"id":' + ("9" * 10000) + '}],"links":[]}', encoding="utf-8")
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                code = main(["check", str(path), "--format", "json"])
+            payload = json.loads(stdout.getvalue())
+            self.assertEqual(code, 3)
+            self.assertEqual(payload["analysis_error"]["type"], "input_error")
+            self.assertEqual(payload["workflow_status"], "not_analyzed")
+
+    def test_huge_integer_scan_isolated_and_returns_three(self):
+        with tempfile.TemporaryDirectory() as directory:
+            bad = Path(directory) / "huge-int.json"
+            good = Path(directory) / "valid.json"
+            bad.write_text('{"nodes":[{"id":' + ("9" * 10000) + '}],"links":[]}', encoding="utf-8")
+            good.write_text('{"nodes":[],"links":[]}', encoding="utf-8")
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                code = main(["scan", directory, "--format", "json"])
+            payload = json.loads(stdout.getvalue())
+            self.assertEqual(code, 3)
+            self.assertEqual(payload["summary"]["total_files"], 2)
+            self.assertEqual(
+                sum(1 for item in payload["files"] if item.get("analysis_error", {}).get("type") == "input_error"),
+                1,
+            )
+
+    def test_missing_scan_directory_writes_json_report_to_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            missing = Path(directory) / "missing"
+            output = Path(directory) / "missing-report.json"
+            code = main(["scan", str(missing), "--format", "json", "--output", str(output)])
+            payload = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(code, 3)
+            self.assertEqual(payload["analysis_error"]["type"], "directory_error")
+
     def test_missing_file_writes_structured_json_report(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "missing.json"
@@ -230,7 +268,7 @@ class CliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             sub = Path(directory) / "sub"
             sub.mkdir()
-            (sub / "nested.json").write_text('{"nodes":[],"links":[]}')
+            (sub / "nested.json").write_text('{"nodes":[],"links":[]}', encoding="utf-8")
             stdout = io.StringIO()
             with contextlib.redirect_stdout(stdout):
                 code = main(["scan", str(directory), "--recursive", "--format", "json"])
@@ -242,7 +280,7 @@ class CliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "workflow.json"
             output = Path(directory) / "report.json"
-            path.write_text('{"nodes":[],"links":[]}')
+            path.write_text('{"nodes":[],"links":[]}', encoding="utf-8")
             code = main(["scan", str(directory), "--format", "json", "--output", str(output)])
             self.assertEqual(code, 0)
             self.assertTrue(output.exists())
@@ -252,7 +290,7 @@ class CliTests(unittest.TestCase):
     def test_scan_output_protects_input_files(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "workflow.json"
-            path.write_text('{"nodes":[],"links":[]}')
+            path.write_text('{"nodes":[],"links":[]}', encoding="utf-8")
             before = path.read_bytes()
             stdout = io.StringIO()
             with contextlib.redirect_stdout(stdout):
@@ -263,9 +301,9 @@ class CliTests(unittest.TestCase):
     def test_scan_exit_code_precedence_input_errors(self):
         with tempfile.TemporaryDirectory() as directory:
             valid = Path(directory) / "valid.json"
-            valid.write_text('{"nodes":[],"links":[]}')
+            valid.write_text('{"nodes":[],"links":[]}', encoding="utf-8")
             bad = Path(directory) / "bad.json"
-            bad.write_text("{not valid json")
+            bad.write_text("{not valid json", encoding="utf-8")
             stdout = io.StringIO()
             with contextlib.redirect_stdout(stdout):
                 code = main(["scan", str(directory), "--format", "json"])
@@ -274,7 +312,7 @@ class CliTests(unittest.TestCase):
     def test_scan_warning_only_files_are_clean(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "warning.json"
-            path.write_text('{"nodes":[{"id":1}],"links":[]}')
+            path.write_text('{"nodes":[{"id":1}],"links":[]}', encoding="utf-8")
             stdout = io.StringIO()
             with contextlib.redirect_stdout(stdout):
                 code = main(["scan", str(directory), "--format", "json"])
@@ -286,7 +324,7 @@ class CliTests(unittest.TestCase):
     def test_scan_terminal_output_contains_diagnostics(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "error.json"
-            path.write_text('{"nodes":[],"links":[[1,"not-a-link"]]}')
+            path.write_text('{"nodes":[],"links":[[1,"not-a-link"]]}', encoding="utf-8")
             stdout = io.StringIO()
             with contextlib.redirect_stdout(stdout):
                 code = main(["scan", str(directory), "--format", "terminal"])
@@ -304,7 +342,7 @@ class CliTests(unittest.TestCase):
             shutil.copy(fixtures / "valid" / "known_working.json", directory_path / "known_working.json")
             shutil.copy(fixtures / "warnings" / "broken_connections.json", directory_path / "broken_connections.json")
             shutil.copy(fixtures / "unsupported" / "api_format.json", directory_path / "api_format.json")
-            (directory_path / "structural_error.json").write_text('{"nodes":[],"links":[[1,"bad"]]}')
+            (directory_path / "structural_error.json").write_text('{"nodes":[],"links":[[1,"bad"]]}', encoding="utf-8")
             stdout = io.StringIO()
             with contextlib.redirect_stdout(stdout):
                 code = main(["scan", str(directory_path), "--format", "json"])
@@ -326,9 +364,9 @@ class CliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             directory_path = Path(directory)
             workflow_error = directory_path / "workflow_error.json"
-            workflow_error.write_text('{"nodes":[],"links":[[1,"bad"]]}')
+            workflow_error.write_text('{"nodes":[],"links":[[1,"bad"]]}', encoding="utf-8")
             input_error = directory_path / "input_error.json"
-            input_error.write_text("{not valid json")
+            input_error.write_text("{not valid json", encoding="utf-8")
             stdout = io.StringIO()
             with contextlib.redirect_stdout(stdout):
                 code = main(["scan", str(directory_path), "--format", "json"])
@@ -343,7 +381,7 @@ class CliTests(unittest.TestCase):
     def test_scan_output_protects_symlink_alias(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "workflow.json"
-            path.write_text('{"nodes":[],"links":[]}')
+            path.write_text('{"nodes":[],"links":[]}', encoding="utf-8")
             output = Path(directory) / "report.json"
             try:
                 output.symlink_to(path)
@@ -360,7 +398,7 @@ class CliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             directory_path = Path(directory)
             path = directory_path / "workflow.json"
-            path.write_text('{"nodes":[],"links":[]}')
+            path.write_text('{"nodes":[],"links":[]}', encoding="utf-8")
             output = directory_path / "report.json"
             if not hasattr(os, "link"):
                 self.skipTest("hard links not supported on this platform")
@@ -611,7 +649,7 @@ class TestJSONCompatibilityV01(unittest.TestCase):
     def _load_v01(self, name: str) -> dict:
         path = self.V01_DIR / f"{name}.json"
         self.assertTrue(path.exists(), f"Missing v0.1 golden fixture: {path}")
-        return json.loads(path.read_text())
+        return json.loads(path.read_text(encoding="utf-8"))
 
     @staticmethod
     def _normalize_paths(payload: Any) -> Any:
@@ -712,9 +750,9 @@ class TestJSONCompatibilityV01(unittest.TestCase):
         self.assertEqual(stripped, v01)
         self.assertEqual(v02["format"], "saved_ui_workflow")
 
-    def test_error_workflow_matches_v01(self):
+    def test_example_workflow_warning_matches_v01(self):
         v02 = self._check_json("tests/fixtures/workflows/realworld/example_workflow.json")
-        v01 = self._load_v01("error_workflow")
+        v01 = self._load_v01("example_workflow_warning")
         stripped = self._strip_format(self._normalize_paths(v02))
         self.assertEqual(stripped, v01)
         self.assertEqual(v02["format"], "saved_ui_workflow")

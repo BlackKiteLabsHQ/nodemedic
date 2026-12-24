@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -11,7 +12,7 @@ import time
 from pathlib import Path
 
 
-def peak_child_rss_bytes(process: subprocess.Popen, rusage=None) -> int:
+def peak_child_rss_bytes(process: subprocess.Popen, rusage=None, process_handle=None) -> int:
     if sys.platform == "win32":
         import ctypes
         from ctypes import wintypes
@@ -40,7 +41,10 @@ def peak_child_rss_bytes(process: subprocess.Popen, rusage=None) -> int:
             ctypes.POINTER(PROCESS_MEMORY_COUNTERS),
             wintypes.DWORD,
         ]
-        handle = kernel32.OpenProcess(0x0400 | 0x0010, False, process.pid)
+        handle = process_handle
+        owns_handle = handle is None
+        if owns_handle:
+            handle = kernel32.OpenProcess(0x0400 | 0x0010, False, process.pid)
         if not handle:
             raise ctypes.WinError(ctypes.get_last_error())
         try:
@@ -50,17 +54,15 @@ def peak_child_rss_bytes(process: subprocess.Popen, rusage=None) -> int:
                 raise ctypes.WinError(ctypes.get_last_error())
             return int(counters.PeakWorkingSetSize)
         finally:
-            kernel32.CloseHandle(handle)
+            if owns_handle:
+                kernel32.CloseHandle(handle)
 
-    # Linux: use wait4 rusage if available (process-specific), else fall back
-    # to getrusage(RUSAGE_CHILDREN) with a documented limitation.
+    # Linux: require wait4 rusage for this specific child. Aggregate
+    # RUSAGE_CHILDREN measurements would include the earlier --version process.
     if rusage is not None:
         # ru_maxrss is in KiB on Linux
         return int(rusage.ru_maxrss * 1024)
-    if rusage is None:
-        raise ValueError("Linux peak RSS requires process-specific wait4 rusage")
-    # Linux reports ru_maxrss in KiB; wait4 supplies the specific child's value.
-    return int(rusage.ru_maxrss * 1024)
+    raise ValueError("Linux peak RSS requires process-specific wait4 rusage")
 
 
 def main() -> int:
@@ -96,48 +98,78 @@ def main() -> int:
         workload_bytes = workflow.stat().st_size
 
         child_started = time.perf_counter()
-        process = subprocess.Popen(
-            [str(binary), "check", str(workflow)],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.PIPE,
-            text=True,
-        )
-        rusage = None
-        try:
-            if sys.platform == "win32":
-                return_code = process.wait(timeout=60)
-            else:
-                # Use os.wait4() to get process-specific rusage on Linux,
-                # avoiding contamination from the earlier --version child.
-                import os as _os
-                deadline = time.monotonic() + 60
-                while True:
-                    pid, status, ru = _os.wait4(process.pid, _os.WNOHANG)
-                    if pid != 0:
-                        rusage = ru
-                        if _os.WIFEXITED(status):
-                            return_code = _os.WEXITSTATUS(status)
-                        elif _os.WIFSIGNALED(status):
-                            return_code = -_os.WTERMSIG(status)
-                        else:
-                            return_code = -1
-                        break
-                    if time.monotonic() > deadline:
+        memory_handle = None
+        kernel32 = None
+        if sys.platform == "win32":
+            import ctypes
+            from ctypes import wintypes
+
+            kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            kernel32.OpenProcess.restype = wintypes.HANDLE
+            kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+            kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+
+        with tempfile.TemporaryFile(mode="w+t", encoding="utf-8") as stderr_file:
+            process = subprocess.Popen(
+                [str(binary), "check", str(workflow)],
+                stdout=subprocess.DEVNULL,
+                stderr=stderr_file,
+                text=True,
+            )
+            try:
+                if kernel32 is not None:
+                    # Retain a query handle before wait() so PID reuse cannot
+                    # redirect the post-exit memory query to another process.
+                    memory_handle = kernel32.OpenProcess(
+                        0x0400 | 0x0010, False, process.pid
+                    )
+                    if not memory_handle:
                         process.kill()
-                        pid, status, ru = _os.wait4(process.pid, 0)
-                        rusage = ru
-                        raise RuntimeError("Standalone 20,000-node benchmark exceeded 60 seconds")
-                    time.sleep(0.05)
-        except subprocess.TimeoutExpired:
-            process.kill()
-            process.wait()
-            raise RuntimeError("Standalone 20,000-node benchmark exceeded 60 seconds")
-        analysis_seconds = time.perf_counter() - child_started
-        stderr = process.stderr.read() if process.stderr else ""
+                        process.wait()
+                        raise ctypes.WinError(ctypes.get_last_error())
+
+                rusage = None
+                try:
+                    if sys.platform == "win32":
+                        return_code = process.wait(timeout=60)
+                    else:
+                        # wait4 provides process-specific resource usage and
+                        # avoids contamination from the earlier --version child.
+                        deadline = time.monotonic() + 60
+                        while True:
+                            pid, status, ru = os.wait4(process.pid, os.WNOHANG)
+                            if pid != 0:
+                                rusage = ru
+                                if os.WIFEXITED(status):
+                                    return_code = os.WEXITSTATUS(status)
+                                elif os.WIFSIGNALED(status):
+                                    return_code = -os.WTERMSIG(status)
+                                else:
+                                    return_code = -1
+                                break
+                            if time.monotonic() > deadline:
+                                process.kill()
+                                os.wait4(process.pid, 0)
+                                raise RuntimeError(
+                                    "Standalone 20,000-node benchmark exceeded 60 seconds"
+                                )
+                            time.sleep(0.05)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+                    raise RuntimeError(
+                        "Standalone 20,000-node benchmark exceeded 60 seconds"
+                    )
+
+                analysis_seconds = time.perf_counter() - child_started
+                stderr_file.seek(0)
+                stderr = stderr_file.read()
+                peak_rss = peak_child_rss_bytes(process, rusage, memory_handle)
+            finally:
+                if memory_handle and kernel32 is not None:
+                    kernel32.CloseHandle(memory_handle)
         if return_code != 0:
             raise RuntimeError(f"Standalone executable returned {return_code}: {stderr}")
-        peak_rss = peak_child_rss_bytes(process, rusage)
-
     payload = {
         "binary": binary.name,
         "binary_size_bytes": binary.stat().st_size,

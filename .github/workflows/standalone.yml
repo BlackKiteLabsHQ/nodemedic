@@ -53,6 +53,13 @@ jobs:
           python -m pip install --no-deps .
           python -m pip install --requirement requirements-standalone-build.txt
 
+      - name: Resolve NodeMedic version from installed package metadata
+        id: version
+        shell: bash
+        run: |
+          VERSION=$(python -c "import importlib.metadata; print(importlib.metadata.version('nodemedic'))")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
       - name: Set reproducible source epoch
         shell: bash
         run: |
@@ -78,13 +85,14 @@ jobs:
       - name: Assemble notices, SBOM, provenance and checksums
         run: python scripts/prepare_standalone.py
 
-      - name: Download official CycloneDX 1.6 schema
+      - name: Download pinned CycloneDX 1.6.1 schema and verify SHA-256
         shell: bash
         run: |
           mkdir -p build/schemas
           curl --fail --silent --show-error --location \
-            https://cyclonedx.org/schema/bom-1.6.schema.json \
+            https://raw.githubusercontent.com/CycloneDX/specification/1.6.1/schema/bom-1.6.schema.json \
             --output build/schemas/bom-1.6.schema.json
+          python -c "import hashlib,pathlib,sys; p=pathlib.Path('build/schemas/bom-1.6.schema.json'); actual=hashlib.sha256(p.read_bytes()).hexdigest(); expected='efc54d749e32a6e16abd19394b80b4c67d846e12c782e04505130375f94ea541'; print('CycloneDX schema SHA-256:',actual); sys.exit(0 if actual==expected else 'CycloneDX schema hash mismatch')"
 
       - name: Validate generated CycloneDX SBOM against official schema
         run: >-
@@ -126,11 +134,11 @@ jobs:
           # Verify the binary runs in an isolated container with no Python and no network.
           docker run --rm --network none \
             -v "$PWD/dist/standalone:/opt/nodemedic:ro" \
-            ubuntu:22.04 /opt/nodemedic/nodemedic --version
+            ubuntu:22.04@sha256:076e7bf82319619f28dd0aa9c02ab34b055ad37100395b4f49a2ffba04fb5e11 /opt/nodemedic/nodemedic --version
           docker run --rm --network none \
             -v "$PWD/dist/standalone:/opt/nodemedic:ro" \
             -v "$PWD/tests/fixtures/workflows/valid:/workflows:ro" \
-            ubuntu:22.04 /opt/nodemedic/nodemedic check /workflows/known_working.json
+            ubuntu:22.04@sha256:076e7bf82319619f28dd0aa9c02ab34b055ad37100395b4f49a2ffba04fb5e11 /opt/nodemedic/nodemedic check /workflows/known_working.json
 
       - name: Verify checksums
         shell: bash
@@ -145,7 +153,7 @@ jobs:
       - name: Upload standalone bundle
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: nodemedic-0.2.0-${{ matrix.target }}
+          name: nodemedic-${{ steps.version.outputs.version }}-${{ matrix.target }}
           path: dist/standalone/
           if-no-files-found: error
           retention-days: 30

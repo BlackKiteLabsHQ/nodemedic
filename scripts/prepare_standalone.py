@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 OUTPUT = DIST / "standalone"
 PYINSTALLER_VERSION = importlib.metadata.version("pyinstaller")
+APP_VERSION = importlib.metadata.version("nodemedic")
 PYTHON_VERSION = platform.python_version()
 
 
@@ -69,7 +70,7 @@ def main() -> None:
             "component": {
                 "type": "application",
                 "name": "nodemedic",
-                "version": "0.2.0",
+                "version": APP_VERSION,
                 "licenses": [{"license": {"id": "MIT"}}],
             },
             "properties": [
@@ -99,9 +100,9 @@ def main() -> None:
     (OUTPUT / "SBOM.cyclonedx.json").write_text(json.dumps(sbom, indent=2) + "\n", encoding="utf-8")
 
     build_info = (
-        f"source_commit={__import__('os').environ.get('GITHUB_SHA', 'local-unknown')}\n"
-        f"workflow={__import__('os').environ.get('GITHUB_WORKFLOW', 'local')}\n"
-        f"runner_os={__import__('os').environ.get('RUNNER_OS', platform.system())}\n"
+        f"source_commit={os.environ.get('GITHUB_SHA', 'local-unknown')}\n"
+        f"workflow={os.environ.get('GITHUB_WORKFLOW', 'local')}\n"
+        f"runner_os={os.environ.get('RUNNER_OS', platform.system())}\n"
         f"python={PYTHON_VERSION}\n"
         f"pyinstaller={PYINSTALLER_VERSION}\n"
         f"platform={platform.platform()}\n"

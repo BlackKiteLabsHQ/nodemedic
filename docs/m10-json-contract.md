@@ -97,7 +97,7 @@ The following tests verify v0.2 output against captured v0.1 golden fixtures. Pa
 |---|---|
 | `test_clean_workflow_matches_v01` | Clean single-file workflow — exact match minus additive `format` |
 | `test_warning_workflow_matches_v01` | Warning-only workflow — exact match minus additive `format` |
-| `test_error_workflow_matches_v01` | Workflow with errors — exact match minus additive `format` |
+| `test_example_workflow_warning_matches_v01` | Workflow with errors — exact match minus additive `format` |
 | `test_invalid_json_matches_v01_structure` | Invalid JSON — all v0.1 fields preserved, `format` = `unknown` |
 | `test_unreadable_file_matches_v01_structure` | Unreadable file — all v0.1 fields preserved, `format` = `unknown` |
 | `test_batch_scan_matches_v01_structure` | Batch scan — all v0.1 per-file fields preserved, `format` additive, actual batch summary validated independently |
@@ -113,15 +113,15 @@ Golden fixtures are stored in `tests/fixtures/expected-v01/`.
 |---|---|---|
 | `clean_workflow.json` | `tests/fixtures/workflows/valid/known_working.json` | 0 |
 | `warning_workflow.json` | `tests/fixtures/workflows/warnings/broken_connections.json` | 0 |
-| `error_workflow.json` | `tests/fixtures/workflows/realworld/example_workflow.json` | 0 |
+| `example_workflow_warning.json` | `tests/fixtures/workflows/realworld/example_workflow.json` | 0 |
 | `invalid_json.json` | Invalid JSON document | 3 |
 | `unreadable_file.json` | Nonexistent file path | 3 |
 | `batch_scan.json` | Recursive scan of `tests/fixtures/workflows/` | 3 (batch-level) |
 
 ## 7. Verification
 
-- Python 3.14.6: 142 tests run, 141 pass, 1 skipped
-- Python 3.10.15: 142 tests run, 141 pass, 1 skipped
+- Python 3.14.6: Historical baseline: 142 tests run, 141 pass, 1 skipped (superseded by the expanded regression suite after the external audit fixes).
+- Python 3.10.15: Historical baseline: 142 tests run, 141 pass, 1 skipped (superseded by the expanded regression suite after the external audit fixes).
 - Skip reason: `test_scan_output_protects_hardlink_alias` — `os.link` not available on Android/Termux
 
 ## 8. Related documents
@@ -130,3 +130,6 @@ Golden fixtures are stored in `tests/fixtures/expected-v01/`.
 - `docs/m10-format-compatibility.md` — ComfyUI UI workflow format compatibility (M10-B)
 - `docs/diagnostics.md` — NM101–NM404 diagnostic reference
 - `docs/architecture.md` — Component and data-flow overview
+
+
+Current post-audit local regression suite: 192 tests passed on Python 3.14.9. Fresh exact-head cross-platform CI remains pending.

@@ -595,7 +595,7 @@ Implementation order:
 8. Cross-platform testing.
 9. Documentation and release.
 
-M1-M6 implementation, validation, PR #6 merge, `v0.1.0` tag verification and GitHub Release publication are complete. M7-M10 are proposed follow-on milestones documented in [docs/roadmap.md](docs/roadmap.md). M7 is documentation-only; M8-M10 must not begin until their stated prerequisites and approval gates are satisfied.
+M1-M6 implementation, validation, PR #6 merge, v0.1.0 tag verification and GitHub Release publication are complete. M7, M8 and M9 are complete under their recorded scope. M10 is the approved v0.2 corrective, compatibility and offline-distribution milestone; implementation is active on PR #10 and remains subject to independent review and owner-acceptance gates. See [docs/roadmap.md](docs/roadmap.md) and [docs/m10-plan.md](docs/m10-plan.md).
 
 **Scope protection:** Keep v0.1 focused on static analysis of saved UI workflow JSON. Do not introduce runtime execution, automatic repairs, API prompt support, or environment discovery into the first release.
 

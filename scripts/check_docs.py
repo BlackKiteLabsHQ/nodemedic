@@ -9,6 +9,8 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 LINK_RE = re.compile(r"!?(?:\[[^\]]*\])\(([^)]+)\)")
 HEADING_RE = re.compile(r"^#{1,6}\s+(.+?)\s*#*\s*$")
+tick = chr(96)
+INLINE_CODE_RE = re.compile(rf"(?<!{tick})({tick}+)(?!{tick}).*?(?<!{tick})\1(?!{tick})")
 
 
 def visible_lines(path: Path) -> list[str]:
@@ -16,7 +18,7 @@ def visible_lines(path: Path) -> list[str]:
     result = []
     fence_char = None
     fence_length = 0
-    for number, line in enumerate(lines, 1):
+    for line in lines:
         stripped = line.lstrip()
         if stripped.startswith("```") or stripped.startswith("~~~"):
             marker = stripped[0]
@@ -81,7 +83,7 @@ def main() -> int:
             continue
         lines, _slugs = cache[source_key]
         for line_number, line in enumerate(lines, 1):
-            for match in LINK_RE.finditer(line):
+            for match in LINK_RE.finditer(INLINE_CODE_RE.sub('', line)):
                 raw_target = match.group(1).strip()
                 if not raw_target:
                     errors.append(f"{source.relative_to(ROOT)}:{line_number}: empty local link")

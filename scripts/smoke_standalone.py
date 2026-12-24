@@ -3,11 +3,15 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.metadata
 import json
 import os
 import subprocess
 import tempfile
 from pathlib import Path
+
+
+APP_VERSION = importlib.metadata.version('nodemedic')
 
 
 def sha256(path: Path) -> str:
@@ -68,7 +72,7 @@ def main() -> int:
         require(help_result.returncode == 0 and "check" in help_result.stdout and "scan" in help_result.stdout, "CLI help smoke test failed", help_result)
 
         version = invoke(binary, ["--version"], root, env)
-        require(version.returncode == 0 and "nodemedic 0.2.0" in version.stdout, "Version smoke test failed", version)
+        require(version.returncode == 0 and f"nodemedic {APP_VERSION}" in version.stdout, "Version smoke test failed", version)
 
         absolute = invoke(binary, ["check", str(clean)], root, env)
         require(absolute.returncode == 0, "Absolute Unicode/spaced-path check failed", absolute)

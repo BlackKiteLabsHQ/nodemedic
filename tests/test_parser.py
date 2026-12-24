@@ -41,6 +41,24 @@ class ParserTests(unittest.TestCase):
             with self.assertRaises(WorkflowInputError):
                 load_workflow(path)
 
+    def test_huge_integer_becomes_controlled_input_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "huge-int.json"
+            path.write_text('{"nodes":[{"id":' + ("9" * 10000) + '}],"links":[]}', encoding="utf-8")
+            with self.assertRaisesRegex(WorkflowInputError, "Invalid JSON value"):
+                load_workflow(path)
+
+    def test_nonstandard_json_constants_are_rejected(self):
+        for constant in ("NaN", "Infinity", "-Infinity"):
+            with self.subTest(constant=constant), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "constant.json"
+                path.write_text(
+                    '{"nodes":[{"id":1,"type":"A","metadata":' + constant + '}],"links":[]}',
+                    encoding="utf-8",
+                )
+                with self.assertRaisesRegex(WorkflowInputError, "Non-standard JSON numeric constant"):
+                    load_workflow(path)
+
     def test_json_decoder_recursion_error_becomes_controlled_input_error(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "deep.json"
@@ -257,6 +275,20 @@ class TestParserResourceLimits(unittest.TestCase):
         }
         with patch.object(parser, "MAX_SUBGRAPH_DEPTH", 1):
             with self.assertRaisesRegex(WorkflowInputError, "maximum subgraph depth"):
+                self._load_document(document)
+
+    def test_subgraph_list_entries_count_toward_aggregate_budget(self):
+        from nodemedic import parser
+        document = {"nodes": [], "links": [], "definitions": {"subgraphs": [{} for _ in range(6)]}}
+        with patch.object(parser, "MAX_TOTAL_ENTRIES", 5):
+            with self.assertRaisesRegex(WorkflowInputError, "aggregate entry budget"):
+                self._load_document(document)
+
+    def test_subgraphs_list_counts_toward_json_depth(self):
+        from nodemedic import parser
+        document = {"nodes": [], "links": [], "subgraphs": [{"subgraphs": [{}]}]}
+        with patch.object(parser, "MAX_JSON_DEPTH", 2):
+            with self.assertRaisesRegex(WorkflowInputError, "maximum depth"):
                 self._load_document(document)
 
     def test_total_subgraph_limit_is_enforced(self):

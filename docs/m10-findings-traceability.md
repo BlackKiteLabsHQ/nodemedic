@@ -4,7 +4,7 @@
 **Work package:** M10-A (P0) — v0.1 findings and corrective audit  
 **Branch:** feature/m10-v0.2-planning  
 **Audit reconciliation:** 2026-12-24
-**Status:** Implementation and source mapping updated 2026-12-24; merged PR history is reconciled, final owner disposition approval remains open.
+**Status:** Original 13 findings are mapped to merged PR history; classification arithmetic is corrected (13/13). A separate post-audit hardening pass addresses newly reproduced parser, graph, reporter, CLI and build-pipeline defects. Fresh exact-head CI and final owner disposition approval remain open.
 
 ## Method
 
@@ -35,8 +35,8 @@ This register is not a substitute for the complete M10 acceptance matrix in [doc
 | Classification | Count |
 |---|---:|
 | Deferred feature / limitation | 2 (F-001, F-002) |
-| Open P0 implementation gaps | 0 (F-003, F-004, F-011 implementation, exact-head CI and bundle inspection passed) |
-| Open P1 evidence/approval gate | 1 (F-008; F-005/F-007 CI and benchmark evidence verified) |
+| Implemented corrective deliverables | 5 (F-003, F-004, F-005, F-007, F-011) |
+| Open P1 evidence/approval gate | 1 (F-008) |
 | Deferred by approved platform scope | 1 (F-006) |
 | By design / no defect | 2 (F-009, F-010) |
 | Implemented enhancement | 1 (F-012) |
