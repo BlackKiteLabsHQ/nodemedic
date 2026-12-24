@@ -10,6 +10,7 @@ from nodemedic import __version__
 from nodemedic.engine import AnalysisLimitError, analyze_workflow
 from nodemedic.parser import WorkflowInputError, load_workflow
 from nodemedic.reporters import json_report, terminal
+from nodemedic.models import ScanResult
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="nodemedic", description="Static diagnostics for saved ComfyUI UI workflow files.")
@@ -137,13 +138,18 @@ def main(argv: list[str] | None = None) -> int:
                 "message": message,
                 "file": str(args.directory),
             }
-            report = _render_report(
-                args.format, [], error, workflow_format="unknown"
+            report = _render_batch_report(
+                args.format,
+                [ScanResult(
+                    file_path=str(args.directory),
+                    analysis_error=error,
+                    exit_code=3,
+                    format="unknown",
+                )],
             )
-            if args.format == "terminal" and args.output is None:
-                print(f"nodemedic: {message}", file=sys.stderr)
-            elif not _write_or_print_report(report, args.output):
+            if not _write_or_print_report(report, args.output):
                 return 3
+            return 3
             return 3
         from nodemedic.scanner import scan_directory
 
