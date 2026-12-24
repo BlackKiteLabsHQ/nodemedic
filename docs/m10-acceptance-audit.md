@@ -1,7 +1,7 @@
 # M10 Acceptance Audit — v0.2
 
 **Original audit date:** 2026-12-22
-**Current evidence update:** 2026-12-24
+**Current evidence update:** 2026-12-24 (including owner M10-A disposition approval)
 **Repository:** BlackKiteLabsHQ/nodemedic
 **Audited branch:** `feature/m10-v0.2-planning`
 **Baseline:** M9 merge commit `d240541e9078591d53fa9cf6a087ba3e75c1b7080f0ed78d28f59261e9832615`
@@ -47,7 +47,7 @@ M10-A final owner disposition review, M10-G independent human review, and M10-J 
 
 | Work package / gate | Acceptance requirement | Evidence observed | Status |
 |---|---|---|---|
-| M10-A (P0) | Every accepted v0.1 finding fixed, tested, or explicitly deferred with rationale | 13 entries are classified and mapped to the available merged PR history; final owner disposition review remains outstanding | **PARTIAL — OWNER DISPOSITION PENDING** |
+| M10-A (P0) | Every accepted v0.1 finding fixed, tested, or explicitly deferred with rationale | All 13 classifications and dispositions approved by the repository owner on 2026-12-24; F-008 remains open only under the separate M10-G human-review gate | **APPROVED — OWNER DISPOSITION COMPLETE** |
 | M10-B (P0) | Supported saved-UI structures documented and covered by regression tests; no universal-version claim | Seven synthetic UI fixtures plus nine mixed-origin supplementary samples; object-form subgraph links corrected and exact-head push/PR CI-verified on `e9922254`; provenance and independent expected-result review remain pending | **IMPLEMENTED — LIMITED EVIDENCE** |
 | M10-C (conditional P1) | Complete feasibility decision and preserve safe unsupported-input handling; no API implementation required in v0.2 | Feasibility record documents separate data model and validation requirements; API-shaped JSON is heuristically classified and rejected, not analyzed | **COMPLETE — DEFERRED TO v0.3 BACKLOG** |
 | M10-D (P0) | Standalone Windows and Linux binaries; clean supported systems; offline execution; licences, notices, SBOM, checksums and provenance | Both standalone targets and the expanded CLI contract smoke test passed on exact head `e9922254`; both bundles, SBOMs, notices, performance records and every listed checksum were manually inspected | **IMPLEMENTED — TECHNICAL GATES PASSED** |
@@ -279,3 +279,19 @@ The confirmed parser gap was that malformed non-array values under a `subgraphs`
 These follow-up changes post-date the previously recorded a581f699 exact-head CI and bundle inspection. They were subsequently verified on source head `098c2708432bc90ab457c5e5140b07212e0989cd0b85e723526429f0e173d94e`: push and PR Tests passed 6/6 each (204 tests), Packaging validation passed 6/6 each, and Standalone binaries passed 2/2 each. Run IDs, artifact archive digests and verification boundaries are recorded in [the validation report](m10-validation-report.md). Historical audit sections above remain historical records and are not rewritten as if they covered these later changes.
 
 **Gate status:** M10-A owner disposition, M10-G independent human review and M10-J explicit owner acceptance remain open. PR #10 must remain draft and unmerged; no tag, release publication or release-asset upload is authorised.
+
+
+## 14. Owner M10-A disposition approval — 2026-12-24
+
+The repository owner approved all 13 proposed M10-A finding classifications and dispositions in full, including the limitations stated in the findings-traceability register. The authoritative item-by-item approval record is in [M10 findings traceability](m10-findings-traceability.md#owner-disposition-approval--2026-12-24).
+
+This update supersedes earlier statements in this audit that M10-A owner disposition was pending.
+
+| Gate | Current status | Meaning |
+|---|---|---|
+| **M10-A** | **APPROVED / CLOSED** | All 13 original finding classifications and dispositions have explicit owner approval. |
+| **M10-G** | **OPEN** | F-008 remains open pending independent human blind review of the synthetic corpus, expected results and implementation, with findings dispositioned. AI-assisted review does not satisfy this gate. |
+| **M10-J** | **OPEN** | The owner has not given explicit overall M10 acceptance. M10-A approval is not M10-J acceptance. |
+| **Merge / release** | **NOT AUTHORIZED** | PR #10 remains draft and unmerged. No merge, tag, release publication or release-asset upload is authorized. |
+
+The approval changes only the M10-A owner-disposition state. It does not close M10-G or M10-J, expand the accepted v0.2 scope, remove any documented limitation, or authorize distribution of supplementary third-party workflow/model material.
