@@ -62,8 +62,19 @@ def verify_bundle_manifest(bundle_dir: Path) -> None:
             or any(char not in "0123456789abcdefABCDEF" for char in digest)
             or not relative
             or "\\" in relative
+            or "\x00" in relative
+            or ":" in relative  # Reject Windows drive prefixes and alternate data streams.
             or relative.startswith("/")
-            or any(part in ("", ".", "..") for part in relative.split("/"))
+            or any(
+                part in ("", ".", "..")
+                or part.endswith((".", " "))
+                or part.split(".", 1)[0].upper() in {
+                    "CON", "PRN", "AUX", "NUL",
+                    *(f"COM{i}" for i in range(1, 10)),
+                    *(f"LPT{i}" for i in range(1, 10)),
+                }
+                for part in relative.split("/")
+            )
             or relative in expected
         ):
             raise SystemExit(f"Unsafe or duplicate checksum manifest entry on line {line_number}.")
@@ -81,6 +92,19 @@ def verify_bundle_manifest(bundle_dir: Path) -> None:
         raise SystemExit(
             f"Checksum manifest coverage mismatch; unlisted={missing}, missing_files={unexpected}"
         )
+    required = {
+        "LICENSE",
+        "README.txt",
+        "PERFORMANCE.json",
+        "SBOM.cyclonedx.json",
+        "BUILD-INFO.txt",
+        "THIRD_PARTY_NOTICES/PYTHON-LICENSE.txt",
+        "THIRD_PARTY_NOTICES/PYINSTALLER-LICENSE.txt",
+    }
+    if not required.issubset(actual):
+        raise SystemExit(
+            f"Standalone bundle is missing required files: {sorted(required - actual)}"
+        )
     for relative, expected_digest in expected.items():
         path = bundle_dir.joinpath(*relative.split("/"))
         if not path.is_file() or sha256(path) != expected_digest:
@@ -96,6 +120,11 @@ def main() -> int:
     bundle_dir = binary.parent / "standalone"
     if not bundle_dir.is_dir():
         bundle_dir = binary.parent
+    bundled_executable = bundle_dir / binary.name
+    require(
+        bundled_executable.is_file() and not bundled_executable.is_symlink(),
+        f"Standalone bundle does not contain its executable: {bundled_executable}",
+    )
     verify_bundle_manifest(bundle_dir)
 
     env = os.environ.copy()
