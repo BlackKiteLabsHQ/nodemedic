@@ -36,7 +36,7 @@ No third-party workflow contents are vendored or included in NodeMedic's reposit
 - Synthetic performance cases are defined for 100, 5,000 and 20,000 nodes. The large-case budget is 15 seconds and 128 MiB of Python-traced allocations. This is a broad regression budget, not a hardware-independent performance claim.
 - Standalone binary size, first-invocation latency and peak working set/RSS are collected per target in `PERFORMANCE.json`.
 
-## 4. Exact-head CI evidence
+## 4. Historical exact-head CI evidence (pre-hardening candidate)
 
 The six matrix jobs in Tests and Packaging validation and both standalone jobs passed on verified implementation head `1988cab7a207315b7cbc076c193f757f1ddc4cbc25f35773f46d8cf30cfe9e19`. Both push-triggered and PR-triggered workflows passed; exact run IDs and artifact inspection are recorded in section 10 below.
 
@@ -63,7 +63,7 @@ AI-assisted review, including this report, is not a substitute for that human re
 - No universal Linux compatibility claim beyond the declared Ubuntu 22.04/glibc 2.35 baseline.
 - No Windows code-signing or antivirus-reputation guarantee.
 
-## 7. Disposition
+## 7. Historical disposition before the external code audit
 
 M10-B is implemented with bounded synthetic and supplementary external format evidence. M10-E has selected golden compatibility cases. M10-F has focused resilience controls. M10-D has build/test workflows and metadata assembly. Exact-head CI and binary bundle inspection passed on verified head `e9922254`; M10-A final owner disposition, M10-G independent human review and M10-J explicit owner acceptance remain outstanding.
 
@@ -170,3 +170,35 @@ The generated `README.txt` explicitly documents PyInstaller one-file temporary e
 - M10-J explicit owner acceptance remains open.
 
 **Disposition:** M10 implementation and technical CI gates are substantially complete, but M10 is not yet accepted or ready for merge. No merge, tag, release publication or release-asset upload is authorised by this report.
+
+## 11. Post-external-audit hardening — 2026-12-24
+
+A read-only independent audit of branch head 99dc986 identified parser exception handling, JSON resource-accounting, graph-validation, terminal-output, CLI output, build-measurement, CI pinning and documentation defects. The following corrections and regression tests have now been added:
+
+| Finding | Correction |
+|---|---|
+| Large JSON integers could raise uncaught ValueError and abort a directory scan | Convert decoder ValueError into a controlled WorkflowInputError; add single-file and batch-scan regressions |
+| NaN and Infinity extensions were accepted by json.loads | Reject non-RFC JSON constants using parse_constant |
+| Subgraph list entries and list depth were omitted from parser accounting | Count subgraph list entries and account for list and child nesting depth |
+| Conflicting graph links could target one input slot without NM305 | Compare the slot's stored link ID with each graph link ID |
+| Duplicate subgraph UUIDs hid earlier definitions from validation | Index the first definition deterministically, canonicalize IDs and validate every definition object |
+| UUID casing and hyphen variants caused false missing-definition findings | Normalize UUIDs before lookup and recursion checks |
+| Nested subgraphs could not resolve sibling definitions in the same parent scope | Propagate parent/sibling definition scope; add an order-independent sibling-reference regression |
+| Untrusted path/message text could emit ANSI and control characters | Escape C0/C1, Unicode format and line-separator characters in terminal output |
+| Missing scan directories ignored JSON output files | Route the controlled directory error through the normal report writer |
+| Measurement harness could deadlock on a full stderr pipe and queried Windows process memory after wait by PID | Redirect stderr to a temporary file and open a retained Windows process query handle before waiting |
+| Build workflow used mutable external schema/image references and duplicated package-version literals | Pin CycloneDX 1.6.1 schema source and SHA-256, pin Ubuntu image digest, derive version from installed package metadata and validate archive cardinality |
+| Documentation checker scanned inline-code links; docs had stale version/count/classification text | Ignore inline code spans during link checks, correct findings arithmetic and stale documentation, and rename the misleading warning-only golden fixture |
+
+The ComfyUI sibling-definition case was checked against current upstream behavior: ComfyUI workflow traversal registers nested definitions before walking graph nodes, and the frontend issue record documents a sibling-definition ordering defect that was fixed upstream. The analyzer now indexes the full parent definition list before resolving references. See the [ComfyUI-Manager traversal](https://github.com/Comfy-Org/ComfyUI-Manager/blob/main/glob/manager_server.py) and [ComfyUI frontend issue #6391](https://github.com/Comfy-Org/ComfyUI_frontend/issues/6391).
+
+Local verification on Python 3.14.9:
+- 192 unit/regression tests passed.
+- Documentation/link checks passed for 21 Markdown files.
+- compileall passed for source, tests and scripts.
+- Synthetic performance benchmark passed its configured budgets: 100/5,000/20,000-node cases completed in 0.0026/0.1354/0.5361 seconds; large-case Python-traced peak allocation was 15.36 MiB.
+- git diff --check passed.
+
+These local checks do not substitute for the fresh cross-platform push/PR test, packaging and standalone CI workflows. The changed Windows process-measurement path and pinned Docker/schema workflow require those CI jobs before merge.
+
+M10-A final owner disposition, M10-G independent human review and M10-J explicit owner acceptance remain open. **This hardening update does not mark M10 complete or authorise merge, tag, release publication or release-asset upload.**
