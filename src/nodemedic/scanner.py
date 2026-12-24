@@ -144,7 +144,7 @@ def _enumerate_json_paths(directory: Path, recursive: bool, started: float) -> t
     return sorted(paths[:MAX_SCAN_FILES]), error, walk_error_type
 
 
-def scan_directory(directory_path: str, recursive: bool = False) -> list[ScanResult]:
+def scan_directory(directory_path: str, recursive: bool = False, output_path: str | Path | None = None) -> list[ScanResult]:
     """Analyze a bounded number of JSON files in an explicitly selected directory."""
     directory = Path(directory_path)
     if not directory.is_dir():
@@ -161,6 +161,30 @@ def scan_directory(directory_path: str, recursive: bool = False) -> list[ScanRes
                 error_type=walk_error_type or "enumeration",
             )
         )
+
+    # Refuse an output alias before loading or analyzing any discovered file.
+    if output_path is not None:
+        output = Path(output_path)
+        for candidate in paths:
+            try:
+                aliases_input = candidate.resolve() == output.resolve()
+                if not aliases_input and output.exists():
+                    aliases_input = os.path.samefile(candidate, output)
+            except OSError:
+                aliases_input = True
+            if aliases_input:
+                return [
+                    ScanResult(
+                        file_path=str(output),
+                        analysis_error={
+                            "type": "output_path_error",
+                            "message": "report output must not refer to an input workflow file",
+                            "file": str(output),
+                        },
+                        exit_code=3,
+                        format="unknown",
+                    )
+                ]
 
     deadline = started + MAX_SCAN_SECONDS
     for path in paths:
