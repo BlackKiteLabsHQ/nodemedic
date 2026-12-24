@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 import platform
+import signal
 import subprocess
 import sys
 import tempfile
@@ -63,6 +64,25 @@ def peak_child_rss_bytes(process: subprocess.Popen, rusage=None, process_handle=
         # ru_maxrss is in KiB on Linux
         return int(rusage.ru_maxrss * 1024)
     raise ValueError("Linux peak RSS requires process-specific wait4 rusage")
+
+
+def terminate_child(process: subprocess.Popen, *, wait4_child: bool) -> None:
+    """Terminate and reap a child without failing if it exited concurrently."""
+    if wait4_child:
+        try:
+            os.kill(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        try:
+            os.wait4(process.pid, 0)
+        except ChildProcessError:
+            pass
+        return
+    try:
+        process.kill()
+    except ProcessLookupError:
+        pass
+    process.wait()
 
 
 def main() -> int:
@@ -124,8 +144,7 @@ def main() -> int:
                         0x0400 | 0x0010, False, process.pid
                     )
                     if not memory_handle:
-                        process.kill()
-                        process.wait()
+                        terminate_child(process, wait4_child=False)
                         raise ctypes.WinError(ctypes.get_last_error())
 
                 rusage = None
@@ -148,15 +167,13 @@ def main() -> int:
                                     return_code = -1
                                 break
                             if time.monotonic() > deadline:
-                                process.kill()
-                                os.wait4(process.pid, 0)
+                                terminate_child(process, wait4_child=True)
                                 raise RuntimeError(
                                     "Standalone 20,000-node benchmark exceeded 60 seconds"
                                 )
                             time.sleep(0.05)
                 except subprocess.TimeoutExpired:
-                    process.kill()
-                    process.wait()
+                    terminate_child(process, wait4_child=False)
                     raise RuntimeError(
                         "Standalone 20,000-node benchmark exceeded 60 seconds"
                     )
@@ -186,6 +203,7 @@ def main() -> int:
             "On Linux, peak RSS is measured via os.wait4() for the specific workload child, excluding the earlier --version startup child.",
             "On Windows, peak RSS is measured via GetProcessMemoryInfo PeakWorkingSetSize.",
             "Peak RSS is a single-process high-water mark; Linux resource usage and Windows PeakWorkingSetSize are platform-specific measures.",
+            "Linux child-process completion is polled every 50 ms; this bounds normal detection latency but is not a hard real-time guarantee.",
             "One synthetic graph is not a real-world workload distribution.",
         ],
     }
