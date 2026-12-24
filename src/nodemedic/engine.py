@@ -372,7 +372,10 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
         visited_definitions.add(id(definition))
         if (
             not isinstance(definition.get("nodes"), list)
-            or not isinstance(definition.get("links"), list)
+            or (
+                definition.get("links") is not None
+                and not isinstance(definition.get("links"), list)
+            )
             or not isinstance(definition.get("inputNode"), dict)
             or not isinstance(definition.get("outputNode"), dict)
         ):
@@ -404,7 +407,10 @@ def _validate_graph(graph, graph_path, file_path, findings, *, is_definition,
         visited_definitions.add(id(definition))
         if (
             not isinstance(definition.get("nodes"), list)
-            or not isinstance(definition.get("links"), list)
+            or (
+                definition.get("links") is not None
+                and not isinstance(definition.get("links"), list)
+            )
             or not isinstance(definition.get("inputNode"), dict)
             or not isinstance(definition.get("outputNode"), dict)
         ):
