@@ -154,6 +154,51 @@ class EngineTests(unittest.TestCase):
         })
         self.assertNotIn("NM402", {item.code for item in findings})
 
+    def test_nested_definition_scope_does_not_leak_to_root_siblings(self):
+        outer_id = "10101010-1010-4010-8010-101010101010"
+        sibling_id = "20202020-2020-4020-8020-202020202020"
+        private_id = "30303030-3030-4030-8030-303030303030"
+        definitions = {"subgraphs": [
+            {
+                "id": outer_id,
+                "nodes": [{"id": 10, "type": private_id, "inputs": [], "outputs": []}],
+                "links": [],
+                "definitions": {"subgraphs": [{
+                    "id": private_id,
+                    "nodes": [{"id": 11, "type": "PrivateLeaf", "inputs": [], "outputs": []}],
+                    "links": [],
+                    "inputNode": {},
+                    "outputNode": {},
+                }]},
+                "inputNode": {},
+                "outputNode": {},
+            },
+            {
+                "id": sibling_id,
+                "nodes": [{"id": 20, "type": private_id, "inputs": [], "outputs": []}],
+                "links": [],
+                "inputNode": {},
+                "outputNode": {},
+            },
+        ]}
+        for node_order in (
+            [
+                {"id": 1, "type": outer_id, "inputs": [], "outputs": []},
+                {"id": 2, "type": sibling_id, "inputs": [], "outputs": []},
+            ],
+            [
+                {"id": 2, "type": sibling_id, "inputs": [], "outputs": []},
+                {"id": 1, "type": outer_id, "inputs": [], "outputs": []},
+            ],
+        ):
+            with self.subTest(node_order=[node["id"] for node in node_order]):
+                findings = self.analyze({
+                    "nodes": node_order,
+                    "links": [],
+                    "definitions": definitions,
+                })
+                self.assertIn("NM403", {item.code for item in findings})
+
     def test_missing_root_subgraph_definition_is_reported(self):
         self.assertIn("NM401", self.codes({
             "nodes": [{"id": 1, "type": "22222222-2222-4222-8222-222222222222"}],
