@@ -56,6 +56,7 @@ def _enumerate_json_paths(directory: Path, recursive: bool, started: float) -> t
         nonlocal directories_visited, walk_error_type
         error = check_time()
         if error:
+            walk_error_type = "scan_limit"
             return error
         try:
             iterator = os.scandir(path)
