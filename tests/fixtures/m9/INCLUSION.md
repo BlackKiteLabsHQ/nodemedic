@@ -14,7 +14,7 @@ This directory holds the NodeMedic M9 (Representative workflow validation) commi
 
 - Any fixture with uncertain provenance or redistribution rights is excluded and recorded as excluded in `MANIFEST.md`.
 - Any fixture containing secrets, personal data, or unlicensed content is rejected.
-- External workflow content (including Comfyroll templates) is not committed to this corpus. External workflows may serve as supplementary test inputs during validation, but their contents must remain outside the repository.
+- External workflow content (including externally sourced workflow samples) is not committed to this corpus. External workflows may serve as supplementary test inputs during validation, but their contents must remain outside the repository.
 - API prompt JSON documents are excluded from this corpus. API prompt JSON may be used as a separate negative-input test outside the saved UI workflow corpus.
 - The file `tests/expected-results-m9.json` is a non-fixture regression record outside this directory; it is not a workflow fixture and is excluded from corpus counts.
 

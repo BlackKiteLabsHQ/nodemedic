@@ -1,9 +1,6 @@
 {
   "evidence_role": "supplementary",
-  "description": "Supplementary external real-world validation using Comfyroll workflow templates. This is NOT a committed regression corpus. Contents remain outside the NodeMedic repository. Not a full ComfyUI runtime compatibility test.",
-  "source_repository": "https://github.com/Suzie1/Comfyroll-Workflow-Templates",
-  "source_branch": "main",
-  "source_commit_sha": "d08ac834df18f1348a29539d196d7b9b67bc2138",
+  "description": "Supplementary external saved-workflow format validation. This is NOT a committed regression corpus. Raw contents remain outside the NodeMedic repository. Not a full ComfyUI runtime compatibility test.",
   "environment": {
     "nodemedic_version": "0.1.0",
     "python_version": "3.14.6",
@@ -14,14 +11,14 @@
   "clean_workflows": 4,
   "workflows_with_diagnostics": 2,
   "parser_failures_or_crashes": 0,
-  "duration_observation": "~0.20s per workflow on test host; host-dependent",
+  "duration_observation": "~0.20s per input on test host; host-dependent",
   "ground_truth_oracle": "none available",
-  "diagnostic_classification": "NM302 missing-node references confirmed structurally; author intent not established; cannot be classified as true positive or false positive without ground truth",
+  "diagnostic_classification": "Serialized missing-endpoint references were observed in two inputs; author intent was not established; findings cannot be classified as true positives or false positives without ground truth.",
   "contents_embedded": false,
   "redistributed": false,
-  "workflows": [
+  "samples": [
     {
-      "filename": "Comfyroll_Advanced_Template_v2.json",
+      "sample_id": "external-01",
       "nodes": 127,
       "links": 152,
       "exit_code": 0,
@@ -30,7 +27,7 @@
       "duration_seconds": 0.2042
     },
     {
-      "filename": "Comfyroll_Intermediate_Template_v2.json",
+      "sample_id": "external-02",
       "nodes": 95,
       "links": 116,
       "exit_code": 0,
@@ -39,7 +36,7 @@
       "duration_seconds": 0.1962
     },
     {
-      "filename": "Comfyroll_Modular_Template.json",
+      "sample_id": "external-03",
       "nodes": 191,
       "links": 248,
       "exit_code": 1,
@@ -48,7 +45,7 @@
       "duration_seconds": 0.2092
     },
     {
-      "filename": "Comfyroll_Modular_Template_v2.json",
+      "sample_id": "external-04",
       "nodes": 178,
       "links": 235,
       "exit_code": 1,
@@ -57,7 +54,7 @@
       "duration_seconds": 0.2066
     },
     {
-      "filename": "Comfyroll_Pro_Template.json",
+      "sample_id": "external-05",
       "nodes": 174,
       "links": 201,
       "exit_code": 0,
@@ -66,7 +63,7 @@
       "duration_seconds": 0.2067
     },
     {
-      "filename": "Comfyroll_Simple_Template_v2.json",
+      "sample_id": "external-06",
       "nodes": 44,
       "links": 53,
       "exit_code": 0,
@@ -75,71 +72,21 @@
       "duration_seconds": 0.1966
     }
   ],
-  "retrieval_timestamp": "2026-12-21T07:09:15+02:00",
-  "comfyui_visual_validation": {
+  "retrieval_date": "2026-12-21",
+  "visual_validation": {
     "performed_by": "repository_owner",
     "date": "2026-12-21",
-    "source_commit_sha": "d08ac834df18f1348a29539d196d7b9b67bc2138",
-    "workflow_count": 6,
-    "method": "Imported each of the six external saved UI workflow JSON files into ComfyUI and visually inspected the resulting canvas.",
-    "result": "All six opened with correct layout and grouping; no visual errors were observed.",
+    "sample_count": 6,
+    "method": "Imported six external saved-workflow samples into ComfyUI and visually inspected the resulting canvas.",
+    "result": "All six opened with expected layout and grouping; no visual errors were observed.",
     "comfyui_version": "not_recorded",
     "execution_tested": false
   },
-  "modular_workflow_structural_investigation": {
-    "source_commit_sha": "d08ac834df18f1348a29539d196d7b9b67bc2138",
-    "files": [
-      "Comfyroll_Modular_Template.json",
-      "Comfyroll_Modular_Template_v2.json"
-    ],
-    "common_findings": [
-      {
-        "link_id": 578,
-        "serialized_record": [
-          578,
-          39,
-          0,
-          223,
-          1,
-          "LATENT"
-        ],
-        "missing_endpoint_node_ids": [
-          39
-        ],
-        "target_node_id": 223,
-        "target_socket": "latent2",
-        "target_socket_references_link_id": 2698,
-        "active_connection_record": [
-          2698,
-          964,
-          0,
-          223,
-          1,
-          "LATENT"
-        ],
-        "interpretation": "Stale serialized link record; target socket references a different active link."
-      },
-      {
-        "link_id": 1839,
-        "serialized_record": [
-          1839,
-          615,
-          0,
-          631,
-          1,
-          "PIPE_LINE"
-        ],
-        "missing_endpoint_node_ids": [
-          615,
-          631
-        ],
-        "surviving_socket_references": false,
-        "interpretation": "Orphaned serialized link record; author intent unknown."
-      }
-    ],
-    "diagnostic_interpretation": "Three NM302 missing-endpoint findings per Modular workflow: link 578 has one missing endpoint; link 1839 has two. Both records violate strict serialized-link endpoint integrity.",
-    "visual_open_observation": "Repository owner imported all six pinned templates; both Modular templates opened with expected layout/grouping and no visual errors.",
-    "disposition": "Retain NM302 as a structural-integrity finding. Do not classify as false positive or infer visual-open failure. Visual-open success does not establish execution or semantic correctness.",
+  "structural_investigation": {
+    "affected_sample_count": 2,
+    "finding_count_per_sample": 3,
+    "summary": "Two inputs contained stale or orphaned serialized link records with missing endpoint references. The surviving visible layout was observed to open, but author intent and runtime behavior were not established.",
+    "disposition": "Retain as structural-integrity observations. Do not classify as false positives or infer visual-open failure. Visual-open success does not establish execution or semantic correctness.",
     "execution_tested": false,
     "external_workflow_contents_embedded": false,
     "external_workflow_contents_redistributed": false

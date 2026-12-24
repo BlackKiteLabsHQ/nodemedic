@@ -22,7 +22,7 @@ This update supersedes the earlier implementation-state observations below where
 
 Remaining evidence gates:
 - M10-A: reconcile every accepted v0.1 finding to its source issue/PR evidence and approve final dispositions.
-- M10-B: seven synthetic M10 fixtures and six supplementary Comfyroll templates do not establish broad ComfyUI-version compatibility or independently reviewed expected results.
+- M10-B: seven synthetic M10 fixtures and six supplementary externally sourced workflow samples do not establish broad ComfyUI-version compatibility or independently reviewed expected results.
 - M10-G: independent human reviewer is still not assigned; no AI review can substitute.
 - M10-D/F/H: exact branch-tip tests, packaging, binary jobs and benchmark artifacts must pass. The CI definitions themselves are not proof of success.
 - Owner acceptance and release authorization remain separate.
@@ -52,7 +52,7 @@ M10-A final owner disposition review, M10-G independent human review, and M10-J 
 | M10-D (P0) | Standalone Windows and Linux binaries; clean supported systems; offline execution; licences, notices, SBOM, checksums and provenance | Pinned PyInstaller build and clean/offline smoke-test workflow added for Windows x86-64 and Ubuntu 22.04/Linux x86-64; notices, SBOM, checksums and provenance assembly added. Exact-head jobs not yet verified | **IMPLEMENTED — CI/ARTIFACT VERIFICATION PENDING** |
 | M10-E (P0) | Preserve v0.1 JSON fields/types/meanings and diagnostic IDs; golden compatibility tests | Six v0.1 expected-report fixtures and CLI comparisons are present; `format` is documented as additive; exact final-tip CI remains unverified in this audit | **IMPLEMENTED — FINAL VERIFICATION PENDING** |
 | M10-F (P0) | Measured byte, JSON nesting, node, link, subgraph-depth and resource limits; adversarial tests; offline/read-only/privacy and filesystem/output-path safety evidence | Actual bounded 10 MiB read; 128-level JSON cap; 100k node, 200k link, 10k definition and 32-level subgraph caps; cooperative 15-second analyzer deadline; symlink-safe scans; atomic report output; focused tests. Exact-head CI and independent review pending | **IMPLEMENTED — CI/REVIEW PENDING** |
-| M10-G (P1) | Independent human review and representative, permission-cleared real-world evidence | Six M9 synthetic fixtures plus supplementary external Comfyroll inspection; no independent human reviewer or ground-truth-labelled M10 corpus is recorded | **OPEN / EVIDENCE-GATED** |
+| M10-G (P1) | Independent human review and representative, permission-cleared real-world evidence | Six M9 synthetic fixtures plus supplementary external workflow inspection; no independent human reviewer or ground-truth-labelled M10 corpus is recorded | **OPEN / EVIDENCE-GATED** |
 | M10-H (P1) | Supported CI/build matrix, performance evidence and release materials | Test/packaging matrices cover Python 3.10/3.12/3.14; packaging push covers `feature/**`; standalone build workflow and synthetic benchmark budgets added. Exact-head results and real-export performance evidence remain pending | **PARTIAL — VERIFICATION PENDING** |
 | M10-I (P1) | Release notes, support matrix, known limitations, rollback/recovery, release checklist and exact evidence records | [Release checklist](m10-release-checklist.md) and [validation report](m10-validation-report.md) added; final CI URLs, artifact values and reviewer sign-off remain pending | **PARTIAL — EVIDENCE PENDING** |
 | M10-J (P1) | Owner reviews complete evidence and explicitly accepts PR/release gates | Draft PR #10 exists; owner acceptance and separate merge/release approvals have not been recorded | **OPEN — OWNER REVIEW REQUIRED** |
@@ -72,7 +72,7 @@ M10-A remains partial until every entry is mapped to its originating v0.1 issue,
 
 The parser recognizes a saved UI workflow by a top-level `nodes` array, tolerates unknown fields, defaults absent/null links to an empty array, and reports selected malformed structures through the engine. Seven synthetic fixtures remain the deterministic regression basis. An owner-supplied exploratory corpus of nine workflow files additionally exposed object-form links inside subgraph definitions; the local working tree now normalizes that representation for validation and retains array-only root-graph handling. This correction has passed local regression and corpus checks but has not yet passed exact-head CI.
 
-This remains limited evidence, not the full acceptance claim of broad ComfyUI compatibility. The nine owner-supplied files are supplementary exploratory evidence only: their upstream provenance, export versions, redistribution permissions and independent expected-result labels are not recorded. The six external Comfyroll templates remain supplementary visual-open evidence only. Neither corpus proves broad analyzer accuracy, semantic correctness or runtime execution.
+This remains limited evidence, not the full acceptance claim of broad ComfyUI compatibility. The nine owner-supplied files are supplementary exploratory evidence only: their upstream provenance, export versions, redistribution permissions and independent expected-result labels are not recorded. The six externally sourced samples remain supplementary visual-open evidence only. Neither corpus proves broad analyzer accuracy, semantic correctness or runtime execution.
 
 Required before stronger compatibility claims:
 
@@ -114,7 +114,7 @@ No release assets may be uploaded and no release published without separate owne
 ### 3.7 M10-G/H — evidence and release readiness
 
 - The M9 synthetic corpus remains a maintainer-authored regression set, not an independent oracle.
-- External Comfyroll checks are supplementary; owner-confirmed visual-open results do not establish semantic or runtime correctness.
+- External workflow checks are supplementary; owner-confirmed visual-open results do not establish semantic or runtime correctness.
 - An independent human reviewer remains unassigned/unrecorded; M10-G cannot be signed off until a qualified reviewer is identified and findings are dispositioned.
 - A synthetic benchmark with explicit 100/5,000/20,000-node cases and 15-second/128-MiB large-case budgets is implemented. CI must produce artifacts on the exact head; real-export timings remain desirable additional evidence.
 - Test and packaging workflows cover Python 3.10/3.12/3.14, and packaging push triggers include `feature/**`. Exact-head workflow results remain pending.
@@ -212,19 +212,18 @@ The nine owner-supplied workflow files remain supplementary exploratory evidence
 M10-A source issue/PR reconciliation, independent human review, final artifact/performance inspection, M10-I evidence review and explicit M10-J owner acceptance remain open. **M10 is not accepted; PR #10 is not approved for merge; no release or asset publication is authorised.**
 
 
-### 3.8 Owner workflow provenance and model-licence clarification — 2026-12-24
+### 3.8 Supplementary sample provenance and handling — 2026-12-24
 
-The owner clarified that seven of the nine supplied exploratory workflows were taken from ComfyUI templates, while `2xUpscale.json` and `txt2img.json` were manually assembled by the owner. This is owner-reported provenance. The exact seven template identities, authors, source URLs, export dates and backend ComfyUI versions remain unverified.
+The owner confirmed that the supplementary sample set contains both externally sourced material and owner-assembled graphs. Exact upstream identities, authorship, export dates, backend versions and redistribution permissions are not established for every input. Owner assembly of a graph does not establish rights to redistribute its third-party components.
 
-The upstream Xintao Real-ESRGAN repository and the separate ai-forever implementation repository both publish BSD-3-Clause licences. The exact `RealESRGAN_x2.pth` checkpoint referenced by `2xUpscale.json` is hosted in `ai-forever/Real-ESRGAN`; its model card links to the ai-forever implementation, and the inspected file page provides SHA-256 `c830d067d54fc767b9543a8432f36d91bc2de313584e8bbfe4ac26a47339e899` but does not display an explicit checkpoint licence. This is a credible likely project-level BSD-3-Clause basis, but not definitive asset-specific clearance. The distinct digest `49fafd45f8fd7aa8d31ab2a22d14d91bc2de313584e8bbfe4ac26a47339e899` belongs to `RealESRGAN_x2plus.pth`, not the filename referenced by this workflow. The `DreamShaper_8_pruned.safetensors` reference also lacks exact-file/hash matching to the public DreamShaper 8 model card. Separately, the official `Comfy-Org/workflow_templates` repository is MIT-licensed, but the seven supplied template-derived files have not all been matched to exact repository files/commits.
+The samples are retained locally for read-only exploratory validation. Their individual workflow, model and custom-node identities are intentionally not enumerated in this repository. No raw third-party workflow or associated model asset is to be added to the repository, fixtures, documentation examples, packages or release assets.
 
-**Acceptance disposition:** M10-G remains open. Do not add the raw workflows or model binaries to the repository, packages or release assets. Record and verify licences per exact workflow, model checkpoint, custom-node implementation and other third-party component before any redistribution. See [M10 workflow provenance register](m10-workflow-provenance.md), Section 8.
+**Acceptance disposition:** M10-G remains open. The sample set is not cleared for redistribution or commercial bundling. Only independently authored examples or examples with documented permission covering all included material may be considered for NodeMedic.
 
+### 3.9 Dependency licensing and example policy — 2026-12-24
 
-### 3.9 Expanded model and custom-node licence review — 2026-12-24
+A limited review of the supplementary inputs identified unresolved third-party rights and component-provenance questions, including material with non-commercial or attribution/share-alike-style restrictions, asset-specific licence ambiguity, and custom-node dependencies whose exact package revisions were not established.
 
-A dependency inventory of the nine raw workflows found material model-level restrictions. The UltraTex workflow references FLUX.2 Klein 9B and associated UltraTex weights; BFL and the Comfy-Org repackaged model card identify the FLUX Non-Commercial License. The OneReward workflow references a FLUX.1 Fill Dev derivative; BFL lists the base under its FLUX.1-dev Non-Commercial License, and the Comfy-Org OneReward repackaged model card declares CC-BY-NC-4.0. The DreamShaper checkpoint is exactly named in Lykon's official Hugging Face repository, but the repository metadata says `license: other`; the Civitai version-8 record reports commercial use as `Rent`, not unrestricted. The exact RealESRGAN x2 checkpoint has likely BSD-3-Clause project provenance via ai-forever, but the individual file page does not explicitly declare a licence.
+A limited component-rights review informed this exclusion decision. This public project documentation intentionally does not identify individual workflow, model, checkpoint or custom-node names. Repository-level licences must not be assumed to cover separately distributed weights, derivatives, embedded assets or referenced implementations.
 
-Several other dependencies have permissive Apache-2.0/MIT model-card evidence (Qwen Image/ControlNets/Lightning, ACE-Step repackaged files, Wan2.2, UMT5, Z-Image Turbo and BiRefNet), but exact local hashes/revisions and upstream coverage are not yet proven. The `UltimateSDUpscale` custom-node repository declares GPL-3.0; other non-core node classes remain unmapped to exact package revisions.
-
-**Acceptance consequence:** the nine-workflow corpus is **not cleared for public redistribution or commercial bundling**. Keep raw workflows and model binaries outside the repository and release assets. M10-G remains open pending exact asset hashes, immutable upstream revisions, applicable licence texts, node-package mapping and permission review. See [M10 workflow provenance register](m10-workflow-provenance.md), Sections 8–9.
+**Acceptance consequence:** the supplementary sample corpus is **not cleared for public redistribution or commercial bundling**. Keep the raw workflows and model assets outside the repository and release assets. M10-G remains open pending independent review and permission-cleared evidence. NodeMedic examples must be independently authored or demonstrably permission-cleared for the intended distribution.

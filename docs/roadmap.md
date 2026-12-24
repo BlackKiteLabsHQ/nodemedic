@@ -119,7 +119,7 @@ M8 closes with an approved distribution decision and verified packaging procedur
 
 ## M9 — Representative workflow validation
 
-**Status:** Complete. Six maintainer-authored synthetic fixtures form the committed regression corpus. External real-world Comfyroll validation (source commit `d08ac834df18f1348a29539d196d7b9b67bc2138`, retrieved 2026-12-21T07:09:15+02:00) is supplementary evidence only, not a committed regression corpus. The AI-assisted read-only audit was completed; its three P2 recommendations were implemented and verified. No analyzer source changes.
+**Status:** Complete. Six maintainer-authored synthetic fixtures form the committed regression corpus. External real-world external workflow sample validation is supplementary evidence only, not a committed regression corpus. The AI-assisted read-only audit was completed; its three P2 recommendations were implemented and verified. No analyzer source changes.
 
 **Goal:** Establish how well the v0.1 static analyzer behaves on a committed synthetic regression corpus and on representative external ComfyUI UI workflow files as supplementary evidence.
 
@@ -128,7 +128,7 @@ M8 closes with an approved distribution decision and verified packaging procedur
 - Committed regression corpus: six synthetic, maintainer-authored saved ComfyUI UI-format workflow fixtures (m9-01, m9-02, m9-03, m9-05, m9-06, m9-07) across five categories.
 - Maintainer-authored expected baselines in `tests/expected-results-m9.json`; tests compare actual results against explicit baselines.
 - A baseline `matches` result is not proof of diagnostic accuracy.
-- Supplementary external validation: six Comfyroll workflow templates downloaded from `https://github.com/Suzie1/Comfyroll-Workflow-Templates` at commit `d08ac834df18f1348a29539d196d7b9b67bc2138` (branch `main`, retrieved 2026-12-21T07:09:15+02:00). All six were valid saved UI-format JSON workflows; no parser failures or crashes; four clean; two Modular workflows produced three NM302 missing-endpoint findings each; ~0.20s per workflow. Direct inspection found the same two stale/orphaned serialized link records in both Modular files (link 578: missing source node 39; link 1839: missing source and target nodes 615 and 631). The owner separately confirmed all six open with expected layout/grouping and no visual errors. Retain the findings as serialized-structure diagnostics; visual-open success is not evidence of execution or semantic correctness. External contents remain outside the repository.
+- Supplementary external validation: six externally sourced saved-workflow samples were analysed locally. Four produced clean reports and two produced structural missing-endpoint diagnostics; all six opened with expected layout/grouping in the owner-reported visual check. Raw contents remain outside the repository; visual opening does not establish execution or semantic correctness.
 - Redistribution of external workflows is not an M9 completion requirement. Publicly accessible external workflows may serve as test inputs, but redistribution permission is not claimed and their contents must not be added to the repository.
 - The analyzer implementation is frozen for M9. No files under `src/nodemedic/` are modified.
 
@@ -140,13 +140,13 @@ M8 closes with an approved distribution decision and verified packaging procedur
 - Establish expected-result baselines before using corpus results to change analyzer behaviour.
 - Do not execute workflows, import custom-node code, load models or access remote services as part of static validation.
 - Define corpus inclusion, exclusion, retention and removal procedures before collecting files.
-- External Comfyroll validation uses publicly accessible templates as supplementary evidence only; no redistribution claim is made and their contents must not be committed.
+- Supplementary external template validation uses publicly accessible templates as supplementary evidence only; no redistribution claim is made and their contents must not be committed.
 
 ### Corpus coverage and review method
 
 - Maintain a corpus manifest for every committed fixture: stable fixture ID, source/provenance, permission or licence basis, original format/version when known, sanitisation status, expected-result review status and associated regression test.
 - The six committed synthetic fixtures cover: minimal/clean graphs (m9-01, m9-07), a warning-only inconsistent link (m9-02), a structural missing-node error (m9-03), a nested-subgraph with boundary definitions (m9-05), and a large synthetic stress fixture with branching (m9-06).
-- External Comfyroll validation provides additional coverage beyond the committed corpus: real-world templates with custom-node types, reroutes, notes, large graphs and model/conditioning/latent/VAE connections.
+- Supplementary external template validation provides additional coverage beyond the committed corpus: real-world templates with custom-node types, reroutes, notes, large graphs and model/conditioning/latent/VAE connections.
 - Set an explicit minimum corpus size (six committed fixtures across five categories) before collection begins.
 - External validation has no independent ground-truth oracle. For the two Modular files, direct JSON inspection confirms the referenced endpoints are absent from the serialized graph, but cannot establish author intent or classify the analyzer result as a false positive/negative. The owner-observed visual-open success is a separate check and does not negate the serialized inconsistency.
 - Record analyzer/runtime versions, command-line options, platform and Python version for each run.
@@ -160,7 +160,7 @@ M8 closes with an approved distribution decision and verified packaging procedur
 - Regression tests link each admitted fixture to its expected results.
 - False positives, false negatives, indeterminate outcomes and unsupported cases are recorded and dispositioned.
 - Performance observations are recorded; no predeclared threshold is claimed.
-- External Comfyroll validation is recorded as supplementary evidence with source provenance and retrieval metadata.
+- Supplementary external template validation is recorded as supplementary evidence with source provenance and retrieval metadata.
 - Existing unit tests and cross-platform CI remain green.
 - No sensitive or unlicensed external workflow data is committed.
 - Claims remain bounded: static validation does not establish runtime executability, custom-node installation, model availability or semantic correctness.
@@ -194,7 +194,7 @@ Each candidate needs its own v0.3 scope, design, acceptance criteria and owner a
 
 ## M10 — v0.2 corrective, compatibility and offline distribution
 
-**Status as of 2026-12-22:** Implementation is underway; acceptance remains evidence-gated. M10-B has seven synthetic compatibility fixtures plus supplementary Comfyroll visual-open evidence; broad version compatibility and independent expected-result review remain open. M10-C is complete as a v0.3 deferral. M10-D now has a pinned PyInstaller build, Windows/Linux offline smoke-test workflow, licence/notice/SBOM/checksum assembly, and build instructions; both platform jobs must pass on the exact PR head. M10-E has v0.1 golden compatibility tests; exact-head CI remains pending. M10-F now enforces bounded reads, JSON/graph/subgraph ceilings, a cooperative analysis deadline, symlink-safe scanning and atomic report output; exact-head CI remains pending. M10-A source-evidence reconciliation, M10-G independent human review, and M10-H measured benchmark/CI evidence remain open. See [acceptance audit](m10-acceptance-audit.md), [binary distribution record](m10-binary-distribution.md), and [security review](m10-security-review.md).
+**Status as of 2026-12-22:** Implementation is underway; acceptance remains evidence-gated. M10-B has seven synthetic compatibility fixtures plus supplementary external visual-open evidence; broad version compatibility and independent expected-result review remain open. M10-C is complete as a v0.3 deferral. M10-D now has a pinned PyInstaller build, Windows/Linux offline smoke-test workflow, licence/notice/SBOM/checksum assembly, and build instructions; both platform jobs must pass on the exact PR head. M10-E has v0.1 golden compatibility tests; exact-head CI remains pending. M10-F now enforces bounded reads, JSON/graph/subgraph ceilings, a cooperative analysis deadline, symlink-safe scanning and atomic report output; exact-head CI remains pending. M10-A source-evidence reconciliation, M10-G independent human review, and M10-H measured benchmark/CI evidence remain open. See [acceptance audit](m10-acceptance-audit.md), [binary distribution record](m10-binary-distribution.md), and [security review](m10-security-review.md).
 
 **Goal:** Deliver a corrective v0.2 release that resolves accepted v0.1 findings, improves compatibility with ComfyUI workflow formats, and provides practical standalone offline installation through Windows and Linux binaries.
 

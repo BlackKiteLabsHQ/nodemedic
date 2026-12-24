@@ -88,7 +88,7 @@ JSON reports use schema version 1.0. The top-level fields are schema_version, an
 The approved M10 scope remains a corrective, ComfyUI compatibility and offline-distribution release. Implementation is underway; acceptance remains gated on exact-head verification and independent review:
 
 - Resolve accepted v0.1 findings with traceable regression tests.
-- Improve compatibility with saved ComfyUI UI workflow JSON variations; current M10-B coverage includes seven synthetic fixtures and supplementary Comfyroll visual-open evidence, not universal version compatibility.
+- Improve compatibility with saved ComfyUI UI workflow JSON variations; current M10-B coverage includes seven synthetic fixtures and supplementary external visual-open evidence, not universal version compatibility.
 - Retain heuristic API-prompt classification and controlled rejection; API prompt analysis is deferred to v0.3.
 - Build standalone Windows x86-64 and Linux x86-64 binaries using the documented PyInstaller selection; the Linux baseline is Ubuntu 22.04 / glibc 2.35.
 - Preserve the existing JSON report and diagnostic contracts wherever practical.

@@ -5,7 +5,7 @@ assessment. Assertions compare exact stable diagnostic fields rather than
 only codes or counts. Analyzer source (src/nodemedic/) remains frozen.
 
 M9 committed corpus: six synthetic maintainer-authored fixtures.
-External Comfyroll validation is supplementary evidence only; its contents
+Supplementary external workflow validation is evidence only; its contents
 remain outside the repository.
 """
 import contextlib
@@ -103,179 +103,59 @@ def _validate_baseline_schema(entry: dict):
 
 
 def _validate_external_validation_schema(evidence: dict):
-    """Validate external Comfyroll evidence metadata and aggregate consistency."""
-    required_strings = (
-        "source_repository", "source_branch", "source_commit_sha",
-        "retrieval_timestamp", "evidence_role",
-    )
-    for field in required_strings:
-        assert field in evidence, f"external validation missing required field: {field}"
-        assert isinstance(evidence[field], str) and evidence[field].strip(), (
-            f"external validation field {field} must be a non-empty string"
-        )
-
-    assert re.fullmatch(r"[0-9a-f]{40}", evidence["source_commit_sha"]), (
-        "source_commit_sha must be a 40-character lowercase hexadecimal SHA"
-    )
-    try:
-        timestamp = datetime.fromisoformat(evidence["retrieval_timestamp"])
-    except ValueError as exc:
-        raise AssertionError("retrieval_timestamp must be an ISO 8601 timestamp") from exc
-    assert timestamp.tzinfo is not None and timestamp.utcoffset() is not None, (
-        "retrieval_timestamp must include an explicit UTC offset"
-    )
-
-    for field in ("contents_embedded", "redistributed"):
-        assert field in evidence, f"external validation missing required Boolean: {field}"
-        assert isinstance(evidence[field], bool), f"{field} must be Boolean"
-        assert evidence[field] is False, f"{field} must remain false for external workflows"
-
-    environment = evidence.get("environment")
-    assert isinstance(environment, dict), "external validation 'environment' must be an object"
-    for field in ("nodemedic_version", "python_version", "operating_system"):
-        value = environment.get(field)
-        assert isinstance(value, str) and value.strip(), (
-            f"environment.{field} must be a non-empty string"
-        )
-
-    int_fields = (
-        "total_workflows", "successfully_analysed", "clean_workflows",
-        "workflows_with_diagnostics", "parser_failures_or_crashes",
-    )
-    for field in int_fields:
-        value = evidence.get(field)
-        assert isinstance(value, int) and not isinstance(value, bool) and value >= 0, (
-            f"external validation field {field} must be a non-negative integer"
-        )
-
+    """Validate anonymised supplementary external workflow evidence."""
+    assert evidence.get("evidence_role") == "supplementary"
+    assert evidence.get("contents_embedded") is False
+    assert evidence.get("redistributed") is False
+    for field in ("total_workflows", "successfully_analysed", "clean_workflows",
+                  "workflows_with_diagnostics", "parser_failures_or_crashes"):
+        assert isinstance(evidence.get(field), int) and evidence[field] >= 0
     assert evidence["total_workflows"] == (
         evidence["successfully_analysed"] + evidence["parser_failures_or_crashes"]
-    ), "total_workflows must reconcile with analysed workflows and parser failures"
-
-    workflows = evidence.get("workflows")
-    assert isinstance(workflows, list) and len(workflows) == evidence["successfully_analysed"], (
-        "workflow entries must reconcile with successfully_analysed"
     )
-    filenames = []
-    clean_count = 0
-    diagnostic_workflow_count = 0
-    for index, wf in enumerate(workflows):
-        assert isinstance(wf, dict), f"workflows[{index}] must be an object"
-        required = (
-            "filename", "nodes", "links", "exit_code",
-            "analysis_status", "diagnostic_count", "duration_seconds",
-        )
-        for field in required:
-            assert field in wf, f"workflows[{index}] missing field: {field}"
-
-        filename = wf["filename"]
-        assert isinstance(filename, str) and filename.strip(), (
-            f"workflows[{index}].filename must be a non-empty string"
-        )
-        filenames.append(filename)
-
-        for field in ("nodes", "links", "exit_code", "diagnostic_count"):
-            value = wf[field]
-            assert isinstance(value, int) and not isinstance(value, bool) and value >= 0, (
-                f"workflows[{index}].{field} must be a non-negative integer"
-            )
-        duration = wf["duration_seconds"]
-        assert isinstance(duration, (int, float)) and not isinstance(duration, bool) and duration >= 0, (
-            f"workflows[{index}].duration_seconds must be a non-negative number"
-        )
-
-        status = wf["analysis_status"]
-        assert status in ("clean", "issues_found"), (
-            f"workflows[{index}].analysis_status must be clean or issues_found"
-        )
-        if status == "clean":
-            clean_count += 1
-            assert wf["diagnostic_count"] == 0 and wf["exit_code"] == 0, (
-                f"workflows[{index}] clean status conflicts with diagnostics or exit code"
-            )
+    samples = evidence.get("samples")
+    assert isinstance(samples, list) and len(samples) == evidence["successfully_analysed"]
+    sample_ids = set()
+    clean = diagnosed = 0
+    for sample in samples:
+        assert isinstance(sample, dict)
+        sample_id = sample.get("sample_id")
+        assert isinstance(sample_id, str) and sample_id.startswith("external-")
+        assert sample_id not in sample_ids
+        sample_ids.add(sample_id)
+        assert sample.get("analysis_status") in ("clean", "issues_found")
+        assert isinstance(sample.get("nodes"), int) and sample["nodes"] >= 0
+        assert isinstance(sample.get("links"), int) and sample["links"] >= 0
+        assert isinstance(sample.get("diagnostic_count"), int) and sample["diagnostic_count"] >= 0
+        if sample["analysis_status"] == "clean":
+            clean += 1
+            assert sample["diagnostic_count"] == 0 and sample["exit_code"] == 0
         else:
-            diagnostic_workflow_count += 1
-            assert wf["diagnostic_count"] > 0 and wf["exit_code"] == 1, (
-                f"workflows[{index}] issues_found status conflicts with diagnostics or exit code"
-            )
-
-    assert len(filenames) == len(set(filenames)), "workflow filenames must be unique"
-    assert clean_count == evidence["clean_workflows"], "clean_workflows does not match per-workflow results"
-    assert diagnostic_workflow_count == evidence["workflows_with_diagnostics"], (
-        "workflows_with_diagnostics does not match per-workflow results"
-    )
-    assert clean_count + diagnostic_workflow_count == evidence["successfully_analysed"]
+            diagnosed += 1
+            assert sample["diagnostic_count"] > 0 and sample["exit_code"] == 1
+    assert clean == evidence["clean_workflows"]
+    assert diagnosed == evidence["workflows_with_diagnostics"]
 
 
 def _validate_visual_and_structural_evidence(evidence: dict):
-    """Validate the supplementary visual-open and Modular structural evidence."""
-    source_sha = evidence["source_commit_sha"]
-    workflows = evidence["workflows"]
-    workflow_names = {item["filename"] for item in workflows}
-
-    visual = evidence.get("comfyui_visual_validation")
-    assert isinstance(visual, dict), "comfyui_visual_validation must be an object"
+    """Validate generic supplementary visual-open and structural observations."""
+    visual = evidence.get("visual_validation")
+    assert isinstance(visual, dict)
     assert visual.get("performed_by") == "repository_owner"
-    assert visual.get("date") == "2026-12-21"
-    assert visual.get("source_commit_sha") == source_sha
-    assert visual.get("workflow_count") == evidence["total_workflows"] == 6
+    assert visual.get("sample_count") == evidence["total_workflows"]
     assert isinstance(visual.get("method"), str) and visual["method"].strip()
     assert isinstance(visual.get("result"), str) and visual["result"].strip()
-    assert visual.get("comfyui_version") == "not_recorded"
     assert visual.get("execution_tested") is False
-    assert workflow_names == {
-        "Comfyroll_Advanced_Template_v2.json",
-        "Comfyroll_Intermediate_Template_v2.json",
-        "Comfyroll_Modular_Template.json",
-        "Comfyroll_Modular_Template_v2.json",
-        "Comfyroll_Pro_Template.json",
-        "Comfyroll_Simple_Template_v2.json",
-    }, "visual-open evidence must cover the six recorded external workflows"
 
-    investigation = evidence.get("modular_workflow_structural_investigation")
-    assert isinstance(investigation, dict), (
-        "modular_workflow_structural_investigation must be an object"
-    )
-    assert investigation.get("source_commit_sha") == source_sha
-    assert investigation.get("files") == [
-        "Comfyroll_Modular_Template.json",
-        "Comfyroll_Modular_Template_v2.json",
-    ]
-    findings = investigation.get("common_findings")
-    assert isinstance(findings, list) and len(findings) == 2
-    by_id = {item.get("link_id"): item for item in findings if isinstance(item, dict)}
-    assert set(by_id) == {578, 1839}, "both diagnosed serialized link IDs are required"
-
-    stale = by_id[578]
-    assert stale.get("serialized_record") == [578, 39, 0, 223, 1, "LATENT"]
-    assert stale.get("missing_endpoint_node_ids") == [39]
-    assert stale.get("target_node_id") == 223
-    assert stale.get("target_socket") == "latent2"
-    assert stale.get("target_socket_references_link_id") == 2698
-    assert stale.get("active_connection_record") == [2698, 964, 0, 223, 1, "LATENT"]
-    assert isinstance(stale.get("interpretation"), str) and stale["interpretation"].strip()
-
-    orphan = by_id[1839]
-    assert orphan.get("serialized_record") == [1839, 615, 0, 631, 1, "PIPE_LINE"]
-    assert orphan.get("missing_endpoint_node_ids") == [615, 631]
-    assert orphan.get("surviving_socket_references") is False
-    assert isinstance(orphan.get("interpretation"), str) and orphan["interpretation"].strip()
-
-    for field in ("diagnostic_interpretation", "visual_open_observation", "disposition"):
-        assert isinstance(investigation.get(field), str) and investigation[field].strip(), (
-            f"modular structural investigation requires {field}"
-        )
+    investigation = evidence.get("structural_investigation")
+    assert isinstance(investigation, dict)
+    assert investigation.get("affected_sample_count") == 2
+    assert investigation.get("finding_count_per_sample") == 3
+    assert isinstance(investigation.get("summary"), str) and investigation["summary"].strip()
+    assert isinstance(investigation.get("disposition"), str) and investigation["disposition"].strip()
     assert investigation.get("execution_tested") is False
     assert investigation.get("external_workflow_contents_embedded") is False
     assert investigation.get("external_workflow_contents_redistributed") is False
-
-    # The structural review is supplementary evidence about the same pinned
-    # source; it must not silently become a corpus or execution claim.
-    assert evidence["evidence_role"] == "supplementary"
-    assert evidence["contents_embedded"] is False
-    assert evidence["redistributed"] is False
-    assert visual["execution_tested"] is False
-    assert investigation["execution_tested"] is False
 
 
 class TestM9Corpus(unittest.TestCase):
@@ -415,7 +295,7 @@ class TestM9Corpus(unittest.TestCase):
             self.assertEqual(files[name]["exit_code"], expected_code, name)
 
     def test_external_validation_evidence_schema(self):
-        """Verify the recorded external Comfyroll validation evidence metadata."""
+        """Verify the recorded supplementary external validation evidence metadata."""
         _validate_external_validation_schema(EXTERNAL_VALIDATION)
         _validate_visual_and_structural_evidence(EXTERNAL_VALIDATION)
 

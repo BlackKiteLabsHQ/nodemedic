@@ -26,7 +26,7 @@ No ARM64, macOS, Alpine/musl, or older-glibc binary is produced by v0.2. No cros
 ## ComfyUI workflow formats
 
 - Primary input: saved ComfyUI UI workflow JSON.
-- Format compatibility: seven M10 synthetic structures plus the M9 synthetic regression corpus; external Comfyroll templates are supplementary visual-open evidence only.
+- Format compatibility: seven M10 synthetic structures plus the M9 synthetic regression corpus; external externally sourced workflow samples are supplementary visual-open evidence only.
 - No broad version guarantee is made for every ComfyUI frontend export.
 - API prompt JSON is unsupported in v0.2 and deferred to v0.3.
 - Workflow execution, custom-node import/execution, model loading and runtime dependency validation are not supported.

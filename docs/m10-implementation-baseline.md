@@ -213,7 +213,7 @@
 | No API prompt JSON support | Rejected as non-UI-workflow input error; M10-C conditional investigation |
 | Parser resource limits | Current branch adds a 10 MiB pre-read `stat()` size check and controlled JSON/analyzer `RecursionError` handling. The check-then-`read_text()` pattern is not a strict bounded read; node-count, link-count, explicit subgraph-depth and time/resource limits remain unimplemented (M10-F partial) |
 | No independent review | M9 baselines are maintainer-authored; independent_reviewer=pending (M9, M10-G) |
-| No real-world fixtures in corpus | External Comfyroll templates are supplementary evidence only, not committed (M9) |
+| No real-world fixtures in corpus | External externally sourced workflow samples are supplementary evidence only, not committed (M9) |
 | No local inventory | Environment/custom-node discovery is not implemented (deferred per PLAN.md) |
 | No telemetry/network | Analysis path is offline and read-only by design |
 | No HTML reports | Terminal and JSON only |

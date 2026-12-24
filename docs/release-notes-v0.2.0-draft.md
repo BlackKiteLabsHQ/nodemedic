@@ -35,7 +35,7 @@ API prompt JSON analysis, NM501 metadata diagnostics, macOS binaries, installed/
 
 ## Known limitations
 
-- Compatibility evidence is bounded by synthetic fixtures and supplementary Comfyroll visual-open checks; no universal ComfyUI-version guarantee or accuracy rate is claimed.
+- Compatibility evidence is bounded by synthetic fixtures and supplementary external workflow sample visual-open checks; no universal ComfyUI-version guarantee or accuracy rate is claimed.
 - Static analysis does not establish runtime compatibility with custom nodes, models or environment-specific dependencies.
 - Linux binary compatibility is limited to the declared Ubuntu 22.04/glibc 2.35 baseline; macOS, ARM64 and musl-based Linux are not supported by this candidate.
 - Windows antivirus reputation and code signing are not guaranteed.

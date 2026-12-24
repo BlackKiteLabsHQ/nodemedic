@@ -26,7 +26,7 @@ Example (from `tests/fixtures/workflows/unsupported/api_format.json`):
 ```json
 {
   "2": {
-    "inputs": {"ckpt_name": "DreamShaper_8_pruned.safetensors"},
+    "inputs": {"ckpt_name": "example-checkpoint.safetensors"},
     "class_type": "CheckpointLoaderSimple",
     "_meta": {"title": "Load Checkpoint", "cnr_id": "comfy-core", "ver": "0.46.0"}
   },

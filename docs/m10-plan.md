@@ -1,9 +1,9 @@
 # M10 — v0.2 Corrective, Compatibility and Offline Distribution Plan
 
-**Milestone:** M10 — v0.2 planning and implementation specification  
-**Status:** Implementation in progress; acceptance is not yet achieved. See [docs/m10-acceptance-audit.md](m10-acceptance-audit.md) for the 2026-12-22 evidence-based gate assessment. 
-**Branch:** feature/m10-v0.2-planning  
-**Baseline:** M9 complete; PR #9 squash merge d240541e9078591d53fa9cf6a087ba3e75c1b7080f0ed78d28f59261e9832615  
+**Milestone:** M10 — v0.2 planning and implementation specification
+**Status:** Implementation in progress; acceptance is not yet achieved. See [docs/m10-acceptance-audit.md](m10-acceptance-audit.md) for the 2026-12-22 evidence-based gate assessment.
+**Branch:** feature/m10-v0.2-planning
+**Baseline:** M9 complete; PR #9 squash merge d240541e9078591d53fa9cf6a087ba3e75c1b7080f0ed78d28f59261e9832615
 **Target:** Deliver a corrective v0.2 release with stronger ComfyUI workflow-format compatibility and practical standalone offline distribution for Windows and Linux.
 
 ## 1. Approved product direction
@@ -193,7 +193,7 @@ The v0.2 deliverables include standalone binaries for Windows and Linux. The bin
 ## 5. Implementation sequence and dependency gates
 
 1. **A — Evidence baseline:** inventory accepted v0.1 findings and establish reproducible baseline tests. No broad refactor.
-2. **B — Format research:** document saved UI schema variants and keep the synthetic/Comfyroll evidence limitations explicit. API prompt feasibility is already decided and deferred; no API implementation work is in this sequence.
+2. **B — Format research:** document saved UI schema variants and keep the synthetic/external workflow sample evidence limitations explicit. API prompt feasibility is already decided and deferred; no API implementation work is in this sequence.
 3. **C — Contracts:** freeze report/diagnostic compatibility rules and define input-format boundaries.
 4. **D — Parser and analyzer corrections:** implement corrective fixes and UI compatibility in small vertical slices, each with tests.
 5. **E — Resilience and security:** add measured limits and adversarial-input tests; keep offline/read-only behavior.
