@@ -935,12 +935,12 @@ class TestIncompleteScanOutputSafety(unittest.TestCase):
                         "scan", str(scan_dir), "--format", "json", "--output", str(output)
                     ])
             payload = json.loads(stdout.getvalue())
-        self.assertEqual(code, 3)
-        self.assertEqual(output.read_text(encoding="utf-8"), "preserve existing file")
-        self.assertEqual(payload["batch_status"], "failed")
-        self.assertTrue(any(
-            item["type"] == "output_path_error" for item in payload["scan_errors"]
-        ))
+            self.assertEqual(code, 3)
+            self.assertEqual(output.read_text(encoding="utf-8"), "preserve existing file")
+            self.assertEqual(payload["batch_status"], "failed")
+            self.assertTrue(any(
+                item["type"] == "output_path_error" for item in payload["scan_errors"]
+            ))
 
 
 class TestSameFileRegression(unittest.TestCase):
